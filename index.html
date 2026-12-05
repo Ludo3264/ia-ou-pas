@@ -461,9 +461,6 @@ function astucesBox(){
 function chercheLine(txt){
   const p = el("p", "cherche"); p.appendChild(document.createTextNode("Mots à chercher : "));
   p.appendChild(el("code", null, txt));
-  const b = el("button", "chip", "Copier"); b.type = "button";
-  b.onclick = () => { try { navigator.clipboard.writeText(txt).then(() => { b.textContent = "Copié"; }, () => { b.textContent = "Ctrl+C"; }); } catch (e) { b.textContent = "Ctrl+C"; } };
-  p.appendChild(b);
   const gl = el("a", "gsite", "🔎 Google"); gl.href = "https://www.google.com/search?q=" + encodeURIComponent(txt); gl.target = "_blank"; gl.rel = "noopener noreferrer"; p.appendChild(gl);
   const sites = SOURCES.filter(s => s.categorie === "Médias de fact-checking").map(s => { try { const u = new URL(s.url); return "site:" + u.hostname.replace(/^www\./, ""); } catch (e) { return ""; } }).filter(Boolean);
   const gm = el("a", "gsite", "🔎 Tous les médias de vérification"); gm.href = "https://www.google.com/search?q=" + encodeURIComponent(txt + " (" + sites.join(" OR ") + ")"); gm.target = "_blank"; gm.rel = "noopener noreferrer"; p.appendChild(gm);
