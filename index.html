@@ -444,18 +444,29 @@ function toolChips(box, names, q){
 function astucesBox(){
   const d = el("details", "box");
   d.appendChild(el("summary", null, "Astuces pour bien chercher (Google)"));
-  const ul = el("ul");
-  [
+  const liste = items => { const ul = el("ul"); items.forEach(t => ul.appendChild(el("li", null, t))); return ul; };
+  d.appendChild(liste([
     "Peu de mots : 3 ou 4 mots-clés, pas une phrase entière. Exemple : neveu Macron arrêté Burkina Faso.",
     "Les mots des journalistes : les articles disent « octogénaires » et non « personnes âgées ». Si rien ne sort, changez un mot par un synonyme.",
     "Guillemets : \"coup d'État\" cherche exactement cette expression, dans cet ordre.",
+    "Ajoutez un mot de vérification (fake, infox, démenti, vrai ou faux) : cela oriente la recherche vers les articles qui vérifient l'information.",
+    "Avant de cliquer, lisez sous chaque résultat le nom du site et, souvent, la date : un article ancien ne vérifie pas un événement récent.",
+    "Un résumé ou une réponse générée par IA affichée par le moteur n'est pas une source : il peut contenir des erreurs. Ouvrez les sources qu'il cite et lisez-les.",
+    "Les résultats marqués « Sponsorisé » sont des publicités. Être en premier dans la liste ne prouve pas que c'est vrai.",
+    "Rien ne sort ? Retirez un mot, puis un autre. Un média qui n'a pas traité le sujet ne renvoie rien : c'est une information en soi."
+  ]));
+  const plus = el("details", "box");
+  plus.appendChild(el("summary", null, "Aller plus loin (lycée, BTS)"));
+  plus.appendChild(liste([
     "site: limite la recherche à un seul site. Tapez le nom du site sans https:// et sans espace après les deux-points. Exemple : site:factuel.afp.com neveu Macron.",
+    "site:gouv.fr limite la recherche aux sites officiels de l'État (par exemple site:education.gouv.fr pour le ministère de l'Éducation nationale). Utile pour savoir si une annonce officielle existe vraiment.",
     "OR (en majuscules) cherche l'un ou l'autre. Exemple : site:factuel.afp.com OR site:franceinfo.fr neveu Macron. C'est ce que fait le bouton « Tous les médias de vérification ».",
     "Le signe moins exclut un mot. Exemple : PSG vidéos -mercato.",
-    "Rien ne sort ? Retirez un mot, puis un autre. Un média qui n'a pas traité le sujet ne renvoie rien : c'est une information en soi.",
+    "filetype:pdf limite la recherche aux documents PDF (communiqués, rapports). Exemple : filetype:pdf cyberattaque Éducation nationale.",
+    "Sous la barre de recherche, les onglets (Actualités, Images, Vidéos) et le menu « Outils » permettent de cibler le type de résultat et la période.",
     "Cherchez aussi en anglais (« fact check », « AI-generated », « fake video ») : de nombreuses vérifications sont en anglais."
-  ].forEach(t => ul.appendChild(el("li", null, t)));
-  d.appendChild(ul);
+  ]));
+  d.appendChild(plus);
   return d;
 }
 function chercheLine(txt){
