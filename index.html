@@ -184,7 +184,7 @@
     .cascard { display:none !important; border:none; padding:0; background:#fff; }
     .cascard[data-print] { display:block !important; }
     #cas > p { display:none !important; }
-    .cascard a { display:none !important; }
+    .cascard a, .gsite, .cherche a, .aidebtn, .aidepanel, .cherche button { display:none !important; }
     .cascard, .cascard * { color:#000 !important; background:#fff !important; }
     .cascard .cascontexte { background:#fff; border-left:3px solid #000; }
     .fiche { display:block; }
@@ -194,6 +194,21 @@
   }
 
   body:has(#timerbar:not(.hide)) { padding-bottom:70px; }
+
+  .aidebtn { margin:2px 8px 2px -4px; width:24px; height:24px; border-radius:50%; border:1px solid var(--border); background:var(--card); color:var(--accent); font-weight:700; cursor:pointer; font-size:.85rem; line-height:1; padding:0; vertical-align:middle; }
+  .aidebtn:hover { border-color:var(--accent); }
+  .aidepanel { margin:6px 0 10px; padding:8px 14px; background:var(--bg); border:1px solid var(--border); border-left:4px solid var(--accent); border-radius:8px; font-size:.9rem; }
+  .aidepanel ol { margin:6px 0 2px; padding-left:18px; } .aidepanel li { margin:0 0 4px; }
+  .cherche { margin:4px 0 6px; font-size:.9rem; }
+  .cascard li a.gsite, .seance li a.gsite { margin-left:-2px; background:var(--card); border-style:dashed; }
+  .cherche code { background:var(--bg); border:1px solid var(--border); padding:2px 8px; border-radius:6px; font-size:.85rem; }
+  .cherche button { margin-left:6px; padding:1px 10px; font-size:.78rem; }
+  .cherche a.gsite { display:inline-block; margin:2px 4px; padding:2px 10px; border-radius:999px; background:var(--card); border:1px dashed var(--border); color:var(--text); text-decoration:none; font-size:.8rem; }
+  .docnote { margin:-6px 0 12px; font-size:.82rem; color:var(--muted); }
+  .card details.aide { position:relative; z-index:2; font-size:.85rem; }
+  .card details.aide summary { cursor:pointer; color:var(--ink); font-weight:600; }
+  .card details.aide ol { margin:6px 0 0; padding-left:18px; color:var(--muted); }
+
   footer { text-align:center; color:var(--muted); font-size:.82rem; padding:0 16px 32px; }
 </style>
 </head>
@@ -292,6 +307,7 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
    Champs : nom, url, description, categorie, type, langue, duree, niveaux.
    - niveaux : parmi NIVEAUX ci-dessous. Omis = tous niveaux.
    - aTester : true affiche « à tester » (lien ou langue non contrôlés).
+   - aide : liste de phrases courtes « Comment l'utiliser ? » (facultatif).
    ===================================================== */
 const NIVEAUX = ["Collège", "Lycée", "BTS"];
 const DERNIERE_VERIFICATION = "5 décembre 2026";
@@ -302,7 +318,7 @@ const SOURCES = [
   // ---- S'entraîner ----
   { nom: "IA ou pas ?", url: "https://drive.google.com/drive/folders/1EkEriHgMF5c1zJvb7XS3tZbsqKG6658q", description: "Dossier Google Drive « IA ou pas ? ».", categorie: "S'entraîner", type: "Jeu", langue: "FR" },
   { nom: "Traqueur d'IA / Astrapi (Bayard)", url: "https://app.bayam.tv/game/0e79ec7e-fddc-4544-aae6-37188ab54345", description: "Jeu pour apprendre à repérer les contenus générés par IA.", categorie: "S'entraîner", type: "Jeu", langue: "FR", duree: "10 min", niveaux: ["Collège", "Lycée"] },
-  { nom: "Which face is real", url: "https://www.whichfaceisreal.com/", description: "Distinguer un vrai visage d'un visage généré par IA.", categorie: "S'entraîner", type: "Jeu", langue: "EN", duree: "5 min" },
+  { nom: "Which face is real", aide: ["Deux visages s'affichent : cliquez sur celui qui vous semble être une vraie photo.", "Le résultat apparaît tout de suite : on se trompe souvent, c'est normal.", "Observez ensuite les détails (dents, oreilles, arrière-plan) : mais ces défauts disparaissent avec le temps."], url: "https://www.whichfaceisreal.com/", description: "Distinguer un vrai visage d'un visage généré par IA.", categorie: "S'entraîner", type: "Jeu", langue: "EN", duree: "5 min" },
   { nom: "Fake or Real 2.0", url: "https://fake-or-real.net/", description: "Comparer deux images et trouver la vraie. Le mode Sprint propose 10 questions en 2 minutes : idéal en démonstration.", categorie: "S'entraîner", type: "Jeu", langue: "FR", duree: "2-5 min" },
   { nom: "Escape Fake (escape game en ligne)", url: "https://jeu.escape-fake.fr/", description: "On joue un stagiaire du « Vrai Journal » et on vérifie cinq actualités avec de vrais outils de vérification. Trois niveaux de difficulté.", categorie: "S'entraîner", type: "Jeu", langue: "FR", duree: "30-40 min", niveaux: ["Collège", "Lycée"] },
   { nom: "Bad News", url: "https://www.getbadnews.com/en", description: "Jeu de l'université de Cambridge : on incarne un fabricant de fake news pour comprendre ses techniques.", categorie: "S'entraîner", type: "Jeu", langue: "EN", duree: "15 min", niveaux: ["Lycée", "BTS"] },
@@ -324,21 +340,21 @@ const SOURCES = [
   { nom: "CLEMI : Évaluer la fiabilité d'une information", url: "https://www.clemi.fr/sites/default/files/clemi/Dossier%20P%C3%A9dagogique/DP2026/DP2026fichesPDF/SPME2026_p8_%C3%89valuer%20la%20fiabilit%C3%A9%20d'une%20information%20-%20retour%20aux%20sources.pdf", description: "Fiche pédagogique (PDF) pour revenir aux sources d'une information.", categorie: "Se former", type: "Méthode", langue: "FR", niveaux: ["Collège", "Lycée"] },
 
   // ---- Médias de fact-checking ----
-  { nom: "Les Décodeurs (Le Monde)", url: "https://www.lemonde.fr/les-decodeurs/", description: "Cellule de vérification des faits et de pédagogie par la donnée du journal Le Monde.", categorie: "Médias de fact-checking", type: "Média", langue: "FR", niveaux: ["Lycée", "BTS"] },
-  { nom: "Les Surligneurs", url: "https://lessurligneurs.eu/", description: "Vérification juridique (« legal-checking ») des propos publics, rattachée à l'université Paris-Saclay.", categorie: "Médias de fact-checking", type: "Média", langue: "FR", niveaux: ["Lycée", "BTS"] },
-  { nom: "AFP Factuel", url: "https://factuel.afp.com/", description: "Le service de vérification de l'Agence France-Presse.", categorie: "Médias de fact-checking", type: "Média", langue: "FR", niveaux: ["Lycée", "BTS"] },
-  { nom: "CheckNews (Libération)", url: "https://www.liberation.fr/checknews/", description: "Les internautes posent leurs questions, les journalistes de Libération enquêtent.", categorie: "Médias de fact-checking", type: "Média", langue: "FR", niveaux: ["Lycée", "BTS"] },
-  { nom: "Vrai ou faux (franceinfo)", url: "https://www.franceinfo.fr/vrai-ou-fake/", description: "La rubrique de vérification de franceinfo, accessible dès le collège.", categorie: "Médias de fact-checking", type: "Média", langue: "FR" },
-  { nom: "Les Observateurs (France 24)", url: "https://observers.france24.com/fr/", description: "Vérification d'images et de vidéos postées par des témoins sur les réseaux sociaux.", categorie: "Médias de fact-checking", type: "Média", langue: "FR", niveaux: ["Lycée", "BTS"] },
-  { nom: "Science Feedback", url: "https://science.feedback.org/", description: "Des scientifiques évaluent la fiabilité des affirmations sur la science, la santé et le climat.", categorie: "Médias de fact-checking", type: "Média", langue: "EN", niveaux: ["Lycée", "BTS"] },
+  { nom: "Les Décodeurs (Le Monde)", aide: ["La recherche interne des sites est souvent limitée : tapez seulement 2 ou 3 mots-clés. Le plus fiable : cliquez sur « 🔎 Chercher » à côté du nom, qui lance la recherche dans ce site avec Google.", "Lisez la date et la conclusion de l'article (faux, trompeur, vrai).", "Rien trouvé ? Essayez d'autres mots-clés : l'absence de résultat ne prouve pas que c'est vrai."], url: "https://www.lemonde.fr/les-decodeurs/", description: "Cellule de vérification des faits et de pédagogie par la donnée du journal Le Monde.", categorie: "Médias de fact-checking", type: "Média", langue: "FR", niveaux: ["Lycée", "BTS"] },
+  { nom: "Les Surligneurs", aide: ["La recherche interne des sites est souvent limitée : tapez seulement 2 ou 3 mots-clés. Le plus fiable : cliquez sur « 🔎 Chercher » à côté du nom, qui lance la recherche dans ce site avec Google.", "Lisez la date et la conclusion de l'article (faux, trompeur, vrai).", "Rien trouvé ? Essayez d'autres mots-clés : l'absence de résultat ne prouve pas que c'est vrai."], url: "https://lessurligneurs.eu/", description: "Vérification juridique (« legal-checking ») des propos publics, rattachée à l'université Paris-Saclay.", categorie: "Médias de fact-checking", type: "Média", langue: "FR", niveaux: ["Lycée", "BTS"] },
+  { nom: "AFP Factuel", aide: ["La recherche interne des sites est souvent limitée : tapez seulement 2 ou 3 mots-clés. Le plus fiable : cliquez sur « 🔎 Chercher » à côté du nom, qui lance la recherche dans ce site avec Google.", "Lisez la date et la conclusion de l'article (faux, trompeur, vrai).", "Rien trouvé ? Essayez d'autres mots-clés : l'absence de résultat ne prouve pas que c'est vrai."], url: "https://factuel.afp.com/", description: "Le service de vérification de l'Agence France-Presse.", categorie: "Médias de fact-checking", type: "Média", langue: "FR", niveaux: ["Lycée", "BTS"] },
+  { nom: "CheckNews (Libération)", aide: ["La recherche interne des sites est souvent limitée : tapez seulement 2 ou 3 mots-clés. Le plus fiable : cliquez sur « 🔎 Chercher » à côté du nom, qui lance la recherche dans ce site avec Google.", "Lisez la date et la conclusion de l'article (faux, trompeur, vrai).", "Rien trouvé ? Essayez d'autres mots-clés : l'absence de résultat ne prouve pas que c'est vrai."], url: "https://www.liberation.fr/checknews/", description: "Les internautes posent leurs questions, les journalistes de Libération enquêtent.", categorie: "Médias de fact-checking", type: "Média", langue: "FR", niveaux: ["Lycée", "BTS"] },
+  { nom: "Vrai ou faux (franceinfo)", aide: ["La recherche interne des sites est souvent limitée : tapez seulement 2 ou 3 mots-clés. Le plus fiable : cliquez sur « 🔎 Chercher » à côté du nom, qui lance la recherche dans ce site avec Google.", "Lisez la date et la conclusion de l'article (faux, trompeur, vrai).", "Rien trouvé ? Essayez d'autres mots-clés : l'absence de résultat ne prouve pas que c'est vrai."], url: "https://www.franceinfo.fr/vrai-ou-fake/", description: "La rubrique de vérification de franceinfo, accessible dès le collège.", categorie: "Médias de fact-checking", type: "Média", langue: "FR" },
+  { nom: "Les Observateurs (France 24)", aide: ["La recherche interne des sites est souvent limitée : tapez seulement 2 ou 3 mots-clés. Le plus fiable : cliquez sur « 🔎 Chercher » à côté du nom, qui lance la recherche dans ce site avec Google.", "Lisez la date et la conclusion de l'article (faux, trompeur, vrai).", "Rien trouvé ? Essayez d'autres mots-clés : l'absence de résultat ne prouve pas que c'est vrai."], url: "https://observers.france24.com/fr/", description: "Vérification d'images et de vidéos postées par des témoins sur les réseaux sociaux.", categorie: "Médias de fact-checking", type: "Média", langue: "FR", niveaux: ["Lycée", "BTS"] },
+  { nom: "Science Feedback", aide: ["La recherche interne des sites est souvent limitée : tapez seulement 2 ou 3 mots-clés. Le plus fiable : cliquez sur « 🔎 Chercher » à côté du nom, qui lance la recherche dans ce site avec Google.", "Lisez la date et la conclusion de l'article (faux, trompeur, vrai).", "Rien trouvé ? Essayez d'autres mots-clés : l'absence de résultat ne prouve pas que c'est vrai."], url: "https://science.feedback.org/", description: "Des scientifiques évaluent la fiabilité des affirmations sur la science, la santé et le climat.", categorie: "Médias de fact-checking", type: "Média", langue: "EN", niveaux: ["Lycée", "BTS"] },
 
   // ---- Outils de vérification ----
-  { nom: "Fact Check Explorer (Google)", url: "https://toolbox.google.com/factcheck/explorer", description: "Moteur de recherche qui rassemble des vérifications publiées par des organisations indépendantes du monde entier.", categorie: "Outils de vérification", type: "Outil", langue: "EN", duree: "10 min", niveaux: ["Lycée", "BTS"] },
-  { nom: "InVID-WeVerify", url: "https://chromewebstore.google.com/detail/fake-news-debunker-by-inv/mhccpoafgdgbhnjfhkcmgknndkeenfhe", description: "Extension du navigateur pour analyser images et vidéos : recherche inversée, image par image, détection de manipulation.", categorie: "Outils de vérification", type: "Outil", langue: "FR/EN", duree: "20 min", niveaux: ["Lycée", "BTS"] },
-  { nom: "TinEye", url: "https://tineye.com/", description: "Recherche d'image inversée : retrouver l'origine et les premières apparitions d'une photo.", categorie: "Outils de vérification", type: "Outil", langue: "EN", duree: "5 min" },
-  { nom: "Google Lens", url: "https://lens.google/", description: "Recherche par image depuis le téléphone ou le navigateur : retrouver d'où vient une photo.", categorie: "Outils de vérification", type: "Outil", langue: "FR", duree: "5 min" },
-  { nom: "Wayback Machine (archive.org)", url: "https://web.archive.org/", description: "Voir à quoi ressemblait une page à une date donnée : a-t-elle été modifiée ou supprimée ?", categorie: "Outils de vérification", type: "Outil", langue: "EN", duree: "5 min", niveaux: ["Lycée", "BTS"] },
-  { nom: "Wikipédia (historique et sources)", url: "https://fr.wikipedia.org/", description: "Exercice : lire l'onglet « Historique » et les références d'un article pour juger sa solidité.", categorie: "Outils de vérification", type: "Méthode", langue: "FR", duree: "10 min", niveaux: ["Lycée", "BTS"] },
+  { nom: "Fact Check Explorer (Google)", aide: ["Ouvrez la page et tapez quelques mots-clés : un sujet, une personne, une affirmation.", "Les résultats sont triés du plus récent au plus ancien. Chaque ligne indique l'organisation qui a vérifié et sa conclusion (par exemple « faux »).", "Cliquez sur le lien pour lire la vérification complète.", "Aucun résultat ne veut pas dire que c'est vrai : l'affirmation n'a peut-être pas encore été vérifiée."], url: "https://toolbox.google.com/factcheck/explorer", description: "Moteur de recherche qui rassemble des vérifications publiées par des organisations indépendantes du monde entier.", categorie: "Outils de vérification", type: "Outil", langue: "EN", duree: "10 min", niveaux: ["Lycée", "BTS"] },
+  { nom: "InVID-WeVerify", aide: ["Installez l'extension pour Chrome (« Fake News Debunker by InVID and WeVerify ») ou Firefox.", "Ouvrez l'onglet « Keyframes », collez l'adresse de la vidéo (YouTube, Facebook) ou envoyez le fichier, puis lancez l'analyse.", "L'outil extrait des images clés : utilisez-les en recherche inversée (Google Lens, TinEye) pour retrouver l'origine de la vidéo.", "L'onglet « Metadata » peut donner la date et l'appareil d'un fichier. Pour le collège : à montrer en démonstration par l'enseignant."], url: "https://chromewebstore.google.com/detail/fake-news-debunker-by-inv/mhccpoafgdgbhnjfhkcmgknndkeenfhe", description: "Extension du navigateur pour analyser images et vidéos : recherche inversée, image par image, détection de manipulation.", categorie: "Outils de vérification", type: "Outil", langue: "FR/EN", duree: "20 min", niveaux: ["Lycée", "BTS"] },
+  { nom: "TinEye", aide: ["Glissez l'image sur la page, ou collez-la, ou cliquez sur le bouton d'envoi (flèche dans un cercle). Vous pouvez aussi coller l'adresse web de l'image.", "Dans le menu de tri, choisissez « Oldest » : les résultats les plus anciens s'affichent d'abord, ce qui aide à trouver la source probable.", "« Most Changed » montre les versions les plus modifiées de l'image.", "Ouvrez les pages trouvées pour lire le contexte d'origine."], url: "https://tineye.com/", description: "Recherche d'image inversée : retrouver l'origine et les premières apparitions d'une photo.", categorie: "Outils de vérification", type: "Outil", langue: "EN", duree: "5 min" },
+  { nom: "Google Lens", aide: ["Sur ordinateur, dans Chrome : clic droit sur l'image, puis « Rechercher l'image avec Google » (ou Google Lens).", "Sur téléphone : ouvrez l'application Google, touchez l'icône appareil photo (Lens) et choisissez l'image.", "Pas d'image enregistrée ? Faites une capture d'écran de la publication.", "Regardez les pages qui contiennent la même image et ouvrez celles qui paraissent les plus anciennes : si elles datent d'avant l'événement annoncé, l'image est réutilisée."], url: "https://lens.google/", description: "Recherche par image depuis le téléphone ou le navigateur : retrouver d'où vient une photo.", categorie: "Outils de vérification", type: "Outil", langue: "FR", duree: "5 min" },
+  { nom: "Wayback Machine (archive.org)", aide: ["Collez l'adresse d'une page dans la barre de recherche du site.", "Un calendrier s'affiche : les jours marqués d'un point ont une copie enregistrée. Choisissez une date.", "Comparez avec la page actuelle : le texte ou l'image ont-ils changé ?"], url: "https://web.archive.org/", description: "Voir à quoi ressemblait une page à une date donnée : a-t-elle été modifiée ou supprimée ?", categorie: "Outils de vérification", type: "Outil", langue: "EN", duree: "5 min", niveaux: ["Lycée", "BTS"] },
+  { nom: "Wikipédia (historique et sources)", aide: ["Ouvrez un article et cliquez sur l'onglet « Historique » en haut : vous voyez qui a modifié et quand.", "Descendez en bas de l'article, section « Notes et références » : les affirmations importantes ont-elles une source ?", "Cliquez sur une source pour vérifier qu'elle dit bien ce que l'article affirme."], url: "https://fr.wikipedia.org/", description: "Exercice : lire l'onglet « Historique » et les références d'un article pour juger sa solidité.", categorie: "Outils de vérification", type: "Méthode", langue: "FR", duree: "10 min", niveaux: ["Lycée", "BTS"] },
   { nom: "Factare", url: "https://factare.fr", description: "Outil de vérification généré par IA, dont l'éditeur n'est pas identifié : à utiliser avec prudence et à croiser avec d'autres sources.", categorie: "Outils de vérification", type: "Outil", langue: "FR", niveaux: ["Lycée", "BTS"] },
 ];
 
@@ -409,6 +425,58 @@ function buildFilters(){
   cats.slice(1).forEach(c => { const o = document.createElement("option"); o.value = c; $("catlist").appendChild(o); });
 }
 
+/* Boutons d'outils avec « ? » (mode d'emploi de l'outil, champ aide dans SOURCES) */
+function toolChips(box, names, q){
+  const panels = [];
+  names.forEach(nom => {
+    const src = SOURCES.find(x => x.nom === nom); if (!src) return;
+    const a = el("a", null, nom); a.href = src.url; a.target = "_blank"; a.rel = "noopener noreferrer"; box.appendChild(a);
+    if (q && src.categorie === "Médias de fact-checking") {
+      try {
+        const u = new URL(src.url), cible = u.hostname.replace(/^www\./, "");
+        const g = el("a", "gsite", "🔎 Chercher"); g.href = "https://www.google.com/search?q=" + encodeURIComponent("site:" + cible + " " + q);
+        g.target = "_blank"; g.rel = "noopener noreferrer"; g.title = "Lance la recherche dans ce site avec Google"; box.appendChild(g);
+      } catch (e) {}
+    }
+    if (src.aide && src.aide.length) {
+      const b = el("button", "aidebtn", "?"); b.type = "button"; b.title = "Comment l'utiliser ?"; b.setAttribute("aria-label", "Comment utiliser " + nom + " ?");
+      const pan = el("div", "aidepanel hide"); pan.appendChild(el("strong", null, nom + " : comment faire ?"));
+      const ol = el("ol"); src.aide.forEach(t => ol.appendChild(el("li", null, t))); pan.appendChild(ol);
+      b.onclick = () => pan.classList.toggle("hide");
+      box.appendChild(b); panels.push(pan);
+    }
+  });
+  panels.forEach(p => box.appendChild(p));
+}
+function astucesBox(){
+  const d = el("details", "box");
+  d.appendChild(el("summary", null, "Astuces pour bien chercher (Google)"));
+  const ul = el("ul");
+  [
+    "Peu de mots : 3 ou 4 mots-clés, pas une phrase entière. Exemple : neveu Macron arrêté Burkina Faso.",
+    "Les mots des journalistes : les articles disent « octogénaires » et non « personnes âgées ». Si rien ne sort, changez un mot par un synonyme.",
+    "Guillemets : \"coup d'État\" cherche exactement cette expression, dans cet ordre.",
+    "site: limite la recherche à un seul site. Tapez le nom du site sans https:// et sans espace après les deux-points. Exemple : site:factuel.afp.com neveu Macron.",
+    "OR (en majuscules) cherche l'un ou l'autre. Exemple : site:factuel.afp.com OR site:franceinfo.fr neveu Macron. C'est ce que fait le bouton « Tous les médias de vérification ».",
+    "Le signe moins exclut un mot. Exemple : PSG vidéos -mercato.",
+    "Rien ne sort ? Retirez un mot, puis un autre. Un média qui n'a pas traité le sujet ne renvoie rien : c'est une information en soi.",
+    "Cherchez aussi en anglais (« fact check », « AI-generated », « fake video ») : de nombreuses vérifications sont en anglais."
+  ].forEach(t => ul.appendChild(el("li", null, t)));
+  d.appendChild(ul);
+  return d;
+}
+function chercheLine(txt){
+  const p = el("p", "cherche"); p.appendChild(document.createTextNode("Mots à chercher : "));
+  p.appendChild(el("code", null, txt));
+  const b = el("button", "chip", "Copier"); b.type = "button";
+  b.onclick = () => { try { navigator.clipboard.writeText(txt).then(() => { b.textContent = "Copié"; }, () => { b.textContent = "Ctrl+C"; }); } catch (e) { b.textContent = "Ctrl+C"; } };
+  p.appendChild(b);
+  const gl = el("a", "gsite", "🔎 Google"); gl.href = "https://www.google.com/search?q=" + encodeURIComponent(txt); gl.target = "_blank"; gl.rel = "noopener noreferrer"; p.appendChild(gl);
+  const sites = SOURCES.filter(s => s.categorie === "Médias de fact-checking").map(s => { try { const u = new URL(s.url); return "site:" + u.hostname.replace(/^www\./, ""); } catch (e) { return ""; } }).filter(Boolean);
+  const gm = el("a", "gsite", "🔎 Tous les médias de vérification"); gm.href = "https://www.google.com/search?q=" + encodeURIComponent(txt + " (" + sites.join(" OR ") + ")"); gm.target = "_blank"; gm.rel = "noopener noreferrer"; p.appendChild(gm);
+  p.appendChild(el("span", "docnote", " Si rien ne sort, retirez un mot.")); return p;
+}
+
 function makeCard(s){
   const cat = s.categorie || "Autres";
   const card = el("article", "card"); card.style.setProperty("--h", colorOf(cat));
@@ -423,6 +491,10 @@ function makeCard(s){
   card.appendChild(star);
 
   card.appendChild(el("p", null, s.description || ""));
+  if (s.aide && s.aide.length) {
+    const d = el("details", "aide"); d.appendChild(el("summary", null, "Comment l'utiliser ?"));
+    const ol = el("ol"); s.aide.forEach(t => ol.appendChild(el("li", null, t))); d.appendChild(ol); card.appendChild(d);
+  }
 
   const badges = el("div", "badges");
   if (s.type) badges.appendChild(el("span", "badge", s.type));
@@ -472,12 +544,7 @@ function renderSeances(){
       sb.onclick = () => startTimer(se.etapes.slice(se.etapes.indexOf(et)));
       li.appendChild(sb);
       li.appendChild(el("p", null, et.consigne));
-      et.sources.forEach(nom => {
-        const src = SOURCES.find(x => x.nom === nom);
-        if (!src) return;
-        const a = el("a", null, nom); a.href = src.url; a.target = "_blank"; a.rel = "noopener noreferrer";
-        li.appendChild(a);
-      });
+      toolChips(li, et.sources);
       ol.appendChild(li);
     });
     sec.appendChild(ol);
@@ -633,11 +700,12 @@ const CAS = [
       { titre: "Observer", consigne: "Que montre exactement l'image ? Que raconte le texte qui l'accompagne ? Listez tout ce qui vous semble étrange (mains, corps, bords de l'image).", sources: [] },
       { titre: "Qui publie ?", consigne: "Retrouvez qui a publié l'image en premier et si ce site est connu. Lecture latérale : cherchez ce qu'on dit de lui ailleurs.", sources: ["Alerte sur les sites genIA", "NewsGuardIA"] },
       { titre: "D'où vient l'image ?", consigne: "Faites une recherche d'image inversée : où et quand est-elle apparue pour la première fois ?", sources: ["Google Lens", "TinEye"] },
-      { titre: "Déjà vérifié ?", consigne: "Cherchez si des médias de vérification ont traité cette affirmation et comparez leurs conclusions.", sources: ["Fact Check Explorer (Google)", "Les Observateurs (France 24)", "AFP Factuel", "CheckNews (Libération)"] },
+      { titre: "Déjà vérifié ?", consigne: "Cherchez si des médias de vérification ont traité cette affirmation et comparez leurs conclusions.", cherche: "couple octogénaires dépouillés photo", sources: ["Fact Check Explorer (Google)", "Les Observateurs (France 24)", "AFP Factuel", "CheckNews (Libération)"] },
       { titre: "Conclure", consigne: "Rédigez une conclusion en une phrase, puis précisez ce que vous savez, ce que vous ignorez et votre degré de certitude.", sources: [] }
     ],
     corrige: {
       points: [
+        "Matériel : Le contenu original n'est pas reproduit dans la page. Les articles de vérification le montrent en général : repérez-le dans les liens ci-dessous, faites une capture sans le titre, puis projetez-la aux élèves avant les étapes de recherche (à vérifier par vous).",
         "Verdict : l'image est générée ou modifiée par IA. L'agression racontée n'est pas étayée : selon Next, le parquet de Paris n'avait reçu aucun signalement.",
         "Origine : le visuel a été publié le 17 octobre vers 22 h 22 par un site d'information généré par IA, référencé dans la base de Next, puis relayé sur X (plus de 6 millions de vues). Le site a reconnu en être à l'origine trois jours plus tard et publié un correctif.",
         "Comment on l'a démasqué : un journaliste des Observateurs (France 24) utilisait l'extension de Next, la même que « Alerte sur les sites genIA » de cette page, qui signale les sites dont la majorité des articles semble générée par IA. D'autres équipes (Les Surligneurs, AFP Factuel, RTBF, CheckNews) ont reconstitué la chaîne de diffusion.",
@@ -660,12 +728,13 @@ const CAS = [
     etapes: [
       { titre: "Observer", consigne: "Qui parle, dans quel décor ? Quels détails sont précis (noms, lieux, dates) et lesquels sont flous ? Que penser de « les autorités n'ont fait aucune déclaration » ?", sources: [] },
       { titre: "Qui publie ?", consigne: "Regardez le compte qui diffuse la vidéo : son nom, ses autres publications, son ancienneté. Publie-t-il habituellement de l'information ?", sources: [] },
-      { titre: "Qui d'autre en parle ?", consigne: "Un coup d'État en France ouvrirait tous les journaux. Que disent les autres médias ? Et les sites officiels ?", sources: ["Les Décodeurs (Le Monde)", "Vrai ou faux (franceinfo)", "AFP Factuel"] },
-      { titre: "Déjà vérifié ?", consigne: "Cherchez si des médias de vérification ont traité cette vidéo et comparez leurs conclusions.", sources: ["Fact Check Explorer (Google)", "Les Observateurs (France 24)", "CheckNews (Libération)"] },
+      { titre: "Qui d'autre en parle ?", consigne: "Un coup d'État en France ouvrirait tous les journaux. Que disent les autres médias ? Et les sites officiels ?", cherche: "coup d'État France vidéo IA", sources: ["Les Décodeurs (Le Monde)", "Vrai ou faux (franceinfo)", "AFP Factuel"] },
+      { titre: "Déjà vérifié ?", consigne: "Cherchez si des médias de vérification ont traité cette vidéo et comparez leurs conclusions.", cherche: "coup d'État Paris présentatrice IA", sources: ["Fact Check Explorer (Google)", "Les Observateurs (France 24)", "CheckNews (Libération)"] },
       { titre: "Conclure", consigne: "Donnez votre verdict, puis expliquez pourquoi une telle vidéo peut tromper des millions de personnes.", sources: [] }
     ],
     corrige: {
       points: [
+        "Matériel : Le contenu original n'est pas reproduit dans la page. Les articles de vérification le montrent en général : repérez-le dans les liens ci-dessous, faites une capture ou un extrait sans le titre, puis projetez-la aux élèves avant les étapes de recherche (à vérifier par vous).",
         "Verdict : vidéo fausse, entièrement générée par IA. Selon Euronews, rien n'y est authentique.",
         "Diffusion : publiée sur Facebook par un compte qui ne diffuse pas d'information, plus de 12 millions de vues. Son créateur, un adolescent basé au Burkina Faso, gagne de l'argent en donnant des cours sur la monétisation de l'IA : la motivation est financière. La vidéo a été retirée plus d'une semaine après sa publication, à la suite de la polémique.",
         "Indices : présentatrice générée par IA ; des vidéos similaires montrent des présentateurs avec un micro au logo de RFI ; certaines portent le filigrane de Sora (outil de génération vidéo d'OpenAI), qui peut toutefois être retiré ; aucune confirmation par des médias ou des sources officielles.",
@@ -683,12 +752,13 @@ const CAS = [
     etapes: [
       { titre: "Observer", consigne: "Cherchez dans chaque vidéo des indices de date ou de lieu (saison, vêtements, panneaux, météo). La légende est-elle cohérente avec ce qu'on voit ?", sources: [] },
       { titre: "Recherche d'image inversée", consigne: "Extrayez une image de la vidéo et faites une recherche inversée. Quelle est la date la plus ancienne que vous trouvez ?", sources: ["Google Lens", "TinEye", "InVID-WeVerify"] },
-      { titre: "Déjà vérifié ?", consigne: "Cherchez si ces vidéos ont déjà été démenties, et à quelle date.", sources: ["Fact Check Explorer (Google)", "AFP Factuel", "Les Observateurs (France 24)"] },
+      { titre: "Déjà vérifié ?", consigne: "Cherchez si ces vidéos ont déjà été démenties, et à quelle date.", cherche: "vidéos émeutes PSG anciennes images", sources: ["Fact Check Explorer (Google)", "AFP Factuel", "Les Observateurs (France 24)"] },
       { titre: "Séparer le vrai du faux", consigne: "Que sait-on de vrai sur cette soirée ? Que prouvent (ou ne prouvent pas) ces vidéos ? Une fausse image invalide-t-elle l'événement ?", sources: [] },
       { titre: "Conclure", consigne: "Rédigez votre verdict vidéo par vidéo, avec votre source pour chacune.", sources: [] }
     ],
     corrige: {
       points: [
+        "Matériel : Le contenu original n'est pas reproduit dans la page. Les articles de vérification le montrent en général : repérez-le dans les liens ci-dessous, faites une capture sans le titre, puis projetez-la aux élèves avant les étapes de recherche (à vérifier par vous).",
         "Verdict : les violences étaient réelles (Euronews cite plus de 890 interpellations selon le ministre de l'Intérieur, et trois morts), mais plusieurs vidéos ne montraient pas cette soirée.",
         "Voitures renversées et abribus : séquence de 2022, après la fusillade visant la communauté kurde de Paris (trois morts, qualifiée de crime de haine à motivation raciste par les autorités). Elle avait déjà été démentie en avril 2026, quand elle circulait comme preuve d'une émeute qui venait d'éclater.",
         "Hommes torse nu et noix de coco : la fête annuelle de Ganesh, célébrée depuis près de 30 ans par la communauté tamoule de Paris, sans aucun lien avec les violences.",
@@ -706,14 +776,15 @@ const CAS = [
     niveaux: ["Lycée", "BTS"], duree: "25 min",
     contexte: "Une vidéo de 28 minutes circule sur Facebook, X et TikTok. Elle affirme que le neveu du président français Emmanuel Macron a été arrêté au Burkina Faso, avec 3,7 millions d'euros en espèces trouvés dans son avion privé. Elle est présentée comme une information.",
     etapes: [
-      { titre: "Observer", consigne: "Écoutez le début : la voix, le rythme, les images. Qu'est-ce qui paraît répétitif ou artificiel ?", sources: [] },
-      { titre: "Qui publie ?", consigne: "Regardez la chaîne d'origine : date de création, nombre de vidéos, sujets abordés, description. Qu'affirme-t-elle sur son propre contenu ?", sources: [] },
-      { titre: "Qui d'autre en parle ?", consigne: "Une telle arrestation serait relayée par la presse et par les ministères. Cherchez-en la trace.", sources: ["Les Décodeurs (Le Monde)", "Vrai ou faux (franceinfo)", "AFP Factuel"] },
-      { titre: "Déjà vérifié ?", consigne: "Cherchez si des médias de vérification ont enquêté sur cette vidéo ou sur la chaîne qui la publie.", sources: ["Fact Check Explorer (Google)", "Les Observateurs (France 24)"] },
+      { titre: "Observer", consigne: "Lisez la description : qu'est-ce qui paraît invraisemblable ou impossible à vérifier (durée, lieu, somme, personne citée) ? Si votre enseignant projette la vidéo : la voix, le rythme et les images paraissent-ils répétitifs ou artificiels ?", sources: [] },
+      { titre: "Qui publie ?", consigne: "Quelle source la vidéo cite-t-elle : un média, un communiqué, un témoin identifié ? Une arrestation de cette importance devrait renvoyer à une source officielle. Notez ce qui manque.", sources: [] },
+      { titre: "Qui d'autre en parle ?", consigne: "Une telle arrestation serait relayée par la presse et par les ministères. Cherchez-en la trace.", cherche: "neveu Macron arrêté Burkina Faso", sources: ["Les Décodeurs (Le Monde)", "Vrai ou faux (franceinfo)", "AFP Factuel"] },
+      { titre: "Déjà vérifié ?", consigne: "Cherchez si des médias de vérification ont enquêté sur cette vidéo ou sur les chaînes qui la publient. Que révèle l'enquête sur ces chaînes : leur nombre de vidéos, leurs sujets, leur façon de fonctionner ?", cherche: "neveu Macron 3,7 millions", sources: ["Fact Check Explorer (Google)", "Les Observateurs (France 24)"] },
       { titre: "Conclure", consigne: "Qui a intérêt à produire ce type de contenu ? Comment le repérer sur un autre sujet ?", sources: [] }
     ],
     corrige: {
       points: [
+        "Matériel : La vidéo d'origine n'est volontairement pas mise en lien (elle diffuse la fausse information). Le cas se travaille sans elle : les élèves vérifient l'affirmation par mots-clés, puis lisent l'enquête des Observateurs (lien ci-dessous) pour comprendre comment ces chaînes sont fabriquées.",
         "Verdict : histoire fausse, fiction produite par IA, diffusée dans une campagne de désinformation en faveur du dirigeant burkinabè Ibrahim Traoré, selon l'enquête de la cellule Observers de France 24.",
         "Fabrication : la chaîne YouTube « Chroniques Quotidiennes » a publié 344 vidéos pro-Traoré depuis le 26 février 2025, dont 54 visant Macron. Même voix masculine robotique, vidéos de 15 à 40 minutes, images générées par IA. La chaîne « Garde la foi », réactivée en juin 2025 après une longue inactivité, utilise un présentateur avatar généré par IA (96 vidéos pro-Traoré, 39 contre Macron).",
         "Indices : aucune trace dans les médias (RFI notamment) ni dans les communiqués du ministère des Affaires étrangères ; mention YouTube « contenu modifié ou synthétique » ; la page de la chaîne précise que ses contenus sont « entièrement fictionnels » ; narration répétitive à la voix robotique ; chaîne ancienne réactivée.",
@@ -731,11 +802,12 @@ const CAS = [
     etapes: [
       { titre: "Observer", consigne: "Quelle information est annoncée ? Qui l'annonce : une personne identifiée ou un compte anonyme ? La vidéo donne-t-elle une preuve ou un lien ?", sources: [] },
       { titre: "Vérifier à la source", consigne: "Un report de la rentrée serait annoncé par le ministère de l'Éducation nationale. Où cette annonce devrait-elle apparaître ? Cherchez sur le site officiel du ministère.", sources: [] },
-      { titre: "Que disent les médias cités ?", consigne: "Les vidéos disent s'appuyer sur Le Monde et franceinfo. Vérifiez si ces médias ont vraiment annoncé un report.", sources: ["Les Décodeurs (Le Monde)", "Vrai ou faux (franceinfo)"] },
+      { titre: "Que disent les médias cités ?", consigne: "Les vidéos disent s'appuyer sur Le Monde et franceinfo. Vérifiez si ces médias ont vraiment annoncé un report.", cherche: "rentrée reportée cyberattaque TikTok", sources: ["Les Décodeurs (Le Monde)", "Vrai ou faux (franceinfo)"] },
       { titre: "Conclure", consigne: "La rentrée est-elle reportée ? Qu'est-ce qui était vrai dans ces vidéos et qu'est-ce qui était faux ? Que faire avant de partager ?", sources: [] }
     ],
     corrige: {
       points: [
+        "Matériel : Aucune image à fournir : la rumeur est décrite dans le contexte. Vous pouvez projeter l'article de Sud Radio (lien ci-dessous) seulement après la conclusion.",
         "Verdict : fausse information. Interrogé par Sud Radio, le ministère a répondu que « la rentrée n'est pas reportée ». Professeurs de retour le lundi 31 août, élèves le mardi 1er septembre.",
         "Ce qui était vrai : une cyberattaque a bien touché le ministère fin juillet, avec des perturbations (accès aux systèmes, démarches administratives). La fausse conclusion (un report) s'appuie sur un fait réel.",
         "D'où venait la confusion : un chef d'établissement de l'académie de Toulouse avait parlé sur franceinfo de problèmes administratifs (paies, affectations d'enseignants), sans évoquer de report. Selon Sud Radio, les vidéos étaient générées par IA et semblent inspirées d'une vidéo de Hugo Décrypte publiée quelques heures plus tôt, qui parlait des perturbations liées à la cyberattaque et non d'une nouvelle date.",
@@ -753,11 +825,12 @@ const CAS = [
     etapes: [
       { titre: "Observer", consigne: "Que montre exactement chaque contenu ? Que raconte la légende ? Quels détails vous paraissent étranges ?", sources: [] },
       { titre: "La photo : d'où vient-elle ?", consigne: "Faites une recherche d'image inversée sur la photo. Retrouvez-vous une version plus ancienne ? Comparez les deux.", sources: ["Google Lens", "TinEye"] },
-      { titre: "La vidéo : le joueur dit-il ça ?", consigne: "Cherchez l'interview d'origine : qui l'a publiée, quand, et à quelle occasion ? La légende correspond-elle à ce que dit le joueur ?", sources: ["Vrai ou faux (franceinfo)"] },
+      { titre: "La vidéo : le joueur dit-il ça ?", consigne: "Cherchez l'interview d'origine : qui l'a publiée, quand, et à quelle occasion ? La légende correspond-elle à ce que dit le joueur ?", cherche: "Lucas Bergvall fausse citation", sources: ["Vrai ou faux (franceinfo)"] },
       { titre: "Conclure", consigne: "Une image peut être truquée, ou vraie mais accompagnée d'une fausse légende. Classez chaque contenu et expliquez la différence.", sources: [] }
     ],
     corrige: {
       points: [
+        "Matériel : pour l'étape « La photo », donnez aux élèves la photo de Keir Starmer (capture depuis l'article d'Euronews, lien ci-dessous, sans le titre) : ils la placent dans la recherche inversée et doivent retrouver l'original de 2024. À vérifier par vous avant la séance.",
         "Photo de Keir Starmer : image modifiée. Une recherche d'image inversée retrouve la photo originale, publiée en juin 2024 par Angela Rayner autour de l'Euro 2024 : sur l'original, Starmer porte un T-shirt blanc et sa collègue un maillot de l'Angleterre.",
         "Vidéo de Lucas Bergvall : ce n'est pas une image truquée. C'est une vraie interview de mars, publiée par Viaplay sur TikTok avant un match Suède-Pologne, détournée avec une fausse légende. Le joueur n'a rien dit de tel.",
         "Leçon : deux fausses informations de nature différente. Dans un cas, l'image est fabriquée ; dans l'autre, elle est vraie mais la légende ment. Il faut vérifier les deux.",
@@ -774,12 +847,13 @@ const CAS = [
     contexte: "Depuis décembre 2025, des vidéos circulent sur TikTok sous le titre « Dogs Choose Humans ». Elles montrent des chiens, lors d'un événement d'adoption, qui « choisissent » l'humain avec qui rentrer à la maison. Elles sont accompagnées d'un long texte émouvant sur le lien entre l'humain et le chien.",
     etapes: [
       { titre: "Observer", consigne: "Regardez de près : les mains, les doigts, les objets (laisse, vêtements). Tout est-il cohérent ? Que ressentez-vous en regardant, et pourquoi ?", sources: [] },
-      { titre: "Qui publie ?", consigne: "Regardez le compte qui publie : son nom, ses autres vidéos, sa description, les liens vers d'autres pages. Dit-il que ces scènes sont réelles ?", sources: [] },
+      { titre: "Qui publie ?", consigne: "Regardez le compte qui publie : son nom, ses autres vidéos, sa description, les liens vers d'autres pages. Dit-il que ces scènes sont réelles ?", cherche: "Dogs Choose Humans TikTok", sources: [] },
       { titre: "S'entraîner", consigne: "Testez-vous : savez-vous repérer un contenu généré par IA ?", sources: ["Traqueur d'IA / Astrapi (Bayard)", "Which face is real"] },
       { titre: "Conclure", consigne: "Pourquoi quelqu'un fabrique-t-il ce genre de vidéo ? Quel est le risque si on croit tout ce qui est émouvant ?", sources: [] }
     ],
     corrige: {
       points: [
+        "Matériel : cherchez une vidéo « Dogs Choose Humans » sur TikTok et projetez-la vous-même, ou utilisez les captures de l'article de Lead Stories (lien ci-dessous, en anglais). Mieux vaut la préparer avant.",
         "Verdict : vidéos fausses, générées par IA (Lead Stories, 15 mars 2026). Les premières versions ont été publiées sur TikTok par un compte dont une vidéo date du 3 décembre 2025.",
         "Indices visuels : doigts déformés, laisse rouge qui semble pendre du ventre d'un berger, une personne avec une troisième main dans la suite.",
         "Détecteur : Hive Moderation évalue un extrait de 24 secondes à 99,9 % de probabilité de contenu généré par IA (et 96,9 % pour un extrait de la suite). C'est un indice, pas une preuve à lui seul.",
@@ -800,6 +874,7 @@ function renderCas(){
   if (PROF) box.appendChild(el("p", "casmeta", "Mode enseignant : les corrigés sont visibles."));
   const list = CAS.filter(c => state.level === "Tous" || !c.niveaux || c.niveaux.includes(state.level));
   if (!list.length) { box.appendChild(el("p", null, "Aucun cas pratique pour ce niveau.")); return; }
+  box.appendChild(astucesBox());
   const bar = el("div", "casbar");
   const rnd = el("button", "btn", "🎲 Cas surprise"); rnd.type = "button";
   rnd.onclick = () => {
@@ -815,15 +890,14 @@ function renderCas(){
     card.appendChild(el("h2", null, c.titre));
     card.appendChild(el("p", "casmeta", (c.type ? c.type + " · " : "") + (c.niveaux ? c.niveaux.join(" · ") : "Tous niveaux") + (c.duree ? " · " + c.duree : "")));
     card.appendChild(el("p", "cascontexte", c.contexte));
+    card.appendChild(el("p", "docnote", "Le contenu d'origine (image ou vidéo) n'est pas reproduit ici, car il diffuse de la fausse information : votre enseignant le projette ou le fournit, et les articles de vérification le montrent en général."));
     card.appendChild(el("h3", null, "Votre mission"));
     const ol = el("ol");
     c.etapes.forEach(et => {
       const li = el("li"); li.appendChild(el("strong", null, et.titre));
       li.appendChild(el("p", null, et.consigne));
-      et.sources.forEach(nom => {
-        const src = SOURCES.find(x => x.nom === nom); if (!src) return;
-        const a = el("a", null, nom); a.href = src.url; a.target = "_blank"; a.rel = "noopener noreferrer"; li.appendChild(a);
-      });
+      if (et.cherche) li.appendChild(chercheLine(et.cherche));
+      toolChips(li, et.sources, et.cherche);
       ol.appendChild(li);
     });
     card.appendChild(ol);
@@ -955,13 +1029,14 @@ function renderVerif(){
       a.appendChild(el("h3", null, v.ico + " " + v.nom + " : la marche à suivre"));
       const ol = el("ol"); v.etapes.forEach(t => ol.appendChild(el("li", null, t))); a.appendChild(ol);
       a.appendChild(el("p", null, "Outils utiles :"));
-      v.outils.forEach(nom => { const s = SOURCES.find(x => x.nom === nom); if (!s) return; const l = el("a", null, nom); l.href = s.url; l.target = "_blank"; l.rel = "noopener noreferrer"; a.appendChild(l); });
+      toolChips(a, v.outils);
       a.appendChild(el("p", "astuce", v.astuce));
       ans.appendChild(a);
       a.scrollIntoView({ behavior: "smooth", block: "nearest" });
     };
     tiles.appendChild(b);
   });
+  box.appendChild(astucesBox());
   const bi = el("div", "biases");
   bi.appendChild(el("h2", null, "Pourquoi on se fait piéger"));
   bi.appendChild(el("p", "vhelp", "Même quand on sait vérifier, on se laisse prendre. Voici six mécanismes à discuter en fin de séance."));
