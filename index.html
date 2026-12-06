@@ -59,8 +59,8 @@
   .card { position:relative; background:var(--pastel); border:1px solid var(--soft); border-radius:14px; padding:16px; display:flex; flex-direction:column; gap:8px; transition:transform .15s, box-shadow .2s; box-shadow:0 2px 10px -6px var(--soft); }
   .card:hover { transform:translateY(-2px); box-shadow:0 4px 16px -4px var(--soft); }
   .title { margin:0; font-size:1.05rem; font-weight:700; color:var(--ink); text-decoration:none; padding-right:30px; }
-  .title::after { content:""; position:absolute; inset:0; border-radius:14px; }
-  .card > *:not(.title):not(.star) { position:relative; z-index:1; }
+  .card { cursor:pointer; }
+  .card a, .card button, .card details, .card input { cursor:auto; }
   .card p { margin:0; color:var(--muted); font-size:.92rem; flex:1; }
   .tag { align-self:flex-start; font-size:.75rem; padding:2px 10px; border-radius:999px; background:var(--soft); color:var(--ink); }
   .badges { display:flex; flex-wrap:wrap; gap:6px; }
@@ -225,6 +225,7 @@
   .cherche code { background:var(--bg); border:1px solid var(--border); padding:2px 8px; border-radius:6px; font-size:.85rem; }
   .cherche button { margin-left:6px; padding:1px 10px; font-size:.78rem; }
   .cherche a.gsite { display:inline-block; margin:2px 4px; padding:2px 10px; border-radius:999px; background:var(--card); border:1px dashed var(--border); color:var(--text); text-decoration:none; font-size:.8rem; }
+  .sr { position:absolute; width:1px; height:1px; overflow:hidden; clip:rect(0 0 0 0); white-space:nowrap; }
   .docnote { margin:-6px 0 12px; font-size:.82rem; color:var(--muted); }
   .card details.aide { position:relative; z-index:2; font-size:.85rem; }
   .card details.aide summary { cursor:pointer; color:var(--ink); font-weight:600; }
@@ -253,7 +254,7 @@
   <h1>IA ou pas ?</h1>
   <p>Un bouquet de liens pour repérer et vérifier les contenus générés par IA</p>
   <div class="topbar" role="tablist" aria-label="Vues de la page">
-    <button class="tab active" id="tabSources" type="button" role="tab" aria-selected="false" aria-controls="grid">Sources</button>
+    <button class="tab active" id="tabSources" type="button" role="tab" aria-selected="true" aria-controls="grid">Sources</button>
     <button class="tab" id="tabSeances" type="button" role="tab" aria-selected="false" aria-controls="seances">Séances d'1 h</button>
     <button class="tab" id="tabCas" type="button" role="tab" aria-selected="false" aria-controls="cas">Cas pratiques</button>
     <button class="tab" id="tabVerdict" type="button" role="tab" aria-selected="false" aria-controls="verdict">Verdict</button>
@@ -264,6 +265,7 @@
     <button class="btn" id="btnProj" type="button" aria-pressed="false">Mode projection</button>
     <button class="btn" id="btnQR" type="button">QR code</button>
     <button class="btn" id="btnImg" type="button">🖼 Afficher une image</button>
+    <button class="btn" id="btnDiplome2" type="button">🎓 Diplôme</button>
   </div>
 </header>
 
@@ -282,6 +284,7 @@
   </details>
 
   <div class="tools" id="tools">
+    <p id="rescount" class="sr" aria-live="polite"></p>
     <input id="search" type="search" placeholder="Rechercher une source…" aria-label="Rechercher une source">
     <div class="row"><span class="label">Niveau :</span><div class="row" id="levels"></div></div>
     <div class="row" id="rowCats"><span class="label">Catégorie :</span><div class="row" id="chips"></div></div>
@@ -368,6 +371,27 @@
   <button class="btn hide" id="tnext" type="button">Étape suivante ▶</button>
   <button class="btn" id="tstop" type="button">Arrêter</button>
 </div>
+<dialog id="dipDlg" aria-label="Diplôme de vérificateur">
+  <h2 style="margin-top:0">🎓 Diplôme</h2>
+  <label>Prénom <input id="dipInput" maxlength="40" autocomplete="off" placeholder="Prénom (facultatif)"></label>
+  <p class="docnote">Le niveau affiché est celui de cet appareil. Le prénom reste sur cet appareil : rien n'est envoyé en ligne.</p>
+  <canvas id="dipCanvas" width="1240" height="1754" style="width:100%;max-width:340px;height:auto;border:1px solid var(--border);border-radius:6px;display:block;margin:8px auto" aria-label="Aperçu du diplôme"></canvas>
+  <div style="display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin-top:8px">
+    <button class="btn" id="dipDl" type="button">⬇ Télécharger l'image</button>
+    <button class="btn" id="dipBig" type="button">🖥 Afficher en grand</button>
+    <button class="btn" id="dipPrint" type="button">🖨 Imprimer / PDF</button>
+    <button class="btn" id="dipClose" type="button">Fermer</button>
+  </div>
+  <p class="docnote">Sur téléphone : « Télécharger l'image », ou appui long sur l'image affichée en grand, puis « Enregistrer ».</p>
+</dialog>
+
+<dialog id="duelDlg" aria-label="Duel la classe contre Hive">
+  <h2 style="margin-top:0">⚔ La classe contre Hive</h2>
+  <ol id="duelList"></ol>
+  <p class="docnote">Testez l'image avant la séance : le résultat d'un détecteur n'est jamais garanti. Un détecteur donne un indice, jamais une preuve.</p>
+  <button class="btn" id="duelClose" type="button">Fermer</button>
+</dialog>
+
 <dialog id="qrdlg">
   <h2 style="margin-top:0">QR code de la page</h2>
   <p style="color:var(--muted);margin:0 0 8px">Projetez-le : les élèves le scannent avec leur téléphone. Collez ci-dessous l'adresse où la page est publiée (la page doit être en ligne, pas seulement sur votre ordinateur).</p>
@@ -390,7 +414,7 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
    - aTester : true affiche « à tester » (lien ou langue non contrôlés).
    - aide : liste de phrases courtes « Comment l'utiliser ? » (facultatif).
    ===================================================== */
-const NIVEAUX = ["Collège", "Lycée", "BTS"];
+const NIVEAUX = ["Collège", "Lycée", "BTS", "Adultes"];
 const DERNIERE_VERIFICATION = "6 décembre 2026";
 
 const SOURCES = [
@@ -413,7 +437,7 @@ const SOURCES = [
   // ---- Détecteurs et extensions ----
   { nom: "Pangram", url: "https://www.pangram.com/", description: "Détecteur de texte et d'image générés par IA.", categorie: "Détecteurs", type: "Outil", langue: "EN", niveaux: ["Lycée", "BTS"] },
   { nom: "Hive AI Detector", aide: ["Installez l'extension depuis le Chrome Web Store (bouton « Add to Chrome »).", "Faites un clic droit sur une image (jpg, png ou webp), un texte sélectionné ou une vidéo, puis choisissez Hive AI Detector dans le menu.", "Autre méthode : cliquez sur le bouton en bas à droite de l'écran, glissez-déposez ou collez le contenu, puis cliquez sur « Check Origin ».", "Lisez le pourcentage : c'est une probabilité, pas une certitude. Un score élevé peut être faux, et un score faible aussi : croisez avec d'autres vérifications."], url: "https://chromewebstore.google.com/detail/hive-ai-detector/cmeikcgfecnhojcbfapbmpbjgllklcbi", description: "Extension gratuite pour Chrome : donne la probabilité qu'une image, un texte ou une vidéo soit généré par IA. Un indice à croiser, jamais une preuve.", categorie: "Détecteurs", type: "Outil", langue: "EN", niveaux: ["Lycée", "BTS"] },
-  { nom: "Hive AI Detector (en ligne)", url: "https://deploy.com/detect/", description: "Version en ligne du détecteur Hive, sans installation : on dépose une image et on lit la probabilité qu'elle soit générée par IA. Un indice à croiser, jamais une preuve.", categorie: "Détecteurs", type: "Outil", langue: "EN", niveaux: ["Lycée", "BTS"] },
+  { nom: "Hive AI Detector (en ligne)", url: "https://deploy.com/detect/", description: "Version en ligne du détecteur Hive, sans installation : on dépose une image et on lit la probabilité qu'elle soit générée par IA. Un indice à croiser, jamais une preuve.", categorie: "Détecteurs", type: "Outil", langue: "EN", niveaux: ["Lycée", "BTS", "Adultes"] },
   { nom: "Ask Vera", url: "https://www.askvera.org/", description: "Numéro gratuit pour vérifier les faits, accessible sans internet sur tous les téléphones via WhatsApp.", categorie: "Outils de vérification", type: "Outil", langue: "FR" },
   { nom: "NewsGuard", url: "https://www.newsguard.ai/", description: "Alerte sur les sites générés par IA.", categorie: "Détecteurs", type: "Outil", langue: "EN", niveaux: ["Lycée", "BTS"] },
   { nom: "Alerte sur les sites genIA", url: "https://chromewebstore.google.com/detail/alerte-sur-les-sites-gena/bcmpghnhminmlljeomngepamejbopffc", description: "Extension de navigateur pour Chrome, Firefox et Brave.", categorie: "Détecteurs", type: "Outil", langue: "FR", niveaux: ["Lycée", "BTS"] },
@@ -426,9 +450,9 @@ const SOURCES = [
   { nom: "Vera : sources de fact-checking", url: "https://askvera.notion.site/140e6d4710378041814eef4526f93b7f?v=140e6d471037810ba887000c28835613", description: "Liste des sites de fact-checking utilisés par Ask Vera (20 Minutes, TF1 info, Reuters Fact Check, BBC Verify…). Pratique pour trouver qui a déjà vérifié une information.", categorie: "Outils de vérification", type: "Liste", langue: "FR", niveaux: ["Lycée", "BTS"] },
   { nom: "Vera : médias fiables", url: "https://askvera.notion.site/140e6d4710378095b9a0ed7d7b146d95?v=140e6d47103781dcbf19000c16675add", description: "Liste des médias de référence utilisés par Ask Vera (RFI, Ouest-France, Le Monde…). C'est le choix de ses auteurs : un point de départ, pas une preuve.", categorie: "Outils de vérification", type: "Liste", langue: "FR", niveaux: ["Lycée", "BTS"] },
   // ---- Médias de fact-checking ----
-  { nom: "20 Minutes : Fake Off", url: "https://www.20minutes.fr/societe/desintox", description: "Rubrique de vérification (désintox) du journal 20 Minutes. Source citée dans la liste d'Ask Vera.", categorie: "Médias de fact-checking", type: "Média", langue: "FR", niveaux: ["Lycée", "BTS"], zone: "FR" },
-  { nom: "TF1 info : Les Vérificateurs", url: "https://www.tf1info.fr/actualite/les-verificateurs-12325/", description: "Rubrique de vérification de TF1 info. Source citée dans la liste d'Ask Vera.", categorie: "Médias de fact-checking", type: "Média", langue: "FR", niveaux: ["Lycée", "BTS"], zone: "FR" },
-  { nom: "Le Figaro : La Vérification", url: "https://www.lefigaro.fr/dossier/la-verification", description: "Dossier de vérification du Figaro. Source citée dans la liste d'Ask Vera.", categorie: "Médias de fact-checking", type: "Média", langue: "FR", niveaux: ["Lycée", "BTS"], zone: "FR" },
+  { nom: "20 Minutes : Fake Off", url: "https://www.20minutes.fr/societe/desintox", description: "Rubrique de vérification (désintox) du journal 20 Minutes. Source citée dans la liste d'Ask Vera.", categorie: "Médias de fact-checking", type: "Média", langue: "FR", niveaux: ["Lycée", "BTS", "Adultes"], zone: "FR" },
+  { nom: "TF1 info : Les Vérificateurs", url: "https://www.tf1info.fr/actualite/les-verificateurs-12325/", description: "Rubrique de vérification de TF1 info. Source citée dans la liste d'Ask Vera.", categorie: "Médias de fact-checking", type: "Média", langue: "FR", niveaux: ["Lycée", "BTS", "Adultes"], zone: "FR" },
+  { nom: "Le Figaro : La Vérification", url: "https://www.lefigaro.fr/dossier/la-verification", description: "Dossier de vérification du Figaro. Source citée dans la liste d'Ask Vera.", categorie: "Médias de fact-checking", type: "Média", langue: "FR", niveaux: ["Lycée", "BTS", "Adultes"], zone: "FR" },
   { nom: "Faky (RTBF, Belgique)", url: "https://www.rtbf.be/dossier/faky-fact-checking", description: "Fact-checking de la radiotélévision belge RTBF. Source citée dans la liste d'Ask Vera.", categorie: "Médias de fact-checking", type: "Média", langue: "FR", niveaux: ["Lycée", "BTS"], zone: "INT" },
   { nom: "Décrypteurs (Radio-Canada)", url: "https://ici.radio-canada.ca/decrypteurs/site", description: "Cellule de vérification de Radio-Canada. Source citée dans la liste d'Ask Vera.", categorie: "Médias de fact-checking", type: "Média", langue: "FR", niveaux: ["Lycée", "BTS"], zone: "INT" },
   { nom: "Reuters Fact Check", url: "https://www.reuters.com/fact-check/", description: "Vérifications de l'agence Reuters (en anglais). Source citée dans la liste d'Ask Vera.", categorie: "Médias de fact-checking", type: "Média", langue: "EN", niveaux: ["Lycée", "BTS"], zone: "INT" },
@@ -439,17 +463,18 @@ const SOURCES = [
   { nom: "PolitiFact", url: "https://www.politifact.com/", description: "Fact-checking politique américain (en anglais). Source citée dans la liste d'Ask Vera.", categorie: "Médias de fact-checking", type: "Média", langue: "EN", niveaux: ["Lycée", "BTS"], zone: "INT" },
   { nom: "Lead Stories", url: "https://leadstories.com/", description: "Site américain de vérification (en anglais). Source citée dans la liste d'Ask Vera.", categorie: "Médias de fact-checking", type: "Média", langue: "EN", niveaux: ["Lycée", "BTS"], zone: "INT" },
   { nom: "Africa Check", url: "https://africacheck.org/", description: "Organisation de fact-checking pour l'Afrique. Source citée dans la liste d'Ask Vera.", categorie: "Médias de fact-checking", type: "Média", langue: "EN", niveaux: ["Lycée", "BTS"], zone: "INT" },
+  { nom: "Euronews (France) : vérifications", url: "https://fr.euronews.com/", description: "Chaîne d'information européenne : publie des articles de vérification (par exemple sur les images de la Coupe du monde 2026).", categorie: "Médias de fact-checking", type: "Média", langue: "FR", niveaux: ["Lycée", "BTS", "Adultes"] },
   { nom: "Défacto", url: "https://defacto-observatoire.fr/", description: "Observatoire de l'information : publie des vérifications (par exemple la photo du couple d'octogénaires du 17 octobre, générée par IA).", categorie: "Médias de fact-checking", type: "Média", langue: "FR" },
-  { nom: "Les Décodeurs (Le Monde)", aide: ["La recherche interne des sites est souvent limitée : tapez seulement 2 ou 3 mots-clés. Le plus fiable : le bouton « 🔎 Vérificateurs français » ou « 🔎 Vérificateurs internationaux » sous les mots à chercher, qui cherche dans tous ces sites à la fois. Un site peut ne pas avoir traité le sujet : essayez les autres.", "Lisez la date et la conclusion de l'article (faux, trompeur, vrai).", "Rien trouvé ? Essayez d'autres mots-clés : l'absence de résultat ne prouve pas que c'est vrai."], url: "https://www.lemonde.fr/les-decodeurs/", description: "Cellule de vérification des faits et de pédagogie par la donnée du journal Le Monde.", categorie: "Médias de fact-checking", type: "Média", langue: "FR", niveaux: ["Lycée", "BTS"] },
-  { nom: "Les Surligneurs", aide: ["La recherche interne des sites est souvent limitée : tapez seulement 2 ou 3 mots-clés. Le plus fiable : le bouton « 🔎 Vérificateurs français » ou « 🔎 Vérificateurs internationaux » sous les mots à chercher, qui cherche dans tous ces sites à la fois. Un site peut ne pas avoir traité le sujet : essayez les autres.", "Lisez la date et la conclusion de l'article (faux, trompeur, vrai).", "Rien trouvé ? Essayez d'autres mots-clés : l'absence de résultat ne prouve pas que c'est vrai."], url: "https://lessurligneurs.eu/", description: "Vérification juridique (« legal-checking ») des propos publics, rattachée à l'université Paris-Saclay.", categorie: "Médias de fact-checking", type: "Média", langue: "FR", niveaux: ["Lycée", "BTS"] },
-  { nom: "AFP Factuel", aide: ["La recherche interne des sites est souvent limitée : tapez seulement 2 ou 3 mots-clés. Le plus fiable : le bouton « 🔎 Vérificateurs français » ou « 🔎 Vérificateurs internationaux » sous les mots à chercher, qui cherche dans tous ces sites à la fois. Un site peut ne pas avoir traité le sujet : essayez les autres.", "Lisez la date et la conclusion de l'article (faux, trompeur, vrai).", "Rien trouvé ? Essayez d'autres mots-clés : l'absence de résultat ne prouve pas que c'est vrai."], url: "https://factuel.afp.com/", description: "Le service de vérification de l'Agence France-Presse.", categorie: "Médias de fact-checking", type: "Média", langue: "FR", niveaux: ["Lycée", "BTS"] },
-  { nom: "CheckNews (Libération)", aide: ["La recherche interne des sites est souvent limitée : tapez seulement 2 ou 3 mots-clés. Le plus fiable : le bouton « 🔎 Vérificateurs français » ou « 🔎 Vérificateurs internationaux » sous les mots à chercher, qui cherche dans tous ces sites à la fois. Un site peut ne pas avoir traité le sujet : essayez les autres.", "Lisez la date et la conclusion de l'article (faux, trompeur, vrai).", "Rien trouvé ? Essayez d'autres mots-clés : l'absence de résultat ne prouve pas que c'est vrai."], url: "https://www.liberation.fr/checknews/", description: "Les internautes posent leurs questions, les journalistes de Libération enquêtent.", categorie: "Médias de fact-checking", type: "Média", langue: "FR", niveaux: ["Lycée", "BTS"] },
+  { nom: "Les Décodeurs (Le Monde)", aide: ["La recherche interne des sites est souvent limitée : tapez seulement 2 ou 3 mots-clés. Le plus fiable : le bouton « 🔎 Vérificateurs français » ou « 🔎 Vérificateurs internationaux » sous les mots à chercher, qui cherche dans tous ces sites à la fois. Un site peut ne pas avoir traité le sujet : essayez les autres.", "Lisez la date et la conclusion de l'article (faux, trompeur, vrai).", "Rien trouvé ? Essayez d'autres mots-clés : l'absence de résultat ne prouve pas que c'est vrai."], url: "https://www.lemonde.fr/les-decodeurs/", description: "Cellule de vérification des faits et de pédagogie par la donnée du journal Le Monde.", categorie: "Médias de fact-checking", type: "Média", langue: "FR", niveaux: ["Lycée", "BTS", "Adultes"] },
+  { nom: "Les Surligneurs", aide: ["La recherche interne des sites est souvent limitée : tapez seulement 2 ou 3 mots-clés. Le plus fiable : le bouton « 🔎 Vérificateurs français » ou « 🔎 Vérificateurs internationaux » sous les mots à chercher, qui cherche dans tous ces sites à la fois. Un site peut ne pas avoir traité le sujet : essayez les autres.", "Lisez la date et la conclusion de l'article (faux, trompeur, vrai).", "Rien trouvé ? Essayez d'autres mots-clés : l'absence de résultat ne prouve pas que c'est vrai."], url: "https://lessurligneurs.eu/", description: "Vérification juridique (« legal-checking ») des propos publics, rattachée à l'université Paris-Saclay.", categorie: "Médias de fact-checking", type: "Média", langue: "FR", niveaux: ["Lycée", "BTS", "Adultes"] },
+  { nom: "AFP Factuel", aide: ["La recherche interne des sites est souvent limitée : tapez seulement 2 ou 3 mots-clés. Le plus fiable : le bouton « 🔎 Vérificateurs français » ou « 🔎 Vérificateurs internationaux » sous les mots à chercher, qui cherche dans tous ces sites à la fois. Un site peut ne pas avoir traité le sujet : essayez les autres.", "Lisez la date et la conclusion de l'article (faux, trompeur, vrai).", "Rien trouvé ? Essayez d'autres mots-clés : l'absence de résultat ne prouve pas que c'est vrai."], url: "https://factuel.afp.com/", description: "Le service de vérification de l'Agence France-Presse.", categorie: "Médias de fact-checking", type: "Média", langue: "FR", niveaux: ["Lycée", "BTS", "Adultes"] },
+  { nom: "CheckNews (Libération)", aide: ["La recherche interne des sites est souvent limitée : tapez seulement 2 ou 3 mots-clés. Le plus fiable : le bouton « 🔎 Vérificateurs français » ou « 🔎 Vérificateurs internationaux » sous les mots à chercher, qui cherche dans tous ces sites à la fois. Un site peut ne pas avoir traité le sujet : essayez les autres.", "Lisez la date et la conclusion de l'article (faux, trompeur, vrai).", "Rien trouvé ? Essayez d'autres mots-clés : l'absence de résultat ne prouve pas que c'est vrai."], url: "https://www.liberation.fr/checknews/", description: "Les internautes posent leurs questions, les journalistes de Libération enquêtent.", categorie: "Médias de fact-checking", type: "Média", langue: "FR", niveaux: ["Lycée", "BTS", "Adultes"] },
   { nom: "Vrai ou faux (franceinfo)", aide: ["La recherche interne des sites est souvent limitée : tapez seulement 2 ou 3 mots-clés. Le plus fiable : le bouton « 🔎 Vérificateurs français » ou « 🔎 Vérificateurs internationaux » sous les mots à chercher, qui cherche dans tous ces sites à la fois. Un site peut ne pas avoir traité le sujet : essayez les autres.", "Lisez la date et la conclusion de l'article (faux, trompeur, vrai).", "Rien trouvé ? Essayez d'autres mots-clés : l'absence de résultat ne prouve pas que c'est vrai."], url: "https://www.franceinfo.fr/vrai-ou-fake/", description: "La rubrique de vérification de franceinfo, accessible dès le collège.", categorie: "Médias de fact-checking", type: "Média", langue: "FR" },
-  { nom: "Les Observateurs (France 24)", aide: ["La recherche interne des sites est souvent limitée : tapez seulement 2 ou 3 mots-clés. Le plus fiable : le bouton « 🔎 Vérificateurs français » ou « 🔎 Vérificateurs internationaux » sous les mots à chercher, qui cherche dans tous ces sites à la fois. Un site peut ne pas avoir traité le sujet : essayez les autres.", "Lisez la date et la conclusion de l'article (faux, trompeur, vrai).", "Rien trouvé ? Essayez d'autres mots-clés : l'absence de résultat ne prouve pas que c'est vrai."], url: "https://observers.france24.com/fr/", description: "Vérification d'images et de vidéos postées par des témoins sur les réseaux sociaux.", categorie: "Médias de fact-checking", type: "Média", langue: "FR", niveaux: ["Lycée", "BTS"] },
+  { nom: "Les Observateurs (France 24)", aide: ["La recherche interne des sites est souvent limitée : tapez seulement 2 ou 3 mots-clés. Le plus fiable : le bouton « 🔎 Vérificateurs français » ou « 🔎 Vérificateurs internationaux » sous les mots à chercher, qui cherche dans tous ces sites à la fois. Un site peut ne pas avoir traité le sujet : essayez les autres.", "Lisez la date et la conclusion de l'article (faux, trompeur, vrai).", "Rien trouvé ? Essayez d'autres mots-clés : l'absence de résultat ne prouve pas que c'est vrai."], url: "https://observers.france24.com/fr/", description: "Vérification d'images et de vidéos postées par des témoins sur les réseaux sociaux.", categorie: "Médias de fact-checking", type: "Média", langue: "FR", niveaux: ["Lycée", "BTS", "Adultes"] },
   { nom: "Science Feedback", aide: ["La recherche interne des sites est souvent limitée : tapez seulement 2 ou 3 mots-clés. Le plus fiable : le bouton « 🔎 Vérificateurs français » ou « 🔎 Vérificateurs internationaux » sous les mots à chercher, qui cherche dans tous ces sites à la fois. Un site peut ne pas avoir traité le sujet : essayez les autres.", "Lisez la date et la conclusion de l'article (faux, trompeur, vrai).", "Rien trouvé ? Essayez d'autres mots-clés : l'absence de résultat ne prouve pas que c'est vrai."], url: "https://science.feedback.org/", description: "Des scientifiques évaluent la fiabilité des affirmations sur la science, la santé et le climat.", categorie: "Médias de fact-checking", type: "Média", langue: "EN", niveaux: ["Lycée", "BTS"], zone: "INT" },
 
   // ---- Outils de vérification ----
-  { nom: "Fact Check Explorer (Google)", aide: ["Ouvrez la page et tapez quelques mots-clés : un sujet, une personne, une affirmation.", "Les résultats sont triés du plus récent au plus ancien. Chaque ligne indique l'organisation qui a vérifié et sa conclusion (par exemple « faux »).", "Cliquez sur le lien pour lire la vérification complète.", "Aucun résultat ne veut pas dire que c'est vrai : l'affirmation n'a peut-être pas encore été vérifiée."], url: "https://toolbox.google.com/factcheck/explorer", description: "Moteur de recherche qui rassemble des vérifications publiées par des organisations indépendantes du monde entier.", categorie: "Outils de vérification", type: "Outil", langue: "EN", duree: "10 min", niveaux: ["Lycée", "BTS"] },
+  { nom: "Fact Check Explorer (Google)", aide: ["Ouvrez la page et tapez quelques mots-clés : un sujet, une personne, une affirmation.", "Les résultats sont triés du plus récent au plus ancien. Chaque ligne indique l'organisation qui a vérifié et sa conclusion (par exemple « faux »).", "Cliquez sur le lien pour lire la vérification complète.", "Aucun résultat ne veut pas dire que c'est vrai : l'affirmation n'a peut-être pas encore été vérifiée."], url: "https://toolbox.google.com/factcheck/explorer", description: "Moteur de recherche qui rassemble des vérifications publiées par des organisations indépendantes du monde entier.", categorie: "Outils de vérification", type: "Outil", langue: "EN", duree: "10 min", niveaux: ["Lycée", "BTS", "Adultes"] },
   { nom: "InVID-WeVerify", aide: ["Installez l'extension pour Chrome (« Fake News Debunker by InVID and WeVerify ») ou Firefox.", "Ouvrez l'onglet « Keyframes », collez l'adresse de la vidéo (YouTube, Facebook) ou envoyez le fichier, puis lancez l'analyse.", "L'outil extrait des images clés : utilisez-les en recherche inversée (Google Lens, TinEye) pour retrouver l'origine de la vidéo.", "L'onglet « Metadata » peut donner la date et l'appareil d'un fichier. Pour le collège : à montrer en démonstration par l'enseignant."], url: "https://chromewebstore.google.com/detail/fake-news-debunker-by-inv/mhccpoafgdgbhnjfhkcmgknndkeenfhe", description: "Extension du navigateur pour analyser images et vidéos : recherche inversée, image par image, détection de manipulation.", categorie: "Outils de vérification", type: "Outil", langue: "FR/EN", duree: "20 min", niveaux: ["Lycée", "BTS"] },
   { nom: "TinEye", aide: ["Glissez l'image sur la page, ou collez-la, ou cliquez sur le bouton d'envoi (flèche dans un cercle). Vous pouvez aussi coller l'adresse web de l'image.", "Dans le menu de tri, choisissez « Oldest » : les résultats les plus anciens s'affichent d'abord, ce qui aide à trouver la source probable.", "« Most Changed » montre les versions les plus modifiées de l'image.", "Ouvrez les pages trouvées pour lire le contexte d'origine."], url: "https://tineye.com/", description: "Recherche d'image inversée : retrouver l'origine et les premières apparitions d'une photo.", categorie: "Outils de vérification", type: "Outil", langue: "EN", duree: "5 min" },
   { nom: "Google Lens", aide: ["Sur ordinateur, dans Chrome : clic droit sur l'image, puis « Rechercher l'image avec Google » (ou Google Lens).", "Sur téléphone : ouvrez l'application Google, touchez l'icône appareil photo (Lens) et choisissez l'image.", "Pas d'image enregistrée ? Faites une capture d'écran de la publication.", "Regardez les pages qui contiennent la même image et ouvrez celles qui paraissent les plus anciennes : si elles datent d'avant l'événement annoncé, l'image est réutilisée."], url: "https://lens.google/", description: "Recherche par image depuis le téléphone ou le navigateur : retrouver d'où vient une photo.", categorie: "Outils de vérification", type: "Outil", langue: "FR", duree: "5 min" },
@@ -480,6 +505,13 @@ const SEANCES = [
       { min: 20, titre: "Enquête technique et traces", consigne: "Retrouver l'origine d'une image ou vidéo, analyser les images clés et vérifier l'historique d'une page.", sources: ["InVID-WeVerify", "Wayback Machine (archive.org)", "TinEye"], cas: ["Les vidéos « d'émeutes » après la victoire du PSG"] },
       { min: 15, titre: "Croiser avec les vérificateurs", consigne: "Chercher si l'affirmation ou le format a déjà été vérifié, et par qui.", sources: ["Fact Check Explorer (Google)", "Les Surligneurs", "AFP Factuel"], cas: ["Le neveu du président arrêté avec 3,7 millions d'euros ?"] },
       { min: 15, titre: "Limites des détecteurs et outils IA", consigne: "Tester un détecteur ou un outil automatisé et discuter des faux positifs, faux négatifs et enjeux de transparence.", sources: ["Pangram", "NewsGuard", "Factare"], cas: ["La photo d'une élue, jugée « faite avec l'IA » par un détecteur"] }
+    ] },
+  { titre: "Adultes · 1 h", niveau: "Adultes", objectif: "Reconnaître les pièges du quotidien (réseaux sociaux, messageries), appliquer la méthode des 4 questions et savoir où vérifier, sans rien installer.",
+    etapes: [
+      { min: 10, titre: "Accroche : on se trompe tous", consigne: "Un test rapide pour constater que tout le monde se trompe, même avec de l'attention. Comptez les erreurs à main levée, sans jugement.", sources: ["Which face is real"] },
+      { min: 15, titre: "La méthode en 4 questions", consigne: "Appliquer les 4 questions à un message reçu : qui parle, d'où vient l'information, quand, qui d'autre en parle.", sources: [], cas: ["La rentrée scolaire 2026 serait reportée ?", "Des aurores boréales dans le ciel de France : vraies photos ?"] },
+      { min: 20, titre: "Enquête sur une image : d'où vient-elle ?", consigne: "Retrouver l'origine d'une image avec la recherche inversée, puis comparer avec ce que disent les vérificateurs.", sources: ["Google Lens", "TinEye", "Vrai ou faux (franceinfo)"], cas: ["Le couple de personnes âgées du 17 octobre"] },
+      { min: 15, titre: "Où vérifier au quotidien", consigne: "Choisir deux ou trois sites de référence à garder, et se mettre d'accord sur un réflexe commun avant de partager.", sources: ["Les Décodeurs (Le Monde)", "AFP Factuel", "Ask Vera"], cas: ["Les chiens qui « choisissent » leur humain", "Un mail « des impôts » vous prévient que vos données ont été piratées"] }
     ] }
 ];
 /* ===================================================== */
@@ -613,6 +645,11 @@ function makeCard(s){
   meta.appendChild(el("span", null, host(s.url)));
   meta.appendChild(el("span", null, lv.length === NIVEAUX.length ? "Tous niveaux" : lv.join(" · ")));
   card.appendChild(meta);
+  card.addEventListener("click", e => {
+    if (e.target.closest("a, button, details, summary, input, select, label")) return;
+    if (String(window.getSelection ? window.getSelection() : "").length) return;
+    window.open(s.url, "_blank", "noopener");
+  });
   return card;
 }
 
@@ -630,6 +667,7 @@ function renderSources(){
     grid.insertBefore(makeCard(s), empty); n++;
   });
   empty.style.display = n ? "none" : "block";
+  $("rescount").textContent = n + (n > 1 ? " sources affichées" : " source affichée");
   empty.textContent = state.onlyFav && !favs.size ? "Votre sélection est vide : cliquez sur ☆ pour ajouter des sources." : "Aucune source trouvée.";
 }
 
@@ -760,7 +798,7 @@ function renderAP(wrap){
   const avant = apGet();
   const phase = avant ? "après" : "avant";
   if (apState.i === 0) {
-    wrap.appendChild(el("p", "apinfo", "Test " + phase + " : " + QS.length + " affirmations, les mêmes avant et après la séance. " + (avant ? "Score « avant » enregistré : " + avant.score + " / " + avant.total + "." : "Faites-le au début de l'atelier, puis revenez ici à la fin pour le test « après ».")));
+    wrap.appendChild(el("p", "apinfo", "Test " + phase + " : " + QS.length + " affirmations (les 5 premières du « Vrai ou faux »), les mêmes avant et après. À faire entre le début et la fin d'un atelier ou d'un parcours de séances, pas à la suite du quiz. Les bonnes réponses comptent aussi dans votre score. " + (avant ? "Score « avant » enregistré : " + avant.score + " / " + avant.total + "." : "Faites-le au début de l'atelier, puis revenez ici à la fin pour le test « après ».")));
   }
   if (apState.i >= QS.length) {
     wrap.appendChild(el("p", "qcount", "Test " + phase + " : terminé"));
@@ -791,7 +829,7 @@ function renderAP(wrap){
     b.onclick = () => {
       if (done) return; done = true;
       const ok = val === item.vrai;
-      if (ok) apState.score++;
+      if (ok) { apState.score++; gain("vf:" + item.affirmation); }
       bV.disabled = bF.disabled = true;
       if (phase === "après") { (item.vrai ? bV : bF).classList.add("correct"); if (!ok) b.classList.add("wrong"); holder.appendChild(el("p", "qexp " + (ok ? "good" : "bad"), (ok ? "Bien vu. " : "Raté. ") + item.explication)); }
       const next = el("button", "btn", apState.i + 1 === QS.length ? "Voir le score" : "Suivante"); next.type = "button";
@@ -883,7 +921,7 @@ function renderQCM(wrap){
 /* Cas pratiques : "sources" doit reprendre des noms présents dans SOURCES. */
 const CAS = [
   { titre: "Le couple de personnes âgées du 17 octobre", verdict: { r: "Faux", t: "Image générée par IA : le couple n'a pas été dépouillé comme le raconte la légende." }, type: "Image générée par IA",
-    niveaux: ["Lycée", "BTS"], duree: "20-25 min",
+    niveaux: ["Lycée", "BTS", "Adultes"], duree: "20-25 min",
     contexte: "Le 17 octobre 2026, des manifestations ont lieu à Paris, avec des violences. Le soir même, une photo circule massivement sur les réseaux sociaux : elle montre un couple de personnes âgées en sous-vêtements, accompagnée d'un récit selon lequel ils auraient été agressés et dépouillés de leurs vêtements. L'image dépasse plusieurs millions de vues.",
     etapes: [
       { titre: "Observer", consigne: "Que montre exactement l'image ? Que raconte le texte qui l'accompagne ? Listez tout ce qui vous semble étrange (mains, corps, bords de l'image).", sources: [] },
@@ -989,7 +1027,7 @@ const CAS = [
   { titre: "Des aurores boréales dans le ciel de France : vraies photos ?",
     verdict: { r: "Vrai", t: "Oui : des aurores boréales ont bien été visibles en France dans la nuit du 19 au 20 janvier 2026. Mais un détail est à nuancer : certains arcs rouges photographiés n'étaient pas des aurores." },
     type: "Phénomène naturel réel",
-    niveaux: ["Collège", "Lycée"], duree: "15-20 min",
+    niveaux: ["Collège", "Lycée", "Adultes"], duree: "15-20 min",
     contexte: "Des photos de ciel vert, rose et rouge, prises en France dans la nuit du 19 au 20 janvier 2026, paraissent presque irréelles. Un ciel pareil chez nous, ce n'est pas normal : ces images sont-elles vraies, retouchées, ou faites par une IA ? Enquêtez avant de répondre.",
     etapes: [
       { titre: "Observer", consigne: "Que montrent les photos exactement ? Quels détails vous font douter, lesquels vous font croire ? Notez-les sans conclure.", sources: [] },
@@ -1011,8 +1049,36 @@ const CAS = [
         { nom: "Futura : ces étranges arcs rouges dans le ciel n'étaient pas des aurores (2 février 2026)", url: "https://www.futura-sciences.com/sciences/actualites/activite-solaire-ces-etranges-arcs-rouges-ciel-netaient-pas-aurores-130810/" }
       ]
     } },
+  { titre: "Un mail « des impôts » vous prévient que vos données ont été piratées",
+    verdict: { r: "Faux", t: "Le piratage de la DGFiP est réel, mais ce message est un faux : il contient un lien, presse d'agir et demande des informations bancaires. Le piratage rend simplement les faux plus crédibles." },
+    type: "Hameçonnage (phishing)",
+    niveaux: ["Lycée", "BTS", "Adultes"], duree: "15-20 min", sansDoc: true,
+    contexte: "En août 2026, l'administration fiscale a annoncé un vrai piratage de données. Vous recevez alors ce message (texte composé pour l'exercice, à écrire au tableau) : « Objet : Vos données fiscales ont été compromises, action requise sous 24 h. Madame, Monsieur, suite à l'incident de sécurité qui a touché nos services, vos données ont peut-être été exposées. Pour vérifier si vous êtes concerné(e), cliquez ici : [lien] et confirmez vos coordonnées bancaires pour sécuriser votre remboursement. Passé ce délai, votre espace sera suspendu. Service des impôts. » Ce message est-il authentique ?",
+    etapes: [
+      { titre: "Observer", consigne: "Qu'y a-t-il de vrai dans ce message ? Qu'est-ce qui vous pousse à agir vite ? Qu'est-ce qu'on vous demande de faire, exactement ?", sources: [] },
+      { titre: "Qui parle ?", consigne: "Qui est l'expéditeur, et à quelle adresse ? Pouvez-vous le savoir sans cliquer ? Un nom ou un logo suffisent-ils pour prouver l'origine ?", sources: [] },
+      { titre: "Aller à la source officielle", consigne: "Sans cliquer sur le lien, tapez vous-même l'adresse du site des impôts. Que dit-il des faux messages : que ne demande-t-il jamais ?", cherche: "impots.gouv.fr courriels SMS frauduleux hameçonnage", sources: [] },
+      { titre: "Croiser avec la presse", consigne: "Le piratage a-t-il bien eu lieu ? Que disent les médias de la manière dont les personnes concernées sont prévenues ?", cherche: "piratage impôts DGFiP 678 000 août 2026", sources: ["Vrai ou faux (franceinfo)", "Les Décodeurs (Le Monde)"] },
+      { titre: "Conclure", consigne: "Authentique ou faux ? Quels indices vous ont convaincus ? Que faites-vous du message (supprimer, signaler, prévenir un proche) ?", sources: [] }
+    ],
+    corrige: {
+      points: [
+        "Matériel : rien à projeter. Écrivez le message au tableau en précisant qu'il a été composé pour l'exercice (ce n'est pas un message réel).",
+        "Les faits : d'après La finance pour tous (20 août 2026) et Clubic (17 août 2026), le gouvernement a annoncé le 14 août 2026 le piratage du système d'information de la DGFiP, après des intrusions en juin et juillet 2026 avec les identifiants d'un agent et d'un tiers habilité. Environ 678 000 personnes et entreprises sont concernées, prévenues par e-mail ou par courrier depuis le 17 août. Le piratage est donc réel : c'est ce qui rend le faux crédible.",
+        "Verdict : faux. Selon la page des impôts sur les faux courriels et SMS (impots.gouv.fr) : on ne clique pas sur les liens d'un message, et le numéro de carte bancaire n'est jamais demandé pour un remboursement ni pour compléter ses coordonnées. Le message de l'exercice cumule un lien, une demande de coordonnées bancaires et une urgence (« sous 24 h »).",
+        "À noter : La finance pour tous indique que le vrai message de l'administration ne demande aucune information confidentielle, et Clubic précise que l'adresse officielle est en @dgfip.finances.gouv.fr, tout en rappelant que ce n'est pas une garantie : un expéditeur peut se faire passer pour un autre. On ne juge donc pas sur le seul nom ou la seule adresse.",
+        "Le bon réflexe : ne pas cliquer, taper soi-même l'adresse du site officiel (impots.gouv.fr) ou passer par sa messagerie sécurisée, supprimer le message, et en cas de doute contacter son Centre des Finances publiques. La finance pour tous conseille aussi de surveiller les mouvements de son compte bancaire.",
+        "Leçon : le piège n'est pas un mensonge complet, mais un fait vrai (le piratage) sur lequel se greffe un faux détail (le lien et la demande). Vérifier, c'est aussi chercher ce que l'organisme dit de lui-même : « que ne demande-t-il jamais ? ».",
+        "Pour discuter : qui a reçu ce type de message récemment ? Qu'est-ce qui rend l'urgence efficace ? Qui prévenir parmi vos proches ?"
+      ],
+      liens: [
+        { nom: "impots.gouv.fr : courriels et SMS frauduleux (hameçonnage ou phishing)", url: "https://www.impots.gouv.fr/courriels-et-sms-frauduleux-hameconnage-ou-phishing" },
+        { nom: "La finance pour tous : piratage du fisc, comment éviter les risques d'arnaques (20 août 2026)", url: "https://www.lafinancepourtous.com/2026/08/20/piratage-informatique-du-fisc-comment-eviter-les-risques-darnaques/" },
+        { nom: "Clubic : piratage des impôts, êtes-vous parmi les 678 000 personnes touchées ? (17 août 2026)", url: "https://clubic.com//actualite-625570-piratage-des-impots-etes-vous-parmi-les-678-000-personnes-touchees-voici-ce-qu-il-faut-faire.html" }
+      ]
+    } },
   { titre: "La rentrée scolaire 2026 serait reportée ?", verdict: { r: "Faux", t: "Le ministère a répondu que la rentrée n'était pas reportée." }, type: "Rumeur sur les réseaux sociaux",
-    niveaux: ["Collège", "Lycée"], duree: "15-20 min",
+    niveaux: ["Collège", "Lycée", "Adultes"], duree: "15-20 min",
     contexte: "Fin août 2026, plusieurs vidéos TikTok affirment que la rentrée scolaire est reportée à cause de la cyberattaque qui a touché le ministère de l'Éducation nationale fin juillet. Elles cumulent plusieurs centaines de milliers de vues, et certaines disent s'appuyer sur Le Monde et franceinfo.",
     etapes: [
       { titre: "Observer", consigne: "Quelle information est annoncée ? Qui l'annonce : une personne identifiée ou un compte anonyme ? La vidéo donne-t-elle une preuve ou un lien ?", sources: [] },
@@ -1032,17 +1098,17 @@ const CAS = [
       liens: [
         { nom: "Sud Radio : la rumeur d'un report de la rentrée sur TikTok", url: "https://www.sudradio.fr/sud-radio/rentree-scolaire-2026-la-folle-rumeur-dun-report-sur-tiktok" },
         { nom: "France Bleu, « C'est pas vrai », repris par Titres de presse (31 août 2026) : « Non, la rentrée scolaire 2026 n'est pas reportée »", url: "https://www.titrespresse.com/19568312603/tiktok-rentree-videos" },
-        { nom: "franceinfo, Le vrai du faux : « La rentrée scolaire est-elle décalée comme certains l'affirment sur TikTok ? » (je n'ai pas pu l'ouvrir)", url: "https://www.franceinfo.fr/replay-radio/le-vrai-du-faux/la-rentree-scolaire-est-elle-decalee-comme-certains-l-affirment-sur-tiktok_8081717.html" }
+        { nom: "franceinfo, Le vrai du faux : « La rentrée scolaire est-elle décalée comme certains l'affirment sur TikTok ? » (replay radio : à écouter et à relire avant l'atelier)", url: "https://www.franceinfo.fr/replay-radio/le-vrai-du-faux/la-rentree-scolaire-est-elle-decalee-comme-certains-l-affirment-sur-tiktok_8081717.html" }
       ]
     } },
 
   { titre: "Des images de la Coupe du monde 2026 : vraies ou truquées ?", verdict: { r: "Trompeur", t: "Une photo a été modifiée, et une vraie interview a reçu une fausse légende : deux façons de tromper." }, type: "Image modifiée et fausse légende",
-    niveaux: ["Collège", "Lycée"], duree: "20 min",
+    niveaux: ["Collège", "Lycée", "Adultes"], duree: "20 min",
     contexte: "Pendant la Coupe du monde 2026, des images circulent sur X. Deux exemples : une photo de l'homme politique britannique Keir Starmer en maillot de l'équipe de Croatie, aux côtés d'une collègue ; une vidéo du footballeur suédois Lucas Bergvall, vue 3 millions de fois, avec une légende qui lui prête des propos sur un sujet de société.",
     etapes: [
       { titre: "Observer", consigne: "Que montre exactement chaque contenu ? Que raconte la légende ? Quels détails vous paraissent étranges ?", sources: [] },
       { titre: "La photo : d'où vient-elle ?", consigne: "Faites une recherche d'image inversée sur la photo. Retrouvez-vous une version plus ancienne ? Comparez les deux.", sources: ["Google Lens", "TinEye"] },
-      { titre: "La vidéo : le joueur dit-il ça ?", consigne: "Cherchez l'interview d'origine : qui l'a publiée, quand, et à quelle occasion ? La légende correspond-elle à ce que dit le joueur ?", cherche: "Lucas Bergvall fausse citation", sources: ["Vrai ou faux (franceinfo)"] },
+      { titre: "La vidéo : le joueur dit-il ça ?", consigne: "Cherchez l'interview d'origine : qui l'a publiée, quand, et à quelle occasion ? La légende correspond-elle à ce que dit le joueur ?", cherche: "Lucas Bergvall", sources: ["Vrai ou faux (franceinfo)"] },
       { titre: "Conclure", consigne: "Une image peut être truquée, ou vraie mais accompagnée d'une fausse légende. Classez chaque contenu et expliquez la différence.", sources: [] }
     ],
     corrige: {
@@ -1055,12 +1121,13 @@ const CAS = [
         "Pour discuter : pourquoi une vraie vidéo avec une fausse légende est-elle plus difficile à repérer ? Que faire quand on ne trouve pas l'original ?"
       ],
       liens: [
+        { nom: "Lead Stories (en anglais) : la vidéo ne montre pas Lucas Bergvall dire cela (juin 2026)", url: "https://leadstories.com/hoax-alert/2026/06/fact-check-video-does-not-show-swedish-soccer-player-lucas-bergvall-saying-please-stop-voting-for-mass-migration.html" },
         { nom: "Euronews : images de la Coupe du monde générées par IA ou truquées (26 juin 2026)", url: "https://fr.euronews.com/2026/06/26/verification-vous-etes-vous-laisse-berner-par-ces-images-de-la-coupe-du-monde-generees-par" }
       ]
     } },
 
   { titre: "Les chiens qui « choisissent » leur humain", verdict: { r: "Faux", t: "Vidéos générées par IA : doigts déformés, détecteur à 99,9 %, chaîne liée qui parle de fiction." }, type: "Vidéo d'animaux générée par IA",
-    niveaux: ["Collège", "Lycée"], duree: "15 min",
+    niveaux: ["Collège", "Lycée", "Adultes"], duree: "15 min",
     contexte: "Depuis décembre 2025, des vidéos circulent sur TikTok sous le titre « Dogs Choose Humans ». Elles montrent des chiens, lors d'un événement d'adoption, qui « choisissent » l'humain avec qui rentrer à la maison. Elles sont accompagnées d'un long texte émouvant sur le lien entre l'humain et le chien.",
     etapes: [
       { titre: "Observer", consigne: "Regardez de près : les mains, les doigts, les objets (laisse, vêtements). Tout est-il cohérent ? Que ressentez-vous en regardant, et pourquoi ?", sources: [] },
@@ -1232,7 +1299,7 @@ function renderCas(){
     card.appendChild(el("h2", null, c.titre));
     card.appendChild(el("p", "casmeta", (c.type ? c.type + " · " : "") + (c.niveaux ? c.niveaux.join(" · ") : "Tous niveaux") + (c.duree ? " · " + c.duree : "")));
     card.appendChild(el("p", "cascontexte", c.contexte));
-    if (!c.sansDoc) card.appendChild(el("p", "docnote", "Le contenu d'origine (image ou vidéo) n'est pas reproduit ici, car il diffuse de la fausse information : votre enseignant le projette ou le fournit, et les articles de vérification le montrent en général."));
+    if (!c.sansDoc) card.appendChild(el("p", "docnote", "Le contenu d'origine (image ou vidéo) n'est pas reproduit ici" + (c.verdict && c.verdict.r === "Vrai" ? " : votre enseignant le projette ou le fournit, et les articles ci-dessous le montrent." : ", car il diffuse de la fausse information : votre enseignant le projette ou le fournit, et les articles de vérification le montrent en général.")));
     card.appendChild(el("h3", null, "Votre mission"));
     const ol = el("ol");
     c.etapes.forEach(et => {
@@ -1280,18 +1347,24 @@ function printCase(card){
 let won = new Set();
 try { won = new Set(JSON.parse(localStorage.getItem("iaoupas-reussites") || "[]")); } catch (e) {}
 function saveWon(){ try { localStorage.setItem("iaoupas-reussites", JSON.stringify([...won])); } catch (e) {} }
-function totalItems(){ return QUIZ_VF.length + QUIZ.length + CAS.length; }
+function itemsNiveau(){
+  return poolQ(QUIZ_VF).map(x => "vf:" + x.affirmation)
+    .concat(poolQ(QUIZ).map(x => "qcm:" + x.q))
+    .concat(CAS.filter(c => c.verdict && (state.level === "Tous" || !c.niveaux || c.niveaux.includes(state.level))).map(c => "verdict:" + c.titre));
+}
+function totalItems(){ return itemsNiveau().length; }
+function gagnes(){ const k = new Set(itemsNiveau()); return [...won].filter(x => k.has(x)).length; }
 function rank(){
-  const r = won.size / totalItems();
+  const r = gagnes() / (totalItems() || 1);
   return r >= .85 ? "Fact-checkeur" : r >= .5 ? "Détective" : r >= .25 ? "Enquêteur" : "Apprenti";
 }
 function gain(key){ if (!won.has(key)) { won.add(key); saveWon(); } }
 function badgeBar(){
   const b = el("div", "badge-bar");
   b.appendChild(el("span", "rank", "🏅 " + rank()));
-  b.appendChild(el("span", null, won.size + " / " + totalItems() + " réussies"));
+  b.appendChild(el("span", null, gagnes() + " / " + totalItems() + " réussies"));
   const r = el("button", "chip", "Remettre à zéro"); r.type = "button";
-  r.onclick = () => { won = new Set(); saveWon(); Object.assign(quizState, { i: 0, score: 0, order: null, done: false, vi: 0, vscore: 0, vdone: false }); if (typeof verdState !== "undefined") { try { Object.keys(verdState).forEach(k => { if (typeof verdState[k] === "number") verdState[k] = 0; }); } catch (e) {} } render(); };
+  r.onclick = () => { won = new Set(); saveWon(); Object.assign(apState, { i: 0, score: 0, level: null }); verdState.level = null; verdState.order = null; Object.assign(quizState, { i: 0, score: 0, order: null, done: false, vi: 0, vscore: 0, vdone: false }); if (typeof verdState !== "undefined") { try { Object.keys(verdState).forEach(k => { if (typeof verdState[k] === "number") verdState[k] = 0; }); } catch (e) {} } render(); };
   b.appendChild(r);
   return b;
 }
@@ -1319,7 +1392,9 @@ function bravo(score, total){ if (total > 0 && score / total >= .8) fete(); }
 
 /* ---------- Verdict : vrai, faux ou trompeur ? ---------- */
 const verdState = { order: null, i: 0, score: 0, level: null };
+let verdTm = null;
 function renderVerdict(){
+  clearInterval(verdTm);
   const box = $("verdict"); box.innerHTML = "";
   box.appendChild(badgeBar());
   const pool = CAS.filter(c => c.verdict && (state.level === "Tous" || !c.niveaux || c.niveaux.includes(state.level)));
@@ -1363,7 +1438,7 @@ function renderVerdict(){
       if (reduit()) { reveler(); return; }
       const cd = el("p", "suspense", "3"); cd.setAttribute("aria-live", "polite"); holder.appendChild(cd);
       let n = 3;
-      const tm = setInterval(() => { n--; if (n > 0) cd.textContent = String(n); else { clearInterval(tm); cd.remove(); reveler(); } }, 800);
+      verdTm = setInterval(() => { n--; if (n > 0) cd.textContent = String(n); else { clearInterval(verdTm); cd.remove(); reveler(); } }, 800);
     };
     row.appendChild(b);
   });
@@ -1503,6 +1578,14 @@ const ANIMATEUR = {
     debrief: ["Quelle méthode a été la plus efficace sur ce cas ?", "Où se situent les limites des outils, et que faire quand ils se contredisent ?", "Comment présenteriez-vous votre vérification à un client ou un collègue ?"],
     trace: "Une courte fiche de vérification : contenu, source d'origine, méthode, outils, conclusion, limites.",
     erreurs: ["Se contenter d'un score de détecteur sans recoupement.", "Chercher avec des phrases entières : retour aux mots-clés.", "Projeter une adresse avec ?prof devant la classe."]
+  },
+  "Adultes": {
+    materiel: ["Vidéoprojecteur, page ouverte en mode projection.", "Un téléphone par personne ou par binôme (rien à installer).", "Le cas choisi à l'avance et ses captures (bouton « Afficher une image »).", "Facultatif : feuilles pour noter les sites à garder."],
+    deroule: ["0-10 min : Which face is real, on compte les erreurs à main levée. Chacun se trompe : c'est le but.", "10-25 min : un message reçu (rentrée reportée ou aurores boréales), les 4 questions, vote puis réponse.", "25-45 min : l'image du couple du 17 octobre : recherche inversée, puis comparaison avec les vérificateurs.", "45-60 min : les chiens qui choisissent leur humain (vidéo IA), puis choix de deux ou trois sites à garder."],
+    phrases: ["« Personne n'est à l'abri : l'important est de ralentir avant de partager. »", "« Qui dit ça, et comment le sait-il ? »", "« Si c'est vrai, d'autres en parlent : cherchez-les. »"],
+    debrief: ["Quel message reçu récemment auriez-vous voulu vérifier ?", "Qu'est-ce qui vous a donné envie de partager, ou de ne pas partager ?", "Quels sites ou quels gestes allez-vous garder ?"],
+    trace: "Une phrase à garder : « Avant de partager, je me demande qui parle, d'où vient l'information, quand, et qui d'autre en parle. » Chacun note un site ou un outil qu'il utilisera.",
+    erreurs: ["Faire la leçon : le public adulte a déjà été trompé ou a trompé d'autres personnes sans le savoir.", "Multiplier les outils : deux ou trois suffisent, mieux vaut un geste simple retenu.", "Projeter une adresse avec ?prof devant le groupe."]
   }
 };
 function ficheAnimateur(f){
@@ -1541,7 +1624,7 @@ function demarrerBox(){
   d.appendChild(el("summary", null, "Démarrer en 5 minutes (enseignant)"));
   const ol = el("ol");
   [
-    "Choisissez le niveau (Collège, Lycée ou BTS) : les séances, cas, verdicts et quiz s'adaptent.",
+    "Choisissez le niveau (Collège, Lycée, BTS ou Adultes) : les séances, cas, verdicts et quiz s'adaptent.",
     "Ouvrez l'onglet « Séances d'1 h » : chaque étape a un chronomètre, les outils utiles (avec leur « ? »), un lien vers un cas, et une fiche animateur.",
     "Préparez le matériel : dans « Cas pratiques », la première ligne du corrigé dit quelle capture projeter. Le bouton « Afficher une image » l'ouvre depuis votre ordinateur. Imprimez les fiches d'enquête si besoin.",
     "Le jour même : mode projection, QR code pour que les élèves ouvrent la page sur téléphone, puis le chronomètre.",
@@ -1568,20 +1651,83 @@ $("viewer").addEventListener("dragover", e => e.preventDefault());
 $("viewer").addEventListener("drop", e => { e.preventDefault(); viewerShow(e.dataTransfer.files[0]); });
 document.addEventListener("paste", e => { if ($("viewer").classList.contains("hide")) return; const f = [...(e.clipboardData && e.clipboardData.files || [])][0]; if (f) viewerShow(f); });
 document.addEventListener("keydown", e => { if (e.key === "Escape" && !$("viewer").classList.contains("hide")) closeViewer(); });
+document.addEventListener("keydown", e => {
+  if (e.key !== "Tab" || $("viewer").classList.contains("hide")) return;
+  const f = [$("viewerPick"), $("viewerClose")];
+  const i = f.indexOf(document.activeElement);
+  e.preventDefault();
+  f[(i + (e.shiftKey ? f.length - 1 : 1)) % f.length].focus();
+});
 
 /* ---------- Affiche des 4 réflexes ---------- */
+function nomDiplome(){ return ($("dipInput").value || "").trim(); }
+function dessinerDiplome(){
+  const cv = $("dipCanvas"), c = cv.getContext("2d"), W = cv.width, H = cv.height;
+  c.fillStyle = "#fff"; c.fillRect(0, 0, W, H);
+  c.strokeStyle = "#1b2030"; c.lineWidth = 10; c.strokeRect(50, 50, W - 100, H - 100);
+  c.lineWidth = 3; c.strokeRect(75, 75, W - 150, H - 150);
+  c.fillStyle = "#1b2030"; c.textAlign = "center";
+  const t = (txt, y, size, bold) => { c.font = (bold ? "700 " : "400 ") + size + "px system-ui, Arial, sans-serif"; c.fillText(txt, W / 2, y); };
+  t("Diplôme de", 300, 92, true); t("Vérificateur·rice", 410, 92, true);
+  t("IA ou pas ? : atelier d'esprit critique", 490, 38, false);
+  t("décerné à", 620, 40, false);
+  const nom = nomDiplome();
+  let size = 90; c.font = "700 " + size + "px system-ui, Arial, sans-serif";
+  while (c.measureText(nom).width > W - 300 && size > 30) { size -= 4; c.font = "700 " + size + "px system-ui, Arial, sans-serif"; }
+  c.fillText(nom, W / 2, 740);
+  c.fillRect(220, 770, W - 440, 4);
+  t("qui connaît les 4 réflexes avant de partager :", 900, 40, false);
+  c.textAlign = "left";
+  ["1. Qui parle ?", "2. D'où vient l'information ?", "3. Quand ?", "4. Qui d'autre en parle ?"].forEach((l, i) => { c.font = "400 52px system-ui, Arial, sans-serif"; c.fillText(l, 300, 1010 + i * 85); });
+  c.textAlign = "center";
+  t("Niveau atteint : " + rank(), 1390, 46, true);
+  t(gagnes() + " / " + totalItems() + " épreuves réussies", 1455, 36, false);
+  t("Un doute ? Je ne partage pas.", 1555, 50, true);
+  t("Fait le " + new Date().toLocaleDateString("fr-FR", { day: "numeric", month: "long", year: "numeric" }), 1620, 32, false);
+}
+function ouvrirDiplome(){ const d = $("dipDlg"); dessinerDiplome(); if (d.showModal) { if (!d.open) d.showModal(); } else d.setAttribute("open", ""); $("dipInput").focus(); }
 function printDiplome(){
-  let nom = "";
-  try { nom = (window.prompt("Prénom de l'élève (laissez vide pour l'écrire à la main) :", "") || "").trim(); } catch (e) {}
+  const nom = nomDiplome();
   $("dipNom").textContent = nom || "\u00a0";
-  $("dipScore").textContent = "Niveau atteint : " + rank() + " (" + won.size + " / " + totalItems() + " épreuves réussies)";
+  $("dipScore").textContent = "Niveau atteint : " + rank() + " (" + gagnes() + " / " + totalItems() + " épreuves réussies)";
   $("dipDate").textContent = "Fait le " + new Date().toLocaleDateString("fr-FR", { day: "numeric", month: "long", year: "numeric" });
   document.body.classList.add("printing-diplome");
   const done = () => { document.body.classList.remove("printing-diplome"); window.removeEventListener("afterprint", done); };
   window.addEventListener("afterprint", done);
   try { window.print(); } catch (e) { done(); }
 }
-$("btnDiplome").onclick = printDiplome;
+$("dipInput").addEventListener("input", dessinerDiplome);
+$("dipClose").onclick = () => { const d = $("dipDlg"); if (d.close) d.close(); else d.removeAttribute("open"); };
+$("dipPrint").onclick = printDiplome;
+$("dipDl").onclick = () => {
+  dessinerDiplome();
+  $("dipCanvas").toBlob(b => {
+    if (!b) return;
+    const u = URL.createObjectURL(b), a = document.createElement("a");
+    a.href = u; a.download = "diplome-ia-ou-pas.png"; document.body.appendChild(a); a.click(); a.remove();
+    setTimeout(() => URL.revokeObjectURL(u), 4000);
+  }, "image/png");
+};
+$("dipBig").onclick = () => {
+  dessinerDiplome();
+  const d = $("dipDlg"); if (d.close) d.close(); else d.removeAttribute("open");
+  $("viewerImg").src = $("dipCanvas").toDataURL("image/png"); $("viewerImg").classList.remove("hide"); $("viewerHelp").classList.add("hide");
+  openViewer();
+};
+$("btnDiplome").onclick = ouvrirDiplome;
+$("btnDiplome2").onclick = ouvrirDiplome;
+if (PROF) {
+  const bd = el("button", "btn", "⚔ Duel : la classe contre Hive"); bd.type = "button"; bd.id = "btnDuel";
+  $("btnDiplome2").after(bd);
+  [
+    "Choisissez à l'avance une image (vraie ou générée par IA) et projetez-la avec « 🖼 Afficher une image ».",
+    "La classe vote à main levée : vraie ou IA ? Notez le résultat au tableau.",
+    "Passez l'image dans Hive AI Detector (version en ligne ou extension : voir « Sources » > Détecteurs) et lisez le pourcentage à voix haute.",
+    "Comparez le vote, le pourcentage et la vérité. Quand Hive se trompe, rappelez : un détecteur donne un indice, jamais une preuve."
+  ].forEach(t => $("duelList").appendChild(el("li", null, t)));
+  bd.onclick = () => { const d = $("duelDlg"); if (d.showModal) d.showModal(); else d.setAttribute("open", ""); };
+  $("duelClose").onclick = () => { const d = $("duelDlg"); if (d.close) d.close(); else d.removeAttribute("open"); };
+}
 function printAffiche(){
   document.body.classList.add("printing-poster");
   const done = () => { document.body.classList.remove("printing-poster"); window.removeEventListener("afterprint", done); };
@@ -1593,6 +1739,7 @@ if (PROF) { const w = document.querySelector(".wrap"); w.insertBefore(demarrerBo
 
 function render(){
   const v = state.view;
+  if (v !== "verdict") clearInterval(verdTm);
   grid.classList.toggle("hide", v !== "sources");
   $("seances").classList.toggle("hide", v !== "seances");
   $("cas").classList.toggle("hide", v !== "cas");
