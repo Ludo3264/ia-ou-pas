@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="description" content="Un bouquet de liens et des cas pratiques pour repérer et vérifier les contenus générés par IA, pour le collège, le lycée et le BTS.">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%233b5bdb'/%3E%3Ctext x='16' y='22' font-size='18' font-family='Arial' font-weight='700' text-anchor='middle' fill='white'%3E?%3C/text%3E%3C/svg%3E">
-<title>IA ou pas ?</title>
+<title>Info ou intox ?</title>
 <style>
   :root { --bg:#f4f6fb; --card:#fff; --text:#1d2433; --muted:#566074; --accent:#3b5bdb; --border:#e3e7ef; }
   @media (prefers-color-scheme: dark) {
@@ -14,6 +14,7 @@
   * { box-sizing:border-box; }
   body { margin:0; font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif; background:var(--bg); color:var(--text); font-size:16px; }
   body.proj { font-size:20px; }
+  html.proj { font-size:125%; }
   header { padding:28px 16px 8px; text-align:center; position:relative; }
   h1 { margin:0 0 6px; font-size:1.8rem; }
   header p { margin:0; color:var(--muted); }
@@ -183,8 +184,29 @@
   @media print {
     body > *:not(.wrap), .viewer, header, footer, .tools, .topbar, #methode, #addBox, .timerbar, .casbar, .printbtn, .corrige, dialog { display:none !important; }
     body { background:#fff; color:#000; font-size:12pt; }
-    .wrap > *:not(#cas):not(.affiche):not(.diplome) { display:none !important; }
+    .wrap > *:not(#cas):not(#atelier):not(#jeux):not(.affiche):not(.diplome) { display:none !important; }
+    body:not(.printing-jeux) #jeux { display:none !important; }
+    body.printing-jeux #jeux :not([data-print]):not([data-print] *):not(:has([data-print])) { display:none !important; }
+    body.printing-jeux .jscroll { overflow:visible; }
+    body.printing-jeux .gc { background:#fff !important; color:#000 !important; border:1pt solid #000; }
+    body.printing-jeux .gcl { background:#eee !important; color:#000 !important; border:1pt solid #000; }
+    body.printing-jeux .gcs { color:#000 !important; }
+    body.printing-jeux .gx { background:#000 !important; print-color-adjust:exact; -webkit-print-color-adjust:exact; }
+    body.printing-jeux .jgrid.cross .gx { background:transparent !important; }
+    body.printing-jeux .jgrid.fl { --cs:62px; } body.printing-jeux .jgrid.cross { --cs:34px; }
+    body.printing-jeux .jlien { color:#000 !important; background:none !important; }
+    body:not(.printing-atelier) #atelier { display:none !important; }
+    body.printing-atelier #cas { display:none !important; }
+    body.printing-atelier #atelier > *:not([data-print]) { display:none !important; }
+    body.printing-atelier #atelier [data-print] { display:block !important; border:none; padding:0; }
+    body.printing-atelier #atelier [data-print] .nonprint { display:none !important; }
+    body.printing-atelier #atelier canvas { border:none; width:100%; }
+    body.printing-atelier #atelier [data-print] .btnrow, body.printing-atelier #atelier [data-print] button { display:none !important; }
+    body.printing-atelier #atelier summary { display:none !important; }
+    .atelier .afiche h3 { font-size:18pt; }
+    .atelier .ligne { border-bottom:1pt solid #000; min-height:22pt; }
     body.printing-poster #cas { display:none !important; }
+    body.printing #cas > details.box { display:none !important; }
     body.printing-poster .affiche { display:block !important; }
     body.printing-diplome #cas, body.printing-diplome .affiche { display:none !important; }
     body.printing-diplome .diplome { display:block !important; }
@@ -239,6 +261,69 @@
   .viewer img { flex:1; min-height:0; max-width:98vw; max-height:calc(100vh - 80px); object-fit:contain; margin:8px; }
   .viewer .vhelp2 { margin:auto; color:#a3adc2; }
   .affiche, .diplome { display:none; }
+  .atelier { max-width:900px; margin:0 auto; }
+  .atelier h2 { margin:6px 0 4px; }
+  .atelier .intro { color:var(--muted); margin:0 0 12px; }
+  .atelier .box { margin-bottom:10px; }
+  .atelier .regle { background:#fff4e5; border:1px solid #f0c27a; color:#4a3000; border-radius:10px; padding:8px 14px; margin:0 0 12px; font-weight:600; }
+  .atelier .afiche { background:var(--card); border:1px solid var(--border); border-radius:10px; padding:14px 18px; }
+  .atelier .afiche h3 { margin:0 0 8px; }
+  .atelier .ligne { border-bottom:1px solid #888; min-height:1.6em; margin:4px 0 8px; }
+  .atelier .case { display:block; margin:2px 0; }
+  .atelier label.f { display:block; font-weight:600; margin:10px 0 3px; }
+  .atelier .f-in, .atelier .f-sel { width:100%; box-sizing:border-box; padding:8px 10px; border:1px solid var(--border); border-radius:8px; background:var(--bg); color:var(--text); font:inherit; }
+  .atelier textarea.f-in { min-height:4.5em; resize:vertical; }
+  .atelier .grid2 { display:grid; grid-template-columns:1fr 1fr; gap:0 14px; }
+  @media (max-width:640px) { .atelier .grid2 { grid-template-columns:1fr; } }
+  .atelier canvas { width:100%; height:auto; border:1px solid var(--border); border-radius:6px; background:#fff; }
+  .atelier .alerte { color:#9b1c1c; font-weight:600; min-height:1.4em; margin:6px 0; }
+  @media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) .atelier .alerte { color:#ff9b9b; } }
+  .vignette { display:flex; gap:14px; align-items:flex-start; margin:0 0 14px; padding:14px 16px; border:1px solid var(--accent); border-left-width:6px; border-radius:12px; background:var(--card); }
+  .vignette .vico { font-size:2.2rem; line-height:1; flex:none; }
+  .vignette h3 { margin:0 0 4px; font-size:1.1rem; } .vignette .vtag { margin:0 0 6px; font-size:.78rem; font-weight:700; letter-spacing:.04em; text-transform:uppercase; color:var(--accent); }
+  .vignette p { margin:0 0 8px; } .vignette .vcred { font-size:.85rem; color:var(--muted); }
+  .vignette a.btn { display:inline-block; text-decoration:none; background:var(--accent); border-color:var(--accent); color:#fff; font-weight:600; }
+  @media (max-width:560px) { .vignette { flex-direction:column; gap:6px; } }
+  .jeux { max-width:980px; margin:0 auto; }
+  .jeux h2 { margin:6px 0 4px; } .jeux .intro { color:var(--muted); margin:0 0 12px; }
+  .jzone { margin-top:12px; } .jsous { margin:0 0 10px; }
+  .jwrap { background:var(--card); border:1px solid var(--border); border-radius:10px; padding:14px; }
+  .jinfo { margin:0 0 8px; font-weight:600; min-height:1.4em; } .jmsg { min-height:1.4em; font-weight:600; margin:8px 0; }
+  .jtitre { margin:0 0 8px; } .jwrap h4 { margin:12px 0 6px; }
+  .jscroll { overflow-x:auto; padding:2px 2px 8px; }
+  .jgrid { display:grid; gap:2px; width:max-content; outline:none; }
+  .jgrid:focus-visible { outline:3px solid var(--accent); outline-offset:3px; }
+  .jgrid.cross, .jgrid.meles { --cs:36px; } .jgrid.fl { --cs:84px; }
+  .gc { position:relative; width:var(--cs); height:var(--cs); border:1px solid #555; background:#fff; color:#111; font:700 1.15rem/1 system-ui, Arial, sans-serif; padding:0; cursor:pointer; border-radius:3px; display:flex; align-items:center; justify-content:center; }
+  .gc.act { background:#dbe4ff; } .gc.cur { background:#ffe08a; } .gc.ok { background:#c7f0cf; } .gc.ko { background:#ffcdcd; } .gc.trouve { background:#9fe0ab; }
+  .gn { position:absolute; top:1px; left:3px; font-size:.58rem; font-weight:600; line-height:1; }
+  .gl { pointer-events:none; }
+  .gcl { width:var(--cs); height:var(--cs); background:#e8ecf5; color:#111; display:flex; flex-direction:column; border:1px solid #888; border-radius:3px; overflow:hidden; }
+  .gcs { flex:1; min-height:0; display:flex; align-items:center; justify-content:space-between; gap:2px; border:0; background:transparent; color:#111; font:600 .62rem/1.05 system-ui, Arial, sans-serif; padding:2px 4px; text-align:left; cursor:pointer; }
+  .gcs + .gcs { border-top:1px solid #999; }
+  .gct { overflow:hidden; display:-webkit-box; -webkit-line-clamp:4; -webkit-box-orient:vertical; }
+  .gar { font-size:.95rem; font-weight:700; flex:none; }
+  @media (max-width:640px) { .jgrid.fl { --cs:68px; } }
+  .gx { width:var(--cs); height:var(--cs); background:#2b3146; border-radius:3px; }
+  .jgrid.cross .gx, .jgrid.meles .gx { background:transparent; }
+  .jclav { margin:10px 0; max-width:520px; position:sticky; bottom:0; z-index:5; background:var(--card); padding:6px 0 4px; border-top:1px solid var(--border); }
+  .jstick { position:sticky; top:0; z-index:5; background:var(--card); padding:6px 0; } .jrow { display:flex; justify-content:center; gap:4px; margin-bottom:4px; }
+  .jk { min-width:0; flex:1; max-width:46px; padding:9px 0; text-align:center; } @media (max-width:640px) { .jk { padding:7px 0; } } .jkw { max-width:64px; }
+  .jdefs { display:grid; grid-template-columns:1fr 1fr; gap:6px 18px; } @media (max-width:640px) { .jdefs { grid-template-columns:1fr; } }
+  .jdef ul { list-style:none; margin:0; padding:0; }
+  .jlien { background:none; border:0; color:inherit; text-align:left; font:inherit; padding:4px 6px; cursor:pointer; border-radius:6px; width:100%; }
+  .jlien.on { background:#ffe08a; color:#111; }
+  .jtexte { line-height:2.5; font-size:1.05rem; }
+  .jtrou { min-width:5.5em; border:0; border-bottom:2px solid var(--accent); background:var(--bg); color:inherit; font:inherit; padding:2px 8px; margin:0 2px; cursor:pointer; border-radius:4px; }
+  .jtrou.actif { outline:2px solid var(--accent); } .jtrou.ok { background:#c7f0cf; color:#111; } .jtrou.ko { background:#ffcdcd; color:#111; }
+  .jbanque { display:flex; flex-wrap:wrap; gap:8px; margin:12px 0; } .jmot[disabled] { opacity:.35; cursor:default; }
+  .jrel { display:grid; grid-template-columns:1fr 1.7fr; gap:14px; }
+  .jrelb, .jord { display:block; width:100%; text-align:left; margin:0 0 8px; padding:10px; border:1px solid var(--border); border-radius:8px; background:var(--bg); color:inherit; font:inherit; cursor:pointer; }
+  .jrelb.sel { outline:3px solid var(--accent); } .jrelb.ok, .jord.ok { background:#c7f0cf; color:#111; } .jrelb.ko, .jord.ko { background:#ffcdcd; color:#111; } .jrelb[disabled] { cursor:default; }
+  .jord.pris { border-style:dashed; }
+  .jmots { display:flex; flex-wrap:wrap; gap:6px 16px; padding:0; margin:0 0 8px; list-style:none; } .jmots li.fait { text-decoration:line-through; opacity:.55; }
+  .atelier .btnrow { display:flex; flex-wrap:wrap; gap:8px; margin:8px 0 12px; }
+  @media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) .atelier .regle { background:#3b2e14; color:#ffe8b8; border-color:#7a5a1d; } }
   .suspense { font-size:3.2rem; font-weight:800; text-align:center; margin:10px 0; color:var(--accent); animation:pop .8s ease-out; }
   @keyframes pop { 0% { transform:scale(.4); opacity:0; } 60% { transform:scale(1.15); opacity:1; } 100% { transform:scale(1); } }
   #confetti { position:fixed; inset:0; width:100vw; height:100vh; pointer-events:none; z-index:60; }
@@ -251,8 +336,8 @@
 <body>
 
 <header>
-  <h1>IA ou pas ?</h1>
-  <p>Un bouquet de liens pour repérer et vérifier les contenus générés par IA</p>
+  <h1>Info ou intox ?</h1>
+  <p>Atelier d'esprit critique : vérifier, repérer les contenus générés par IA, fabriquer un faux pour mieux le reconnaître</p>
   <div class="topbar" role="tablist" aria-label="Vues de la page">
     <button class="tab active" id="tabSources" type="button" role="tab" aria-selected="true" aria-controls="grid">Sources</button>
     <button class="tab" id="tabSeances" type="button" role="tab" aria-selected="false" aria-controls="seances">Séances d'1 h</button>
@@ -260,6 +345,8 @@
     <button class="tab" id="tabVerdict" type="button" role="tab" aria-selected="false" aria-controls="verdict">Verdict</button>
     <button class="tab" id="tabQuiz" type="button" role="tab" aria-selected="false" aria-controls="quiz">Quiz</button>
     <button class="tab" id="tabVerif" type="button" role="tab" aria-selected="false" aria-controls="verif">Je vérifie…</button>
+    <button class="tab" id="tabAtelier" type="button" role="tab" aria-selected="false" aria-controls="atelier">Fabriquer un faux</button>
+    <button class="tab" id="tabJeux" type="button" role="tab" aria-selected="false" aria-controls="jeux">Jeux</button>
   </div>
   <div class="topbar tools2" aria-label="Outils de l'animateur">
     <button class="btn" id="btnProj" type="button" aria-pressed="false">Mode projection</button>
@@ -298,6 +385,8 @@
   <section class="verd hide" id="verdict" aria-label="Verdict"></section>
   <section class="quiz hide" id="quiz" aria-label="Quiz"></section>
   <section class="assist hide" id="verif" aria-label="Je vérifie"></section>
+  <section class="atelier hide" id="atelier" aria-label="Atelier : fabriquer un faux"></section>
+  <section class="jeux hide" id="jeux" aria-label="Jeux"></section>
 
   <details class="box" id="addBox">
     <summary>Ajouter une source (génère la ligne à copier dans le fichier)</summary>
@@ -326,7 +415,7 @@
 
   <section class="diplome" id="diplome" aria-label="Diplôme de vérificateur">
     <h1>Diplôme de Vérificateur·rice</h1>
-    <p class="dip-sous">IA ou pas ? : atelier d'esprit critique</p>
+    <p class="dip-sous">Info ou intox ? : atelier d'esprit critique</p>
     <p>décerné à</p>
     <p class="dip-nom" id="dipNom">&nbsp;</p>
     <p>qui connaît les 4 réflexes avant de partager :</p>
@@ -375,7 +464,7 @@
   <h2 style="margin-top:0">🎓 Diplôme</h2>
   <label>Prénom <input id="dipInput" maxlength="40" autocomplete="off" placeholder="Prénom (facultatif)"></label>
   <p class="docnote">Le niveau affiché est celui de cet appareil. Le prénom reste sur cet appareil : rien n'est envoyé en ligne.</p>
-  <canvas id="dipCanvas" width="1240" height="1754" style="width:100%;max-width:340px;height:auto;border:1px solid var(--border);border-radius:6px;display:block;margin:8px auto" aria-label="Aperçu du diplôme"></canvas>
+  <canvas id="dipCanvas" role="img" width="1240" height="1754" style="width:100%;max-width:340px;height:auto;border:1px solid var(--border);border-radius:6px;display:block;margin:8px auto" aria-label="Aperçu du diplôme"></canvas>
   <div style="display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin-top:8px">
     <button class="btn" id="dipDl" type="button">⬇ Télécharger l'image</button>
     <button class="btn" id="dipBig" type="button">🖥 Afficher en grand</button>
@@ -402,7 +491,9 @@
 </dialog>
 
 <script>
-/* Bibliothèque QR code (qrcode-generator, licence MIT) */
+/* Bibliothèque QR code : qrcode-generator, Copyright (c) 2009 Kazuhiko Arase (http://www.d-project.com/)
+   Licence MIT : permission est accordée, gratuitement, de copier, modifier et distribuer ce logiciel, à condition de conserver cet avis de droits d'auteur et la présente mention.
+   LE LOGICIEL EST FOURNI « EN L'ÉTAT », SANS GARANTIE D'AUCUNE SORTE. Texte complet : https://opensource.org/licenses/MIT */
 var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],f={},c=function(t,r){o=function(t){for(var r=new Array(t),e=0;e<t;e+=1){r[e]=new Array(t);for(var n=0;n<t;n+=1)r[e][n]=null}return r}(i=4*e+17),l(0,0),l(i-7,0),l(0,i-7),s(),h(),d(t,r),e>=7&&v(t),null==a&&(a=p(e,n,u)),w(a,r)},l=function(t,r){for(var e=-1;e<=7;e+=1)if(!(t+e<=-1||i<=t+e))for(var n=-1;n<=7;n+=1)r+n<=-1||i<=r+n||(o[t+e][r+n]=0<=e&&e<=6&&(0==n||6==n)||0<=n&&n<=6&&(0==e||6==e)||2<=e&&e<=4&&2<=n&&n<=4)},h=function(){for(var t=8;t<i-8;t+=1)null==o[t][6]&&(o[t][6]=t%2==0);for(var r=8;r<i-8;r+=1)null==o[6][r]&&(o[6][r]=r%2==0)},s=function(){for(var t=B.getPatternPosition(e),r=0;r<t.length;r+=1)for(var n=0;n<t.length;n+=1){var i=t[r],a=t[n];if(null==o[i][a])for(var u=-2;u<=2;u+=1)for(var f=-2;f<=2;f+=1)o[i+u][a+f]=-2==u||2==u||-2==f||2==f||0==u&&0==f}},v=function(t){for(var r=B.getBCHTypeNumber(e),n=0;n<18;n+=1){var a=!t&&1==(r>>n&1);o[Math.floor(n/3)][n%3+i-8-3]=a}for(n=0;n<18;n+=1){a=!t&&1==(r>>n&1);o[n%3+i-8-3][Math.floor(n/3)]=a}},d=function(t,r){for(var e=n<<3|r,a=B.getBCHTypeInfo(e),u=0;u<15;u+=1){var f=!t&&1==(a>>u&1);u<6?o[u][8]=f:u<8?o[u+1][8]=f:o[i-15+u][8]=f}for(u=0;u<15;u+=1){f=!t&&1==(a>>u&1);u<8?o[8][i-u-1]=f:u<9?o[8][15-u-1+1]=f:o[8][15-u-1]=f}o[i-8][8]=!t},w=function(t,r){for(var e=-1,n=i-1,a=7,u=0,f=B.getMaskFunction(r),c=i-1;c>0;c-=2)for(6==c&&(c-=1);;){for(var g=0;g<2;g+=1)if(null==o[n][c-g]){var l=!1;u<t.length&&(l=1==(t[u]>>>a&1)),f(n,c-g)&&(l=!l),o[n][c-g]=l,-1==(a-=1)&&(u+=1,a=7)}if((n+=e)<0||i<=n){n-=e,e=-e;break}}},p=function(t,r,e){for(var n=A.getRSBlocks(t,r),o=b(),i=0;i<e.length;i+=1){var a=e[i];o.put(a.getMode(),4),o.put(a.getLength(),B.getLengthInBits(a.getMode(),t)),a.write(o)}var u=0;for(i=0;i<n.length;i+=1)u+=n[i].dataCount;if(o.getLengthInBits()>8*u)throw"code length overflow. ("+o.getLengthInBits()+">"+8*u+")";for(o.getLengthInBits()+4<=8*u&&o.put(0,4);o.getLengthInBits()%8!=0;)o.putBit(!1);for(;!(o.getLengthInBits()>=8*u||(o.put(236,8),o.getLengthInBits()>=8*u));)o.put(17,8);return function(t,r){for(var e=0,n=0,o=0,i=new Array(r.length),a=new Array(r.length),u=0;u<r.length;u+=1){var f=r[u].dataCount,c=r[u].totalCount-f;n=Math.max(n,f),o=Math.max(o,c),i[u]=new Array(f);for(var g=0;g<i[u].length;g+=1)i[u][g]=255&t.getBuffer()[g+e];e+=f;var l=B.getErrorCorrectPolynomial(c),h=k(i[u],l.getLength()-1).mod(l);for(a[u]=new Array(l.getLength()-1),g=0;g<a[u].length;g+=1){var s=g+h.getLength()-a[u].length;a[u][g]=s>=0?h.getAt(s):0}}var v=0;for(g=0;g<r.length;g+=1)v+=r[g].totalCount;var d=new Array(v),w=0;for(g=0;g<n;g+=1)for(u=0;u<r.length;u+=1)g<i[u].length&&(d[w]=i[u][g],w+=1);for(g=0;g<o;g+=1)for(u=0;u<r.length;u+=1)g<a[u].length&&(d[w]=a[u][g],w+=1);return d}(o,n)};f.addData=function(t,r){var e=null;switch(r=r||"Byte"){case"Numeric":e=M(t);break;case"Alphanumeric":e=x(t);break;case"Byte":e=m(t);break;case"Kanji":e=L(t);break;default:throw"mode:"+r}u.push(e),a=null},f.isDark=function(t,r){if(t<0||i<=t||r<0||i<=r)throw t+","+r;return o[t][r]},f.getModuleCount=function(){return i},f.make=function(){if(e<1){for(var t=1;t<40;t++){for(var r=A.getRSBlocks(t,n),o=b(),i=0;i<u.length;i++){var a=u[i];o.put(a.getMode(),4),o.put(a.getLength(),B.getLengthInBits(a.getMode(),t)),a.write(o)}var g=0;for(i=0;i<r.length;i++)g+=r[i].dataCount;if(o.getLengthInBits()<=8*g)break}e=t}c(!1,function(){for(var t=0,r=0,e=0;e<8;e+=1){c(!0,e);var n=B.getLostPoint(f);(0==e||t>n)&&(t=n,r=e)}return r}())},f.createTableTag=function(t,r){t=t||2;var e="";e+='<table style="',e+=" border-width: 0px; border-style: none;",e+=" border-collapse: collapse;",e+=" padding: 0px; margin: "+(r=void 0===r?4*t:r)+"px;",e+='">',e+="<tbody>";for(var n=0;n<f.getModuleCount();n+=1){e+="<tr>";for(var o=0;o<f.getModuleCount();o+=1)e+='<td style="',e+=" border-width: 0px; border-style: none;",e+=" border-collapse: collapse;",e+=" padding: 0px; margin: 0px;",e+=" width: "+t+"px;",e+=" height: "+t+"px;",e+=" background-color: ",e+=f.isDark(n,o)?"#000000":"#ffffff",e+=";",e+='"/>';e+="</tr>"}return e+="</tbody>",e+="</table>"},f.createSvgTag=function(t,r,e,n){var o={};"object"==typeof arguments[0]&&(t=(o=arguments[0]).cellSize,r=o.margin,e=o.alt,n=o.title),t=t||2,r=void 0===r?4*t:r,(e="string"==typeof e?{text:e}:e||{}).text=e.text||null,e.id=e.text?e.id||"qrcode-description":null,(n="string"==typeof n?{text:n}:n||{}).text=n.text||null,n.id=n.text?n.id||"qrcode-title":null;var i,a,u,c,g=f.getModuleCount()*t+2*r,l="";for(c="l"+t+",0 0,"+t+" -"+t+",0 0,-"+t+"z ",l+='<svg version="1.1" xmlns="http://www.w3.org/2000/svg"',l+=o.scalable?"":' width="'+g+'px" height="'+g+'px"',l+=' viewBox="0 0 '+g+" "+g+'" ',l+=' preserveAspectRatio="xMinYMin meet"',l+=n.text||e.text?' role="img" aria-labelledby="'+y([n.id,e.id].join(" ").trim())+'"':"",l+=">",l+=n.text?'<title id="'+y(n.id)+'">'+y(n.text)+"</title>":"",l+=e.text?'<description id="'+y(e.id)+'">'+y(e.text)+"</description>":"",l+='<rect width="100%" height="100%" fill="white" cx="0" cy="0"/>',l+='<path d="',a=0;a<f.getModuleCount();a+=1)for(u=a*t+r,i=0;i<f.getModuleCount();i+=1)f.isDark(a,i)&&(l+="M"+(i*t+r)+","+u+c);return l+='" stroke="transparent" fill="black"/>',l+="</svg>"},f.createDataURL=function(t,r){t=t||2,r=void 0===r?4*t:r;var e=f.getModuleCount()*t+2*r,n=r,o=e-r;return I(e,e,function(r,e){if(n<=r&&r<o&&n<=e&&e<o){var i=Math.floor((r-n)/t),a=Math.floor((e-n)/t);return f.isDark(a,i)?0:1}return 1})},f.createImgTag=function(t,r,e){t=t||2,r=void 0===r?4*t:r;var n=f.getModuleCount()*t+2*r,o="";return o+="<img",o+=' src="',o+=f.createDataURL(t,r),o+='"',o+=' width="',o+=n,o+='"',o+=' height="',o+=n,o+='"',e&&(o+=' alt="',o+=y(e),o+='"'),o+="/>"};var y=function(t){for(var r="",e=0;e<t.length;e+=1){var n=t.charAt(e);switch(n){case"<":r+="&lt;";break;case">":r+="&gt;";break;case"&":r+="&amp;";break;case'"':r+="&quot;";break;default:r+=n}}return r};return f.createASCII=function(t,r){if((t=t||1)<2)return function(t){t=void 0===t?2:t;var r,e,n,o,i,a=1*f.getModuleCount()+2*t,u=t,c=a-t,g={"██":"█","█ ":"▀"," █":"▄","  ":" "},l={"██":"▀","█ ":"▀"," █":" ","  ":" "},h="";for(r=0;r<a;r+=2){for(n=Math.floor((r-u)/1),o=Math.floor((r+1-u)/1),e=0;e<a;e+=1)i="█",u<=e&&e<c&&u<=r&&r<c&&f.isDark(n,Math.floor((e-u)/1))&&(i=" "),u<=e&&e<c&&u<=r+1&&r+1<c&&f.isDark(o,Math.floor((e-u)/1))?i+=" ":i+="█",h+=t<1&&r+1>=c?l[i]:g[i];h+="\n"}return a%2&&t>0?h.substring(0,h.length-a-1)+Array(a+1).join("▀"):h.substring(0,h.length-1)}(r);t-=1,r=void 0===r?2*t:r;var e,n,o,i,a=f.getModuleCount()*t+2*r,u=r,c=a-r,g=Array(t+1).join("██"),l=Array(t+1).join("  "),h="",s="";for(e=0;e<a;e+=1){for(o=Math.floor((e-u)/t),s="",n=0;n<a;n+=1)i=1,u<=n&&n<c&&u<=e&&e<c&&f.isDark(o,Math.floor((n-u)/t))&&(i=0),s+=i?g:l;for(o=0;o<t;o+=1)h+=s+"\n"}return h.substring(0,h.length-1)},f.renderTo2dContext=function(t,r){r=r||2;for(var e=f.getModuleCount(),n=0;n<e;n++)for(var o=0;o<e;o++)t.fillStyle=f.isDark(n,o)?"black":"white",t.fillRect(o*r,n*r,r,r)},f};t.stringToBytes=(t.stringToBytesFuncs={default:function(t){for(var r=[],e=0;e<t.length;e+=1){var n=t.charCodeAt(e);r.push(255&n)}return r}}).default,t.createStringToBytes=function(t,r){var e=function(){for(var e=S(t),n=function(){var t=e.read();if(-1==t)throw"eof";return t},o=0,i={};;){var a=e.read();if(-1==a)break;var u=n(),f=n()<<8|n();i[String.fromCharCode(a<<8|u)]=f,o+=1}if(o!=r)throw o+" != "+r;return i}(),n="?".charCodeAt(0);return function(t){for(var r=[],o=0;o<t.length;o+=1){var i=t.charCodeAt(o);if(i<128)r.push(i);else{var a=e[t.charAt(o)];"number"==typeof a?(255&a)==a?r.push(a):(r.push(a>>>8),r.push(255&a)):r.push(n)}}return r}};var r,e,n,o,i,a=1,u=2,f=4,c=8,g={L:1,M:0,Q:3,H:2},l=0,h=1,s=2,v=3,d=4,w=5,p=6,y=7,B=(r=[[],[6,18],[6,22],[6,26],[6,30],[6,34],[6,22,38],[6,24,42],[6,26,46],[6,28,50],[6,30,54],[6,32,58],[6,34,62],[6,26,46,66],[6,26,48,70],[6,26,50,74],[6,30,54,78],[6,30,56,82],[6,30,58,86],[6,34,62,90],[6,28,50,72,94],[6,26,50,74,98],[6,30,54,78,102],[6,28,54,80,106],[6,32,58,84,110],[6,30,58,86,114],[6,34,62,90,118],[6,26,50,74,98,122],[6,30,54,78,102,126],[6,26,52,78,104,130],[6,30,56,82,108,134],[6,34,60,86,112,138],[6,30,58,86,114,142],[6,34,62,90,118,146],[6,30,54,78,102,126,150],[6,24,50,76,102,128,154],[6,28,54,80,106,132,158],[6,32,58,84,110,136,162],[6,26,54,82,110,138,166],[6,30,58,86,114,142,170]],e=1335,n=7973,i=function(t){for(var r=0;0!=t;)r+=1,t>>>=1;return r},(o={}).getBCHTypeInfo=function(t){for(var r=t<<10;i(r)-i(e)>=0;)r^=e<<i(r)-i(e);return 21522^(t<<10|r)},o.getBCHTypeNumber=function(t){for(var r=t<<12;i(r)-i(n)>=0;)r^=n<<i(r)-i(n);return t<<12|r},o.getPatternPosition=function(t){return r[t-1]},o.getMaskFunction=function(t){switch(t){case l:return function(t,r){return(t+r)%2==0};case h:return function(t,r){return t%2==0};case s:return function(t,r){return r%3==0};case v:return function(t,r){return(t+r)%3==0};case d:return function(t,r){return(Math.floor(t/2)+Math.floor(r/3))%2==0};case w:return function(t,r){return t*r%2+t*r%3==0};case p:return function(t,r){return(t*r%2+t*r%3)%2==0};case y:return function(t,r){return(t*r%3+(t+r)%2)%2==0};default:throw"bad maskPattern:"+t}},o.getErrorCorrectPolynomial=function(t){for(var r=k([1],0),e=0;e<t;e+=1)r=r.multiply(k([1,C.gexp(e)],0));return r},o.getLengthInBits=function(t,r){if(1<=r&&r<10)switch(t){case a:return 10;case u:return 9;case f:case c:return 8;default:throw"mode:"+t}else if(r<27)switch(t){case a:return 12;case u:return 11;case f:return 16;case c:return 10;default:throw"mode:"+t}else{if(!(r<41))throw"type:"+r;switch(t){case a:return 14;case u:return 13;case f:return 16;case c:return 12;default:throw"mode:"+t}}},o.getLostPoint=function(t){for(var r=t.getModuleCount(),e=0,n=0;n<r;n+=1)for(var o=0;o<r;o+=1){for(var i=0,a=t.isDark(n,o),u=-1;u<=1;u+=1)if(!(n+u<0||r<=n+u))for(var f=-1;f<=1;f+=1)o+f<0||r<=o+f||0==u&&0==f||a==t.isDark(n+u,o+f)&&(i+=1);i>5&&(e+=3+i-5)}for(n=0;n<r-1;n+=1)for(o=0;o<r-1;o+=1){var c=0;t.isDark(n,o)&&(c+=1),t.isDark(n+1,o)&&(c+=1),t.isDark(n,o+1)&&(c+=1),t.isDark(n+1,o+1)&&(c+=1),0!=c&&4!=c||(e+=3)}for(n=0;n<r;n+=1)for(o=0;o<r-6;o+=1)t.isDark(n,o)&&!t.isDark(n,o+1)&&t.isDark(n,o+2)&&t.isDark(n,o+3)&&t.isDark(n,o+4)&&!t.isDark(n,o+5)&&t.isDark(n,o+6)&&(e+=40);for(o=0;o<r;o+=1)for(n=0;n<r-6;n+=1)t.isDark(n,o)&&!t.isDark(n+1,o)&&t.isDark(n+2,o)&&t.isDark(n+3,o)&&t.isDark(n+4,o)&&!t.isDark(n+5,o)&&t.isDark(n+6,o)&&(e+=40);var g=0;for(o=0;o<r;o+=1)for(n=0;n<r;n+=1)t.isDark(n,o)&&(g+=1);return e+=Math.abs(100*g/r/r-50)/5*10},o),C=function(){for(var t=new Array(256),r=new Array(256),e=0;e<8;e+=1)t[e]=1<<e;for(e=8;e<256;e+=1)t[e]=t[e-4]^t[e-5]^t[e-6]^t[e-8];for(e=0;e<255;e+=1)r[t[e]]=e;var n={glog:function(t){if(t<1)throw"glog("+t+")";return r[t]},gexp:function(r){for(;r<0;)r+=255;for(;r>=256;)r-=255;return t[r]}};return n}();function k(t,r){if(void 0===t.length)throw t.length+"/"+r;var e=function(){for(var e=0;e<t.length&&0==t[e];)e+=1;for(var n=new Array(t.length-e+r),o=0;o<t.length-e;o+=1)n[o]=t[o+e];return n}(),n={getAt:function(t){return e[t]},getLength:function(){return e.length},multiply:function(t){for(var r=new Array(n.getLength()+t.getLength()-1),e=0;e<n.getLength();e+=1)for(var o=0;o<t.getLength();o+=1)r[e+o]^=C.gexp(C.glog(n.getAt(e))+C.glog(t.getAt(o)));return k(r,0)},mod:function(t){if(n.getLength()-t.getLength()<0)return n;for(var r=C.glog(n.getAt(0))-C.glog(t.getAt(0)),e=new Array(n.getLength()),o=0;o<n.getLength();o+=1)e[o]=n.getAt(o);for(o=0;o<t.getLength();o+=1)e[o]^=C.gexp(C.glog(t.getAt(o))+r);return k(e,0).mod(t)}};return n}var A=function(){var t=[[1,26,19],[1,26,16],[1,26,13],[1,26,9],[1,44,34],[1,44,28],[1,44,22],[1,44,16],[1,70,55],[1,70,44],[2,35,17],[2,35,13],[1,100,80],[2,50,32],[2,50,24],[4,25,9],[1,134,108],[2,67,43],[2,33,15,2,34,16],[2,33,11,2,34,12],[2,86,68],[4,43,27],[4,43,19],[4,43,15],[2,98,78],[4,49,31],[2,32,14,4,33,15],[4,39,13,1,40,14],[2,121,97],[2,60,38,2,61,39],[4,40,18,2,41,19],[4,40,14,2,41,15],[2,146,116],[3,58,36,2,59,37],[4,36,16,4,37,17],[4,36,12,4,37,13],[2,86,68,2,87,69],[4,69,43,1,70,44],[6,43,19,2,44,20],[6,43,15,2,44,16],[4,101,81],[1,80,50,4,81,51],[4,50,22,4,51,23],[3,36,12,8,37,13],[2,116,92,2,117,93],[6,58,36,2,59,37],[4,46,20,6,47,21],[7,42,14,4,43,15],[4,133,107],[8,59,37,1,60,38],[8,44,20,4,45,21],[12,33,11,4,34,12],[3,145,115,1,146,116],[4,64,40,5,65,41],[11,36,16,5,37,17],[11,36,12,5,37,13],[5,109,87,1,110,88],[5,65,41,5,66,42],[5,54,24,7,55,25],[11,36,12,7,37,13],[5,122,98,1,123,99],[7,73,45,3,74,46],[15,43,19,2,44,20],[3,45,15,13,46,16],[1,135,107,5,136,108],[10,74,46,1,75,47],[1,50,22,15,51,23],[2,42,14,17,43,15],[5,150,120,1,151,121],[9,69,43,4,70,44],[17,50,22,1,51,23],[2,42,14,19,43,15],[3,141,113,4,142,114],[3,70,44,11,71,45],[17,47,21,4,48,22],[9,39,13,16,40,14],[3,135,107,5,136,108],[3,67,41,13,68,42],[15,54,24,5,55,25],[15,43,15,10,44,16],[4,144,116,4,145,117],[17,68,42],[17,50,22,6,51,23],[19,46,16,6,47,17],[2,139,111,7,140,112],[17,74,46],[7,54,24,16,55,25],[34,37,13],[4,151,121,5,152,122],[4,75,47,14,76,48],[11,54,24,14,55,25],[16,45,15,14,46,16],[6,147,117,4,148,118],[6,73,45,14,74,46],[11,54,24,16,55,25],[30,46,16,2,47,17],[8,132,106,4,133,107],[8,75,47,13,76,48],[7,54,24,22,55,25],[22,45,15,13,46,16],[10,142,114,2,143,115],[19,74,46,4,75,47],[28,50,22,6,51,23],[33,46,16,4,47,17],[8,152,122,4,153,123],[22,73,45,3,74,46],[8,53,23,26,54,24],[12,45,15,28,46,16],[3,147,117,10,148,118],[3,73,45,23,74,46],[4,54,24,31,55,25],[11,45,15,31,46,16],[7,146,116,7,147,117],[21,73,45,7,74,46],[1,53,23,37,54,24],[19,45,15,26,46,16],[5,145,115,10,146,116],[19,75,47,10,76,48],[15,54,24,25,55,25],[23,45,15,25,46,16],[13,145,115,3,146,116],[2,74,46,29,75,47],[42,54,24,1,55,25],[23,45,15,28,46,16],[17,145,115],[10,74,46,23,75,47],[10,54,24,35,55,25],[19,45,15,35,46,16],[17,145,115,1,146,116],[14,74,46,21,75,47],[29,54,24,19,55,25],[11,45,15,46,46,16],[13,145,115,6,146,116],[14,74,46,23,75,47],[44,54,24,7,55,25],[59,46,16,1,47,17],[12,151,121,7,152,122],[12,75,47,26,76,48],[39,54,24,14,55,25],[22,45,15,41,46,16],[6,151,121,14,152,122],[6,75,47,34,76,48],[46,54,24,10,55,25],[2,45,15,64,46,16],[17,152,122,4,153,123],[29,74,46,14,75,47],[49,54,24,10,55,25],[24,45,15,46,46,16],[4,152,122,18,153,123],[13,74,46,32,75,47],[48,54,24,14,55,25],[42,45,15,32,46,16],[20,147,117,4,148,118],[40,75,47,7,76,48],[43,54,24,22,55,25],[10,45,15,67,46,16],[19,148,118,6,149,119],[18,75,47,31,76,48],[34,54,24,34,55,25],[20,45,15,61,46,16]],r=function(t,r){var e={};return e.totalCount=t,e.dataCount=r,e},e={};return e.getRSBlocks=function(e,n){var o=function(r,e){switch(e){case g.L:return t[4*(r-1)+0];case g.M:return t[4*(r-1)+1];case g.Q:return t[4*(r-1)+2];case g.H:return t[4*(r-1)+3];default:return}}(e,n);if(void 0===o)throw"bad rs block @ typeNumber:"+e+"/errorCorrectionLevel:"+n;for(var i=o.length/3,a=[],u=0;u<i;u+=1)for(var f=o[3*u+0],c=o[3*u+1],l=o[3*u+2],h=0;h<f;h+=1)a.push(r(c,l));return a},e}(),b=function(){var t=[],r=0,e={getBuffer:function(){return t},getAt:function(r){var e=Math.floor(r/8);return 1==(t[e]>>>7-r%8&1)},put:function(t,r){for(var n=0;n<r;n+=1)e.putBit(1==(t>>>r-n-1&1))},getLengthInBits:function(){return r},putBit:function(e){var n=Math.floor(r/8);t.length<=n&&t.push(0),e&&(t[n]|=128>>>r%8),r+=1}};return e},M=function(t){var r=a,e=t,n={getMode:function(){return r},getLength:function(t){return e.length},write:function(t){for(var r=e,n=0;n+2<r.length;)t.put(o(r.substring(n,n+3)),10),n+=3;n<r.length&&(r.length-n==1?t.put(o(r.substring(n,n+1)),4):r.length-n==2&&t.put(o(r.substring(n,n+2)),7))}},o=function(t){for(var r=0,e=0;e<t.length;e+=1)r=10*r+i(t.charAt(e));return r},i=function(t){if("0"<=t&&t<="9")return t.charCodeAt(0)-"0".charCodeAt(0);throw"illegal char :"+t};return n},x=function(t){var r=u,e=t,n={getMode:function(){return r},getLength:function(t){return e.length},write:function(t){for(var r=e,n=0;n+1<r.length;)t.put(45*o(r.charAt(n))+o(r.charAt(n+1)),11),n+=2;n<r.length&&t.put(o(r.charAt(n)),6)}},o=function(t){if("0"<=t&&t<="9")return t.charCodeAt(0)-"0".charCodeAt(0);if("A"<=t&&t<="Z")return t.charCodeAt(0)-"A".charCodeAt(0)+10;switch(t){case" ":return 36;case"$":return 37;case"%":return 38;case"*":return 39;case"+":return 40;case"-":return 41;case".":return 42;case"/":return 43;case":":return 44;default:throw"illegal char :"+t}};return n},m=function(r){var e=f,n=t.stringToBytes(r),o={getMode:function(){return e},getLength:function(t){return n.length},write:function(t){for(var r=0;r<n.length;r+=1)t.put(n[r],8)}};return o},L=function(r){var e=c,n=t.stringToBytesFuncs.SJIS;if(!n)throw"sjis not supported.";!function(){var t=n("友");if(2!=t.length||38726!=(t[0]<<8|t[1]))throw"sjis not supported."}();var o=n(r),i={getMode:function(){return e},getLength:function(t){return~~(o.length/2)},write:function(t){for(var r=o,e=0;e+1<r.length;){var n=(255&r[e])<<8|255&r[e+1];if(33088<=n&&n<=40956)n-=33088;else{if(!(57408<=n&&n<=60351))throw"illegal char at "+(e+1)+"/"+n;n-=49472}n=192*(n>>>8&255)+(255&n),t.put(n,13),e+=2}if(e<r.length)throw"illegal char at "+(e+1)}};return i},D=function(){var t=[],r={writeByte:function(r){t.push(255&r)},writeShort:function(t){r.writeByte(t),r.writeByte(t>>>8)},writeBytes:function(t,e,n){e=e||0,n=n||t.length;for(var o=0;o<n;o+=1)r.writeByte(t[o+e])},writeString:function(t){for(var e=0;e<t.length;e+=1)r.writeByte(t.charCodeAt(e))},toByteArray:function(){return t},toString:function(){var r="";r+="[";for(var e=0;e<t.length;e+=1)e>0&&(r+=","),r+=t[e];return r+="]"}};return r},S=function(t){var r=t,e=0,n=0,o=0,i={read:function(){for(;o<8;){if(e>=r.length){if(0==o)return-1;throw"unexpected end of file./"+o}var t=r.charAt(e);if(e+=1,"="==t)return o=0,-1;t.match(/^\s$/)||(n=n<<6|a(t.charCodeAt(0)),o+=6)}var i=n>>>o-8&255;return o-=8,i}},a=function(t){if(65<=t&&t<=90)return t-65;if(97<=t&&t<=122)return t-97+26;if(48<=t&&t<=57)return t-48+52;if(43==t)return 62;if(47==t)return 63;throw"c:"+t};return i},I=function(t,r,e){for(var n=function(t,r){var e=t,n=r,o=new Array(t*r),i={setPixel:function(t,r,n){o[r*e+t]=n},write:function(t){t.writeString("GIF87a"),t.writeShort(e),t.writeShort(n),t.writeByte(128),t.writeByte(0),t.writeByte(0),t.writeByte(0),t.writeByte(0),t.writeByte(0),t.writeByte(255),t.writeByte(255),t.writeByte(255),t.writeString(","),t.writeShort(0),t.writeShort(0),t.writeShort(e),t.writeShort(n),t.writeByte(0);var r=a(2);t.writeByte(2);for(var o=0;r.length-o>255;)t.writeByte(255),t.writeBytes(r,o,255),o+=255;t.writeByte(r.length-o),t.writeBytes(r,o,r.length-o),t.writeByte(0),t.writeString(";")}},a=function(t){for(var r=1<<t,e=1+(1<<t),n=t+1,i=u(),a=0;a<r;a+=1)i.add(String.fromCharCode(a));i.add(String.fromCharCode(r)),i.add(String.fromCharCode(e));var f,c,g,l=D(),h=(f=l,c=0,g=0,{write:function(t,r){if(t>>>r!=0)throw"length over";for(;c+r>=8;)f.writeByte(255&(t<<c|g)),r-=8-c,t>>>=8-c,g=0,c=0;g|=t<<c,c+=r},flush:function(){c>0&&f.writeByte(g)}});h.write(r,n);var s=0,v=String.fromCharCode(o[s]);for(s+=1;s<o.length;){var d=String.fromCharCode(o[s]);s+=1,i.contains(v+d)?v+=d:(h.write(i.indexOf(v),n),i.size()<4095&&(i.size()==1<<n&&(n+=1),i.add(v+d)),v=d)}return h.write(i.indexOf(v),n),h.write(e,n),h.flush(),l.toByteArray()},u=function(){var t={},r=0,e={add:function(n){if(e.contains(n))throw"dup key:"+n;t[n]=r,r+=1},size:function(){return r},indexOf:function(r){return t[r]},contains:function(r){return void 0!==t[r]}};return e};return i}(t,r),o=0;o<r;o+=1)for(var i=0;i<t;i+=1)n.setPixel(i,o,e(i,o));var a=D();n.write(a);for(var u=function(){var t=0,r=0,e=0,n="",o={},i=function(t){n+=String.fromCharCode(a(63&t))},a=function(t){if(t<0);else{if(t<26)return 65+t;if(t<52)return t-26+97;if(t<62)return t-52+48;if(62==t)return 43;if(63==t)return 47}throw"n:"+t};return o.writeByte=function(n){for(t=t<<8|255&n,r+=8,e+=1;r>=6;)i(t>>>r-6),r-=6},o.flush=function(){if(r>0&&(i(t<<6-r),t=0,r=0),e%3!=0)for(var o=3-e%3,a=0;a<o;a+=1)n+="="},o.toString=function(){return n},o}(),f=a.toByteArray(),c=0;c<f.length;c+=1)u.writeByte(f[c]);return u.flush(),"data:image/gif;base64,"+u};return t}();qrcode.stringToBytesFuncs["UTF-8"]=function(t){return function(t){for(var r=[],e=0;e<t.length;e++){var n=t.charCodeAt(e);n<128?r.push(n):n<2048?r.push(192|n>>6,128|63&n):n<55296||n>=57344?r.push(224|n>>12,128|n>>6&63,128|63&n):(e++,n=65536+((1023&n)<<10|1023&t.charCodeAt(e)),r.push(240|n>>18,128|n>>12&63,128|n>>6&63,128|63&n))}return r}(t)},function(t){"function"==typeof define&&define.amd?define([],t):"object"==typeof exports&&(module.exports=t())}(function(){return qrcode});
 </script>
 <script>
@@ -422,6 +513,7 @@ const SOURCES = [
 
   // ---- S'entraîner ----
   { nom: "IA ou pas ?", url: "https://drive.google.com/drive/folders/1EkEriHgMF5c1zJvb7XS3tZbsqKG6658q", description: "Dossier Google Drive « IA ou pas ? ».", categorie: "S'entraîner", type: "Jeu", langue: "FR" },
+  { nom: "Comment c'est fake ?", url: "https://commentcestfake.org/", description: "Jeu en ligne pour comprendre la construction des fausses informations : on repère et on démonte des fausses infos, puis on crée sa propre fausse vidéo. Imaginé et créé dans les Pyrénées-Atlantiques par Lacq-Odyssée (CCSTI Pyrénées-Atlantiques et Landes), le Réseau Cyber-base de la communauté de communes de Lacq-Orthez et la médiatrice numérique du Pays basque, avec le soutien de La Fibre64.", categorie: "S'entraîner", type: "Jeu", langue: "FR" },
   { nom: "Traqueur d'IA / Astrapi (Bayard)", url: "https://app.bayam.tv/game/0e79ec7e-fddc-4544-aae6-37188ab54345", description: "Jeu pour apprendre à repérer les contenus générés par IA.", categorie: "S'entraîner", type: "Jeu", langue: "FR", duree: "10 min", niveaux: ["Collège", "Lycée"] },
   { nom: "Repère le Faux", url: "https://apprendre.zikof.com/repere-le-faux/", description: "Jeu en ligne gratuit, sans inscription, conçu pour le collège (cycle 4) : cinq micro-enquêtes (arnaque d'influenceur, défi TikTok, image d'animal par IA, rumeur de collège, vidéo choc) avec un débrief sur l'indice décisif.", categorie: "S'entraîner", type: "Jeu", langue: "FR", duree: "5-10 min par enquête", niveaux: ["Collège", "Lycée"] },
   { nom: "Which face is real", aide: ["Deux visages s'affichent : cliquez sur celui qui vous semble être une vraie photo.", "Le résultat apparaît tout de suite : on se trompe souvent, c'est normal.", "Observez ensuite les détails (dents, oreilles, arrière-plan) : mais ces défauts disparaissent avec le temps."], url: "https://www.whichfaceisreal.com/", description: "Distinguer un vrai visage d'un visage généré par IA.", categorie: "S'entraîner", type: "Jeu", langue: "EN", duree: "5 min" },
@@ -437,13 +529,15 @@ const SOURCES = [
   // ---- Détecteurs et extensions ----
   { nom: "Pangram", url: "https://www.pangram.com/", description: "Détecteur de texte et d'image générés par IA.", categorie: "Détecteurs", type: "Outil", langue: "EN", niveaux: ["Lycée", "BTS"] },
   { nom: "Hive AI Detector", aide: ["Installez l'extension depuis le Chrome Web Store (bouton « Add to Chrome »).", "Faites un clic droit sur une image (jpg, png ou webp), un texte sélectionné ou une vidéo, puis choisissez Hive AI Detector dans le menu.", "Autre méthode : cliquez sur le bouton en bas à droite de l'écran, glissez-déposez ou collez le contenu, puis cliquez sur « Check Origin ».", "Lisez le pourcentage : c'est une probabilité, pas une certitude. Un score élevé peut être faux, et un score faible aussi : croisez avec d'autres vérifications."], url: "https://chromewebstore.google.com/detail/hive-ai-detector/cmeikcgfecnhojcbfapbmpbjgllklcbi", description: "Extension gratuite pour Chrome : donne la probabilité qu'une image, un texte ou une vidéo soit généré par IA. Un indice à croiser, jamais une preuve.", categorie: "Détecteurs", type: "Outil", langue: "EN", niveaux: ["Lycée", "BTS"] },
+  { nom: "Vérificateur de contenus IA de TikTok", url: "https://ai-generated-detect.tiktokv-row.com/", description: "Annoncé le 20 novembre 2026 : gratuit, sans compte TikTok, on dépose une image ou une vidéo (20 Mo max pour une image, 100 Mo pour une vidéo). Il indique seulement si le fichier a été créé ou modifié avec les outils d'IA de TikTok ou de ByteDance (CapCut, Dreamina, Hypic, Pippit), grâce aux métadonnées et à des filigranes invisibles. Un résultat négatif ne prouve donc rien : il ne détecte pas les contenus faits avec d'autres outils d'IA. Adresse relevée dans l'article d'Euronews (20 novembre 2026) : à tester avant la séance.", categorie: "Détecteurs", type: "Outil" },
   { nom: "Hive AI Detector (en ligne)", url: "https://deploy.com/detect/", description: "Version en ligne du détecteur Hive, sans installation : on dépose une image et on lit la probabilité qu'elle soit générée par IA. Un indice à croiser, jamais une preuve.", categorie: "Détecteurs", type: "Outil", langue: "EN", niveaux: ["Lycée", "BTS", "Adultes"] },
-  { nom: "Ask Vera", url: "https://www.askvera.org/", description: "Numéro gratuit pour vérifier les faits, accessible sans internet sur tous les téléphones via WhatsApp.", categorie: "Outils de vérification", type: "Outil", langue: "FR" },
+  { nom: "Ask Vera", url: "https://www.askvera.org/", description: "Numéro gratuit pour vérifier les faits, accessible via WhatsApp (il faut une connexion et l'application).", categorie: "Outils de vérification", type: "Outil", langue: "FR" },
   { nom: "NewsGuard", url: "https://www.newsguard.ai/", description: "Alerte sur les sites générés par IA.", categorie: "Détecteurs", type: "Outil", langue: "EN", niveaux: ["Lycée", "BTS"] },
   { nom: "Alerte sur les sites genIA", url: "https://chromewebstore.google.com/detail/alerte-sur-les-sites-gena/bcmpghnhminmlljeomngepamejbopffc", description: "Extension de navigateur pour Chrome, Firefox et Brave.", categorie: "Détecteurs", type: "Outil", langue: "FR", niveaux: ["Lycée", "BTS"] },
 
   // ---- Se former ----
   { nom: "Mooc de l'AFP : Apprendre à vérifier un contenu IA", url: "https://fr.digitalcourses.afp.com/courses/verifier-contenu-IA", description: "Formation pour apprendre à vérifier un contenu IA.", categorie: "Se former", type: "Formation", langue: "FR", niveaux: ["Lycée", "BTS"] },
+  { nom: "MétropédIA (Pôle Louvain)", url: "https://view.genially.com/68b15ef95d61ac2fc43c037c", description: "Plateforme libre d'activités sur l'IA générative, conçue par l'EPHEC et l'UCLouvain (août 2025) pour accompagner des étudiants. Quatre axes dont « Enjeux sociétaux » (Décrypter l'IA en jouant, AIHide & Seek, AI Dilemma, AITalk !) avec durée et effectifs pour chaque activité. Licence CC BY-NC-SA : réutilisation libre avec mention, sans usage commercial. Source d'idées d'animation pour l'animateur.", categorie: "Se former", type: "Formation", langue: "FR", niveaux: ["BTS", "Adultes"] },
   { nom: "CLEMI", url: "https://www.clemi.fr/", description: "Le centre officiel de l'Éducation nationale pour l'éducation aux médias : ressources, fiches et activités pour la classe.", categorie: "Se former", type: "Formation", langue: "FR" },
   { nom: "CLEMI : Évaluer la fiabilité d'une information", url: "https://www.clemi.fr/sites/default/files/clemi/Dossier%20P%C3%A9dagogique/DP2026/DP2026fichesPDF/SPME2026_p8_%C3%89valuer%20la%20fiabilit%C3%A9%20d'une%20information%20-%20retour%20aux%20sources.pdf", description: "Fiche pédagogique (PDF) pour revenir aux sources d'une information.", categorie: "Se former", type: "Méthode", langue: "FR", niveaux: ["Collège", "Lycée"] },
 
@@ -762,13 +856,16 @@ const QUIZ_VF = [
   { affirmation: "Si la police publie une alerte sur un défi TikTok dangereux, c'est que le défi existe forcément.", vrai: false,
     explication: "Dans le cas du « défi de la route fantôme » (Québec, octobre 2026), la police a publié un avertissement alors que TikTok Canada disait n'en avoir vu aucune trace. Une alerte peut relayer une rumeur non vérifiée : il faut chercher l'origine." }
 ];
+const vus = { vf: new Set(), qcm: new Set(), ap: new Set() };
+function premiere(kind, key){ const st = vus[kind]; const f = !st.has(key); st.add(key); return f; }
+function oublierReponses(){ vus.vf.clear(); vus.qcm.clear(); vus.ap.clear(); }
 const quizState = { lvl: "Tous", mode: "vf", i: 0, score: 0, order: null, done: false, vi: 0, vscore: 0, vdone: false };
 function shuffle(a){ for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; }
 
 function poolQ(arr){ return arr.filter(x => state.level === "Tous" || !x.niveaux || x.niveaux.includes(state.level)); }
 function renderQuiz(){
   const box = $("quiz"); box.innerHTML = "";
-  if (quizState.lvl !== state.level) { quizState.lvl = state.level; quizState.i = 0; quizState.score = 0; quizState.order = null; quizState.vi = 0; quizState.vscore = 0; }
+  if (quizState.lvl !== state.level) { oublierReponses(); quizState.lvl = state.level; quizState.i = 0; quizState.score = 0; quizState.order = null; quizState.vi = 0; quizState.vscore = 0; }
   const bar = el("div", "qmodes");
   [["vf", "Vrai ou faux"], ["qcm", "QCM"], ["ap", "Test avant / après"]].forEach(([m, label]) => {
     const b = el("button", "chip all" + (quizState.mode === m ? " active" : ""), label); b.type = "button";
@@ -794,7 +891,7 @@ function apSet(v){
 }
 function renderAP(wrap){
   const QS = poolQ(QUIZ_VF).slice(0, 5);
-  if (apState.level !== state.level) { apState.level = state.level; apState.i = 0; apState.score = 0; }
+  if (apState.level !== state.level) { apState.level = state.level; apState.i = 0; apState.score = 0; vus.ap.clear(); }
   const avant = apGet();
   const phase = avant ? "après" : "avant";
   if (apState.i === 0) {
@@ -813,7 +910,7 @@ function renderAP(wrap){
       bravo(apState.score, QS.length);
     }
     const again = el("button", "btn", avant ? "Nouveau test avant / après" : "Fermer"); again.type = "button";
-    again.onclick = () => { if (avant) apSet(null); apState.i = 0; apState.score = 0; renderQuiz(); };
+    again.onclick = () => { if (avant) apSet(null); apState.i = 0; apState.score = 0; vus.ap.clear(); renderQuiz(); };
     wrap.appendChild(again);
     return;
   }
@@ -829,7 +926,8 @@ function renderAP(wrap){
     b.onclick = () => {
       if (done) return; done = true;
       const ok = val === item.vrai;
-      if (ok) { apState.score++; gain("vf:" + item.affirmation); }
+      const prem = premiere("ap", item.affirmation);
+      if (ok && prem) { apState.score++; gain("vf:" + item.affirmation); }
       bV.disabled = bF.disabled = true;
       if (phase === "après") { (item.vrai ? bV : bF).classList.add("correct"); if (!ok) b.classList.add("wrong"); holder.appendChild(el("p", "qexp " + (ok ? "good" : "bad"), (ok ? "Bien vu. " : "Raté. ") + item.explication)); }
       const next = el("button", "btn", apState.i + 1 === QS.length ? "Voir le score" : "Suivante"); next.type = "button";
@@ -847,7 +945,7 @@ function renderVF(wrap){
     wrap.appendChild(el("p", "qscore", "Score : " + quizState.vscore + " / " + VF.length)); bravo(quizState.vscore, VF.length);
     wrap.appendChild(el("p", null, quizState.vscore === VF.length ? "Sans faute. Mais même les meilleurs se font piéger : d'où l'intérêt de toujours vérifier." : "Chaque erreur est un piège réel. Reprenez les explications avec la classe."));
     const again = el("button", "btn", "Recommencer"); again.type = "button";
-    again.onclick = () => { quizState.vi = 0; quizState.vscore = 0; renderQuiz(); };
+    again.onclick = () => { quizState.vi = 0; quizState.vscore = 0; vus.vf.clear(); renderQuiz(); };
     wrap.appendChild(again);
     return;
   }
@@ -864,7 +962,8 @@ function renderVF(wrap){
       if (quizState.vdone) return;
       quizState.vdone = true;
       const ok = val === item.vrai;
-      if (ok) { quizState.vscore++; gain("vf:" + item.affirmation); }
+      const prem = premiere("vf", item.affirmation);
+      if (ok && prem) { quizState.vscore++; gain("vf:" + item.affirmation); }
       bV.disabled = bF.disabled = true;
       (item.vrai ? bV : bF).classList.add("correct");
       if (!ok) b.classList.add("wrong");
@@ -885,7 +984,7 @@ function renderQCM(wrap){
     wrap.appendChild(el("p", "qscore", "Score : " + quizState.score + " / " + QZ.length)); bravo(quizState.score, QZ.length);
     wrap.appendChild(el("p", null, quizState.score === QZ.length ? "Sans faute. Mais attention : même les meilleurs se font piéger, d'où l'intérêt de toujours vérifier." : "Chaque erreur montre un piège réel. Reprenez les explications avec la classe."));
     const again = el("button", "btn", "Recommencer"); again.type = "button";
-    again.onclick = () => { quizState.i = 0; quizState.score = 0; quizState.order = null; renderQuiz(); };
+    again.onclick = () => { quizState.i = 0; quizState.score = 0; quizState.order = null; vus.qcm.clear(); renderQuiz(); };
     wrap.appendChild(again);
     return;
   }
@@ -897,12 +996,14 @@ function renderQCM(wrap){
   const list = el("div", "qopts"); wrap.appendChild(list);
   const holder = el("div"); wrap.appendChild(holder);
 
+  quizState.done = false;
   quizState.order.forEach(k => {
     const b = el("button", "qopt", item.options[k]); b.type = "button"; b.dataset.k = k;
     b.onclick = () => {
       if (quizState.done) return;
       quizState.done = true;
-      if (k === 0) { quizState.score++; gain("qcm:" + item.q); }
+      const prem = premiere("qcm", item.q);
+      if (k === 0 && prem) { quizState.score++; gain("qcm:" + item.q); }
       list.querySelectorAll(".qopt").forEach(x => {
         x.disabled = true;
         if (x.dataset.k === "0") x.classList.add("ok");
@@ -1364,10 +1465,20 @@ function badgeBar(){
   b.appendChild(el("span", "rank", "🏅 " + rank()));
   b.appendChild(el("span", null, gagnes() + " / " + totalItems() + " réussies"));
   const r = el("button", "chip", "Remettre à zéro"); r.type = "button";
-  r.onclick = () => { won = new Set(); saveWon(); Object.assign(apState, { i: 0, score: 0, level: null }); verdState.level = null; verdState.order = null; Object.assign(quizState, { i: 0, score: 0, order: null, done: false, vi: 0, vscore: 0, vdone: false }); if (typeof verdState !== "undefined") { try { Object.keys(verdState).forEach(k => { if (typeof verdState[k] === "number") verdState[k] = 0; }); } catch (e) {} } render(); };
+  r.onclick = () => { won = new Set(); saveWon(); Object.assign(apState, { i: 0, score: 0, level: null, avant: {} }); oublierReponses(); try { NIVEAUX.concat(["Tous"]).forEach(n => localStorage.removeItem("iaoupas-avant-" + n)); } catch (e) {} verdState.level = null; verdState.order = null; Object.assign(quizState, { i: 0, score: 0, order: null, done: false, vi: 0, vscore: 0, vdone: false }); if (typeof verdState !== "undefined") { try { Object.keys(verdState).forEach(k => { if (typeof verdState[k] === "number") verdState[k] = 0; }); } catch (e) {} } render(); };
   b.appendChild(r);
   return b;
 }
+
+/* ---------- Contrôle des noms (signale en console une faute de frappe dans une séance ou un cas) ---------- */
+(function(){
+  try {
+    const noms = new Set(SOURCES.map(x => x.nom)), titres = new Set(CAS.map(x => x.titre)), pb = [];
+    SEANCES.forEach(se => se.etapes.forEach(e => { (e.sources || []).forEach(n => { if (!noms.has(n)) pb.push("source introuvable : " + n); }); (e.cas || []).forEach(t => { if (!titres.has(t)) pb.push("cas introuvable : " + t); }); }));
+    CAS.forEach(c => c.etapes.forEach(e => (e.sources || []).forEach(n => { if (!noms.has(n)) pb.push("source introuvable : " + n + " (cas : " + c.titre + ")"); })));
+    if (pb.length) console.warn("Info ou intox : " + pb.length + " référence(s) à corriger\n" + pb.join("\n"));
+  } catch (e) {}
+})();
 
 /* ---------- Confettis (désactivés si l'utilisateur réduit les animations) ---------- */
 function reduit(){ try { return window.matchMedia("(prefers-reduced-motion: reduce)").matches; } catch (e) { return false; } }
@@ -1462,6 +1573,617 @@ const BIAIS = [
   { h: 280, t: "Partagez vite !", d: "L'urgence empêche de vérifier : « avant que ce soit supprimé ».", q: "Que se passe-t-il si j'attends 10 minutes ?" },
   { h: 320, t: "Tout le monde le dit", d: "Beaucoup de likes ou de partages donnent l'impression que c'est vrai.", q: "Combien de personnes l'ont vérifié, et non seulement relayé ?" }
 ];
+/* ---------- Atelier : fabriquer un faux (pour mieux le reconnaître) ---------- */
+const ATELIER = {
+  intro: "Les élèves fabriquent un faux inoffensif, l'échangent, enquêtent sur ceux des autres, puis révèlent les ficelles utilisées. Quand on a fabriqué un faux, on le repère mieux. L'exercice est entièrement fictif : rien n'est publié ni partagé.",
+  regles: [
+    "Le sujet est inventé ou sans enjeu : un personnage, un lieu ou un événement imaginaires. Jamais une personne réelle (élève, enseignant, personnalité), jamais une vraie marque, un vrai média, une vraie institution ni un événement réel.",
+    "Rien ne sort de la classe : pas de publication, pas de partage en ligne ni par messagerie. On range ou on détruit les productions à la fin.",
+    "Chaque faux porte la mention « FAUX : exercice » (le simulateur l'ajoute automatiquement ; sur une production papier, au dos ou en bas de page), révélée à la fin.",
+    "Pas de contenu haineux, violent, sexuel, d'accusation, ni de sujet de santé.",
+    "Pas de visage d'élève ni d'image d'une personne réelle. Photo libre de droits ou dessin, objets, animaux, paysages. Si vous utilisez un outil d'IA, seulement pour un sujet inventé sans personne réelle, et jamais pour imiter un média ou une institution."
+  ],
+  deroule: [
+    "5 min : règles lues à voix haute, tirage des binômes.",
+    "15 min : fabrication en binômes d'un faux (un format au choix, à la main ou avec le simulateur d'article), avec la fiche fabricant.",
+    "5 min : l'enseignant relit chaque production (règles respectées, rien de personnel) puis les faux sont échangés entre binômes.",
+    "15 min : enquête sur le faux reçu avec la fiche enquêteur et les 4 questions. Pas d'outil de détection requis.",
+    "10 min : révélation : l'équipe qui a fabriqué dit quelles ficelles elle a utilisées, l'équipe qui a enquêté dit ce qui l'a trahi ou convaincu.",
+    "5 min : trace écrite : « Pour fabriquer un faux, il suffit de… ; pour le repérer, je… »."
+  ],
+  formats: {
+    "Collège": ["Une fausse « une » de journal sur une ville inventée.", "Une fausse citation attribuée à un personnage inventé.", "Une photo d'un objet ou d'un animal (sans personne reconnaissable) avec une fausse légende et une fausse date."],
+    "Lycée": ["Une vraie photo libre de droits avec une fausse légende, une fausse date et un faux lieu.", "Un faux article court : titre racoleur, chiffres sans source.", "Une fausse capture de conversation entre deux personnages inventés."],
+    "BTS": ["Un faux communiqué d'une entreprise inventée.", "De faux avis clients pour un produit inventé.", "Un faux courriel de type hameçonnage avec une marque inventée (jamais une vraie)."],
+    "Adultes": ["Un faux message en chaîne sur un sujet inventé.", "Un faux courriel de livraison au nom d'une société inventée.", "Une fausse annonce pour un événement inventé."]
+  },
+  ficelles: [
+    "La fausse source : « des experts disent », « une étude montre » sans nom ni lien.",
+    "La décontextualisation : une vraie image avec une fausse légende, une fausse date ou un faux lieu.",
+    "L'émotion : la peur, la colère ou la pitié donnent envie de partager avant de réfléchir.",
+    "L'urgence : « partagez vite avant que ce soit supprimé ».",
+    "Le chiffre précis sans source : il rend le faux plus crédible.",
+    "L'apparence officielle : un logo, un ton administratif (ici toujours sur une entité inventée).",
+    "Le détail invérifiable : « un ami d'un ami », « un témoin anonyme ».",
+    "Le titre qui promet plus que le texte."
+  ],
+  enquete: [
+    "Qui parle ? Peut-on savoir qui a produit ce contenu ?",
+    "D'où vient l'information ? La source est-elle citée, et peut-on la retrouver ?",
+    "Quand ? La date est-elle claire et cohérente ?",
+    "Qui d'autre en parle ? Que dit-on ailleurs (sources de référence) ? Quelqu'un a-t-il déjà vérifié ?"
+  ],
+  prof: [
+    "Relisez chaque production avant l'échange : rien de personnel, rien de réel, rien d'offensant. Refusez un sujet qui désigne un camarade ou une personne réelle.",
+    "Évitez de désigner un « meilleur faussaire » : on valorise l'analyse (ce qui a trahi le faux) autant que la fabrication.",
+    "Si un faux est trop bien fait pour être repéré, c'est une bonne leçon : demandez ce qui manque pour le vérifier (une source, une date, un témoin).",
+    "Débrief possible : qu'est-ce qui a été le plus facile à fabriquer ? Qu'est-ce qui rend un faux difficile à repérer ? Que ferez-vous la prochaine fois qu'un message vous donne envie de partager ?",
+    "Le simulateur ajoute toujours un bandeau « FAUX » et refuse une liste de noms de médias réels connus. Cette liste est limitée : un nom non listé passe, donc relisez chaque production avant l'échange.",
+    "Faites remarquer que les mentions (auteur, date, chapô, crédit photo, mentions légales) sont des indices à croiser : leur absence ne prouve pas un faux, leur présence ne prouve pas un vrai, puisqu'un faux peut les inventer.",
+    "Récupérez ou détruisez les productions à la fin de la séance (règle 2)."
+  ]
+};
+const ATELIER_MENTIONS = [
+  ["Le média", "Qui publie ? Cherchez une page « mentions légales », « crédits » ou « qui sommes-nous ? » (en bas de l'accueil) : un site de presse y nomme en général un directeur de la publication, une rédaction, des journalistes (CIDJ)."],
+  ["Les mentions légales", "Pour un site tenu par un éditeur professionnel, la loi (LCEN, article 6) demande de faire figurer sur une page accessible : la dénomination et l'adresse du siège, le nom du directeur de la publication et un moyen de contact, ainsi que les coordonnées de l'hébergeur (source : cabinet CMS Francis Lefebvre)."],
+  ["L'auteur", "Qui a écrit l'article ? Est-ce un journaliste ? Cherchez son nom : écrit-il pour un média identifiable (CIDJ) ?"],
+  ["Les dates", "Date de publication et de mise à jour : sont-elles présentes, et cohérentes avec l'événement raconté ?"],
+  ["Le chapô", "Le résumé placé sous le titre : correspond-il au texte, ou le titre et le chapô promettent-ils plus que l'article ?"],
+  ["La photo", "Légende, crédit (nom du photographe ou de l'agence) : sont-ils précis ? Faites une recherche d'image inversée pour voir où et quand l'image est apparue (CIDJ)."],
+  ["Les sources", "Les personnes, études ou documents cités sont-ils nommés et retrouvables ailleurs ?"],
+  ["Le lieu", "L'article situe-t-il l'événement précisément ? Un lieu qui existe peut-il être confirmé par d'autres médias ?"]
+];
+const FAUX_PARTOUT = ["franceinfo", "france info", "tf1", "bfm", "bfmtv", "cnn", "bbc", "reuters", "afp", "le figaro", "le parisien", "20 minutes", "ouest france", "les echos", "mediapart", "le canard enchaine", "europe 1", "huffpost", "france 24", "rfi", "rtl", "lci", "cnews", "euronews", "al jazeera", "sputnik", "russia today", "the new york times", "washington post", "the guardian", "sud ouest", "la depeche", "nice matin", "le telegramme", "le dauphine", "midi libre", "la voix du nord", "l equipe", "l humanite", "le progres", "france 2", "france 3", "france inter", "france culture", "radio france", "gorafi"];
+const FAUX_MEDIA = ["le monde", "liberation", "marianne", "le point", "l express", "la croix", "arte", "l obs", "la provence", "le matin"];
+function fauxNorm(t){ return " " + String(t || "").toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g, "").replace(/[^a-z0-9]+/g, " ").trim() + " "; }
+function fauxReel(d){
+  const tout = fauxNorm([d.media, d.rubrique, d.titre, d.chapo, d.auteur, d.texte, d.legende, d.credit, d.sources, d.mentions].join(" . "));
+  const m = fauxNorm(d.media);
+  return FAUX_PARTOUT.find(n => tout.includes(fauxNorm(n))) || FAUX_MEDIA.find(n => m.includes(fauxNorm(n))) || null;
+}
+const FAUX_CHAMPS = [
+  ["media", "Nom du média (inventé)", "i", 40, "Ex. : La Gazette de Val-Fictif"],
+  ["rubrique", "Rubrique", "i", 30, "Ex. : Société"],
+  ["titre", "Titre", "i", 140, ""],
+  ["chapo", "Chapô (résumé sous le titre)", "t", 300, ""],
+  ["auteur", "Auteur / journaliste (nom inventé)", "i", 60, "Prénom Nom"],
+  ["lieu", "Lieu (début de l'article)", "i", 40, "Ex. : Val-Fictif"],
+  ["datepub", "Date de publication", "i", 50, "Ex. : 12 mars 2027 à 14 h 30"],
+  ["datemaj", "Date de mise à jour", "i", 50, ""],
+  ["texte", "Texte de l'article (une ligne vide entre deux paragraphes)", "t", 3000, ""],
+  ["legende", "Légende de la photo", "i", 140, ""],
+  ["credit", "Crédit photo", "i", 60, "Ex. : Prénom Nom / agence inventée"],
+  ["sources", "Sources citées", "t", 200, ""],
+  ["mentions", "Mentions légales (éditeur, directeur de la publication, contact, hébergeur)", "t", 250, ""]
+];
+let fauxImg = null;
+function fauxLignes(ctx, txt, w){
+  const out = [];
+  String(txt).split("\n").forEach(par => {
+    if (!par.trim()) { out.push(""); return; }
+    let l = "";
+    par.split(/\s+/).filter(Boolean).forEach(mot => {
+      while (ctx.measureText(mot).width > w && mot.length > 1) {
+        let k = mot.length - 1; while (k > 1 && ctx.measureText(mot.slice(0, k)).width > w) k--;
+        if (l) { out.push(l); l = ""; }
+        out.push(mot.slice(0, k)); mot = mot.slice(k);
+      }
+      const t = l ? l + " " + mot : mot;
+      if (!l || ctx.measureText(t).width <= w) l = t; else { out.push(l); l = mot; }
+    });
+    if (l) out.push(l);
+  });
+  return out;
+}
+function fauxMise(ctx, d, W, papier, H){
+  const M = 48, cw = W - 2 * M; let y = 0;
+  const fond = papier ? "#f3eddc" : "#ffffff", encre = papier ? "#1b1a17" : "#141414", gris = papier ? "#5c5646" : "#5f6368";
+  let h = 0; for (const c of (d.media || "x")) h = (h * 31 + c.charCodeAt(0)) % 360;
+  const accent = "hsl(" + h + ",55%,30%)";
+  ctx.textBaseline = "alphabetic"; ctx.fillStyle = fond; ctx.fillRect(0, 0, W, H || 9000);
+  const media = (d.media || "Nom du média").trim();
+  if (!papier) {
+    ctx.fillStyle = accent; ctx.fillRect(0, 0, W, 90);
+    ctx.fillStyle = "#fff"; ctx.font = "bold 42px Georgia, serif"; ctx.fillText(media, M, 59);
+    ctx.fillStyle = "#eceff3"; ctx.fillRect(0, 90, W, 38);
+    ctx.fillStyle = "#4a4f57"; ctx.font = "600 16px Arial, sans-serif"; ctx.fillText("À LA UNE   ·   SOCIÉTÉ   ·   ÉCONOMIE   ·   CULTURE   ·   SPORT", M, 115);
+    y = 128 + 36;
+  } else {
+    ctx.fillStyle = encre; ctx.fillRect(M, 30, cw, 3); ctx.fillRect(M, 37, cw, 1);
+    ctx.textAlign = "center"; ctx.font = "bold italic 58px Georgia, serif"; ctx.fillText(media, W / 2, 100);
+    ctx.font = "16px Georgia, serif"; ctx.fillStyle = gris; ctx.fillText(d.datepub ? d.datepub : "", W / 2, 128);
+    ctx.fillStyle = encre; ctx.fillRect(M, 142, cw, 1); ctx.fillRect(M, 147, cw, 3); ctx.textAlign = "left";
+    y = 150 + 36;
+  }
+  if (d.rubrique) { ctx.fillStyle = papier ? encre : accent; ctx.font = "bold 18px Arial, sans-serif"; ctx.fillText(d.rubrique.toUpperCase(), M, y); y += 14; }
+  ctx.fillStyle = encre; ctx.font = "bold 44px Georgia, serif"; y += 40;
+  fauxLignes(ctx, d.titre || "Titre de l'article", cw).forEach(l => { ctx.fillText(l, M, y); y += 54; });
+  y -= 24;
+  if (d.chapo) { ctx.font = "bold 24px Arial, sans-serif"; ctx.fillStyle = papier ? "#2b2922" : "#333"; y += 12; fauxLignes(ctx, d.chapo, cw).forEach(l => { y += 33; ctx.fillText(l, M, y); }); y += 8; }
+  const meta = [d.auteur ? "Par " + d.auteur : "", d.datepub && !papier ? "Publié le " + d.datepub : "", d.datemaj ? "Mis à jour le " + d.datemaj : ""].filter(Boolean).join("   ·   ");
+  if (meta) { ctx.font = "17px Arial, sans-serif"; ctx.fillStyle = gris; y += 18; fauxLignes(ctx, meta, cw).forEach(l => { y += 24; ctx.fillText(l, M, y); }); }
+  y += 22;
+  if (fauxImg) {
+    const iw = fauxImg.naturalWidth || fauxImg.width, ih = fauxImg.naturalHeight || fauxImg.height;
+    const th = Math.min(Math.round(ih * cw / iw), 520);
+    const sh = Math.min(ih, th * iw / cw), sy = (ih - sh) / 2;
+    ctx.drawImage(fauxImg, 0, sy, iw, sh, M, y, cw, th); y += th;
+    ctx.font = "italic 17px Arial, sans-serif"; ctx.fillStyle = gris;
+    if (d.legende) fauxLignes(ctx, d.legende, cw).forEach(l => { y += 24; ctx.fillText(l, M, y); });
+    if (d.credit) { ctx.textAlign = "right"; ctx.font = "15px Arial, sans-serif"; y += 22; ctx.fillText((papier ? "Photo : " : "Crédit photo : ") + d.credit, W - M, y); ctx.textAlign = "left"; }
+    y += 26;
+  } else if (d.legende || d.credit) {
+    ctx.font = "italic 17px Arial, sans-serif"; ctx.fillStyle = gris; y += 4;
+    ctx.fillText("(pas de photo : légende et crédit non affichés)", M, y + 20); y += 40;
+  }
+  const lieu = d.lieu ? d.lieu.toUpperCase() + " — " : "";
+  let texte = (d.texte || "").replace(/\r/g, "").trim(); if (lieu) texte = lieu + texte;
+  ctx.fillStyle = encre; ctx.font = "22px Georgia, serif";
+  const lh = 33;
+  if (!papier) {
+    let blank = false; fauxLignes(ctx, texte, cw).forEach(l => { if (!l) { y += 14; return; } y += lh; ctx.fillText(l, M, y); });
+  } else {
+    const gap = 28, colw = (cw - gap) / 2, L = fauxLignes(ctx, texte, colw);
+    let cut = Math.ceil(L.length / 2); while (cut < L.length && cut > 0 && L[cut] === "") cut++;
+    const col = (arr, x) => { let yy = y; arr.forEach(l => { if (!l) { yy += 14; return; } yy += lh; ctx.fillText(l, x, yy); }); return yy; };
+    const y1 = col(L.slice(0, cut), M), y2 = col(L.slice(cut), M + colw + gap);
+    ctx.fillStyle = gris; ctx.fillRect(M + colw + gap / 2, y + 8, 1, Math.max(y1, y2) - y - 4);
+    y = Math.max(y1, y2);
+  }
+  y += 20;
+  if (d.sources) { ctx.font = "italic 18px Georgia, serif"; ctx.fillStyle = gris; fauxLignes(ctx, "Sources : " + d.sources, cw).forEach(l => { y += 26; ctx.fillText(l, M, y); }); y += 14; }
+  if (d.mentions) { ctx.fillStyle = gris; ctx.fillRect(M, y + 4, cw, 1); ctx.font = "15px Arial, sans-serif"; y += 10; fauxLignes(ctx, "Mentions légales : " + d.mentions, cw).forEach(l => { y += 21; ctx.fillText(l, M, y); }); y += 14; }
+  y += 24;
+  ctx.fillStyle = "#b00020"; ctx.fillRect(0, y, W, 50);
+  ctx.fillStyle = "#fff"; ctx.font = "bold 20px Arial, sans-serif"; ctx.textAlign = "center";
+  ctx.fillText("FAUX : exercice pédagogique, ne pas diffuser", W / 2, y + 32); ctx.textAlign = "left";
+  y += 50;
+  if (H) { ctx.save(); ctx.translate(W / 2, H / 2); ctx.rotate(-0.4); ctx.globalAlpha = 0.11; ctx.fillStyle = "#b00020"; ctx.font = "bold 170px Arial, sans-serif"; ctx.textAlign = "center"; ctx.fillText("FAUX", 0, 60); ctx.restore(); }
+  return y;
+}
+function fauxDessiner(cv, d, papier){
+  const W = 1000; cv.width = W; cv.height = 9000;
+  const h = fauxMise(cv.getContext("2d"), d, W, papier, 0);
+  cv.height = h; fauxMise(cv.getContext("2d"), d, W, papier, h);
+}
+function fauxExemple(){
+  const c = document.createElement("canvas"); c.width = 1000; c.height = 560; const x = c.getContext("2d");
+  const g = x.createLinearGradient(0, 0, 0, 560); g.addColorStop(0, "#9fb3c8"); g.addColorStop(1, "#dfe6ee"); x.fillStyle = g; x.fillRect(0, 0, 1000, 560);
+  x.fillStyle = "rgba(255,255,255,.55)"; [[200, 380, 160], [420, 420, 200], [700, 360, 170], [880, 430, 130]].forEach(([a, b, r]) => { x.beginPath(); x.arc(a, b, r, 0, 7); x.fill(); });
+  x.fillStyle = "#5b6b7c"; x.fillRect(0, 470, 1000, 90);
+  const im = new Image(); im.src = c.toDataURL("image/png"); return im;
+}
+const FAUX_EX = {
+  media: "La Gazette de Val-Fictif", rubrique: "Société", titre: "Val-Fictif : la mairie instaure une taxe sur le brouillard",
+  chapo: "Dès le 1er avril, chaque nuage de plus de trois mètres devra être déclaré en mairie, selon un document que nous avons pu consulter.",
+  auteur: "Camille Exemple", lieu: "Val-Fictif", datepub: "31 mars 2027 à 18 h 05", datemaj: "",
+  texte: "La décision aurait été prise lors d'un conseil municipal à huis clos, a assuré hier soir un conseiller qui préfère garder l'anonymat. Selon lui, 87 % des habitants seraient favorables à la mesure.\n\nUne étude récente montrerait que le brouillard coûte plusieurs millions d'euros par an à la commune. Des experts jugent la taxe « inévitable ». La mairie, jointe par nos soins, n'a pas répondu.\n\nPartagez cet article avant qu'il ne soit supprimé : les habitants ont le droit de savoir.",
+  legende: "Le brouillard sur Val-Fictif, hier matin.", credit: "", sources: "des experts", mentions: ""
+};
+
+function atelierFiche(type, niv){
+  const f = el("div", "afiche"); f.setAttribute("data-fiche", type);
+  if (type === "fab") {
+    f.appendChild(el("h3", null, "Fiche fabricant : mon faux"));
+    f.appendChild(el("p", null, "Binôme : ____________________________   Date : ____ / ____ / ______"));
+    f.appendChild(el("p", null, "Format choisi :"));
+    ATELIER.formats[niv].forEach(t => f.appendChild(el("span", "case", "☐ " + t)));
+    f.appendChild(el("p", null, "Mon sujet (inventé) :")); f.appendChild(el("div", "ligne"));
+    f.appendChild(el("p", null, "Ficelles utilisées (cochez) :"));
+    ATELIER.ficelles.forEach(t => f.appendChild(el("span", "case", "☐ " + t)));
+    f.appendChild(el("p", null, "Au dos ou en bas, écrire discrètement : « FAUX : exercice ». Rien n'est publié ni partagé hors de la classe."));
+  } else {
+    f.appendChild(el("h3", null, "Fiche enquêteur : le faux que j'ai reçu"));
+    f.appendChild(el("p", null, "Enquêteurs : ____________________________   Date : ____ / ____ / ______"));
+    ATELIER.enquete.forEach((q, i) => { f.appendChild(el("p", null, (i + 1) + ". " + q)); f.appendChild(el("div", "ligne")); });
+    f.appendChild(el("p", null, "Indices repérés (cochez) :"));
+    ATELIER.ficelles.forEach(t => f.appendChild(el("span", "case", "☐ " + t)));
+    f.appendChild(el("p", null, "Éléments présents sur ce faux (cochez) :"));
+    ["nom du média", "rubrique", "auteur", "date de publication", "date de mise à jour", "lieu", "chapô", "photo avec légende", "crédit photo", "sources citées", "mentions légales"].forEach(t => f.appendChild(el("span", "case", "☐ " + t)));
+    f.appendChild(el("p", null, "Mon verdict : ☐ vrai  ☐ faux  ☐ trompeur     Mon degré de certitude : ☐ faible  ☐ moyen  ☐ fort"));
+    f.appendChild(el("p", null, "Ce qui m'a convaincu ou trahi :")); f.appendChild(el("div", "ligne")); f.appendChild(el("div", "ligne"));
+  }
+  return f;
+}
+function printAtelier(bloc){
+  const det = bloc.closest("details"); const etaitOuvert = det ? det.open : true;
+  if (det) det.open = true;
+  document.querySelectorAll("#atelier [data-print]").forEach(x => x.removeAttribute("data-print"));
+  bloc.setAttribute("data-print", "1");
+  const wrapper = bloc.closest("details") || bloc; wrapper.setAttribute("data-print", "1");
+  document.body.classList.add("printing-atelier");
+  let fini = false;
+  const done = () => { if (fini) return; fini = true; document.body.classList.remove("printing-atelier"); document.querySelectorAll("#atelier [data-print]").forEach(x => x.removeAttribute("data-print")); if (det) det.open = etaitOuvert; window.removeEventListener("afterprint", done); };
+  window.addEventListener("afterprint", done);
+  try { window.print(); } catch (e) { done(); }
+  setTimeout(done, 60000);
+}
+function vignetteFake(){
+  const v = el("aside", "vignette"); v.setAttribute("aria-label", "Jeu recommandé : Comment c'est fake ?");
+  v.appendChild(el("div", "vico", "🎬"));
+  const d = el("div");
+  d.appendChild(el("p", "vtag", "Jeu recommandé · créé en Pyrénées-Atlantiques"));
+  d.appendChild(el("h3", null, "Comment c'est fake ?"));
+  d.appendChild(el("p", null, "Un jeu en ligne pour comprendre la construction des fausses informations : on repère et on démonte des fausses infos, puis on crée sa propre fausse vidéo."));
+  const a = el("a", "btn", "Ouvrir le jeu ↗"); a.href = "https://commentcestfake.org/"; a.target = "_blank"; a.rel = "noopener noreferrer"; d.appendChild(a);
+  d.appendChild(el("p", "vcred", "Imaginé et créé par Lacq-Odyssée (CCSTI Pyrénées-Atlantiques et Landes), le Réseau Cyber-base de la communauté de communes de Lacq-Orthez et la médiatrice numérique du Pays basque. Financé par La Fibre64."));
+  v.appendChild(d); return v;
+}
+function renderAtelier(){
+  const box = $("atelier"); box.innerHTML = "";
+  const niv = state.level === "Tous" ? "Lycée" : state.level;
+  box.appendChild(el("h2", null, "✍ Fabriquer un faux, pour mieux le reconnaître"));
+  box.appendChild(el("p", "intro", ATELIER.intro));
+  if (state.level === "Tous") box.appendChild(el("p", "docnote", "Formats affichés pour le niveau Lycée : choisissez un autre niveau en haut pour changer."));
+  box.appendChild(vignetteFake());
+  box.appendChild(el("p", "regle", "Règle d'or : le faux reste dans la classe. Il est inventé, il est étiqueté « FAUX » au dos, et il n'est jamais publié."));
+  const bloc = (titre, items, ordonne, ouvert) => {
+    const d = el("details", "box"); d.open = !!ouvert; d.appendChild(el("summary", null, titre));
+    const l = el(ordonne ? "ol" : "ul"); items.forEach(t => l.appendChild(el("li", null, t))); d.appendChild(l); box.appendChild(d); return d;
+  };
+  bloc("Règles à lire à voix haute avant de commencer", ATELIER.regles, true, true);
+  bloc("Déroulé conseillé (55 min)", ATELIER.deroule, true, false);
+  bloc("Formats possibles : " + niv, ATELIER.formats[niv], false, false);
+  bloc("Les ficelles d'un faux", ATELIER.ficelles, false, false);
+  bloc("Les 4 questions de l'enquêteur", ATELIER.enquete, true, false);
+  { const d = bloc("Les mentions à vérifier sur un article", ATELIER_MENTIONS.map(m => m[0] + " : " + m[1]), false, false);
+    d.appendChild(el("p", "docnote", "Ce sont des indices à croiser, pas des preuves : un texte sincère (blog, message) peut en omettre, et un faux peut les inventer. Sources : CIDJ, « Fake news, infox, canulars : comment les identifier ? » ; cabinet CMS Francis Lefebvre (LCEN, article 6).")); }
+  { const d = el("details", "box"); d.appendChild(el("summary", null, "🛠 Simulateur : fabriquer un faux article réaliste"));
+    const form = el("div", "nonprint");
+    form.appendChild(el("p", "docnote", "Tout reste dans votre navigateur : rien n'est envoyé en ligne, ni la photo ni le texte. Le résultat porte toujours un bandeau « FAUX ». Remplissez seulement ce que vous voulez montrer : ce qui manque se voit, et c'est un indice à discuter. Les noms de médias réels connus sont refusés."));
+    const sty = el("label", "f", "Style"); sty.htmlFor = "faux_style"; form.appendChild(sty);
+    const sel = document.createElement("select"); sel.id = "faux_style"; sel.className = "f-sel";
+    [["web", "Site d'actualité"], ["papier", "Journal papier (deux colonnes)"]].forEach(([v, t]) => { const o = document.createElement("option"); o.value = v; o.textContent = t; sel.appendChild(o); });
+    form.appendChild(sel);
+    const g2 = el("div", "grid2"); form.appendChild(g2);
+    const champs = {};
+    FAUX_CHAMPS.forEach(([k, lib, type, max, ph]) => {
+      const w = el("div", type === "t" ? "full" : null); const l = el("label", "f", lib); l.htmlFor = "faux_" + k; w.appendChild(l);
+      const i = document.createElement(type === "t" ? "textarea" : "input"); if (type !== "t") i.type = "text";
+      i.id = "faux_" + k; i.className = "f-in"; i.maxLength = max; if (ph) i.placeholder = ph; i.autocomplete = "off"; i.spellcheck = false;
+      w.appendChild(i); champs[k] = i; (type === "t" ? form : g2).appendChild(w);
+    });
+    const lf = el("label", "f", "Photo (depuis cet appareil ; objet, paysage ou animal, jamais un visage ni une personne réelle)"); lf.htmlFor = "faux_img"; form.appendChild(lf);
+    const fi = document.createElement("input"); fi.type = "file"; fi.accept = "image/*"; fi.id = "faux_img"; form.appendChild(fi);
+    const cf = el("label", "case"); const cb = document.createElement("input"); cb.type = "checkbox"; cb.id = "faux_ok"; cf.appendChild(cb);
+    cf.appendChild(document.createTextNode(" Je confirme que le média, les personnes, les lieux et les faits sont inventés."));
+    form.appendChild(cf);
+    const alerte = el("p", "alerte"); alerte.setAttribute("role", "status"); alerte.setAttribute("aria-live", "polite"); form.appendChild(alerte);
+    const rowEx = el("div", "btnrow"); const bEx = el("button", "btn", "Charger un exemple fictif"); bEx.type = "button"; rowEx.appendChild(bEx);
+    const bVid = el("button", "btn", "Tout effacer"); bVid.type = "button"; rowEx.appendChild(bVid); form.appendChild(rowEx);
+    d.appendChild(form);
+    const prev = el("div", "prev"); const cv = document.createElement("canvas"); cv.setAttribute("role", "img"); cv.setAttribute("aria-label", "Aperçu du faux article"); prev.appendChild(cv); d.appendChild(prev);
+    const row = el("div", "btnrow"); const bDl = el("button", "btn", "⬇ Télécharger l'image (PNG)"); bDl.type = "button"; const bPr = el("button", "btn", "🖨 Imprimer"); bPr.type = "button";
+    row.appendChild(bDl); row.appendChild(bPr); d.appendChild(row);
+    const lire = () => { const o = {}; Object.keys(champs).forEach(k => o[k] = champs[k].value.trim()); return o; };
+    let planifie = false;
+    const maj = () => {
+      const o = lire(), reel = fauxReel(o);
+      alerte.textContent = reel ? "« " + reel + " » ressemble à un vrai média ou à une vraie organisation. Inventez un nom : un faux ne doit jamais être attribué à un vrai média." : "";
+      const ok = !reel && cb.checked && o.media && o.titre;
+      bDl.disabled = bPr.disabled = !ok;
+      bDl.title = bPr.title = ok ? "" : "Il faut un nom de média inventé, un titre, et cocher la confirmation (sans nom de média réel).";
+      if (!planifie) { planifie = true; requestAnimationFrame(() => { planifie = false; try { fauxDessiner(cv, o, sel.value === "papier"); } catch (e) {} }); }
+    };
+    Object.values(champs).forEach(i => i.addEventListener("input", maj)); sel.onchange = maj; cb.onchange = maj;
+    fi.onchange = () => {
+      const f = fi.files && fi.files[0]; fauxImg = null;
+      if (f && /^image\//.test(f.type) && f.size < 8e6) { const u = URL.createObjectURL(f), im = new Image(); im.onload = () => { fauxImg = im; maj(); }; im.src = u; }
+      else if (f) { alerte.textContent = "Fichier refusé : choisissez une image de moins de 8 Mo."; }
+      maj();
+    };
+    bEx.onclick = () => { Object.keys(champs).forEach(k => champs[k].value = FAUX_EX[k] || ""); fauxImg = fauxExemple(); fi.value = ""; const im = fauxImg; im.onload = maj; maj(); };
+    bVid.onclick = () => { Object.values(champs).forEach(i => i.value = ""); fauxImg = null; fi.value = ""; cb.checked = false; maj(); };
+    bDl.onclick = () => { maj(); if (bDl.disabled) return; cv.toBlob(b => { if (!b) return; const a = document.createElement("a"); a.href = URL.createObjectURL(b); a.download = "faux-exercice.png"; document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 4000); }, "image/png"); };
+    bPr.onclick = () => { if (!bPr.disabled) printAtelier(prev); };
+    box.appendChild(d); maj();
+  }
+  [["fab", "Fiche fabricant (à imprimer)"], ["enq", "Fiche enquêteur (à imprimer)"]].forEach(([type, titre]) => {
+    const d = el("details", "box"); d.appendChild(el("summary", null, titre));
+    const f = atelierFiche(type, niv); d.appendChild(f);
+    const row = el("div", "btnrow"); const b = el("button", "btn", "🖨 Imprimer cette fiche"); b.type = "button";
+    b.onclick = () => printAtelier(f); row.appendChild(b); d.appendChild(row); box.appendChild(d);
+  });
+  if (PROF) bloc("Fiche animateur (enseignant)", ATELIER.prof, false, false);
+  box.appendChild(el("p", "docnote", "Suggestions pédagogiques à adapter à votre groupe."));
+}
+
+/* ---------- Jeux : mots croisés, fléchés, textes à trous, relier, ordre, mots mêlés ---------- */
+const JEUX_DEF = {"CHAPO": "Court résumé placé sous le titre d'un article", "SOURCE": "D'où vient l'information : il faut pouvoir la retrouver", "LEGENDE": "Texte qui accompagne une photo", "CREDIT": "Mention du photographe ou de l'agence, sous une photo", "AUTEUR": "Celui qui a écrit l'article : on peut chercher son nom", "DATE": "Elle doit être cohérente avec l'événement raconté", "RUMEUR": "Information qui circule sans avoir été vérifiée", "CANULAR": "Fausse information inventée pour piéger ou amuser", "PARTAGER": "Dans le doute, on ne le fait pas", "EMOTION": "Forte, elle coupe la réflexion et pousse à partager", "INFOX": "Fausse information (un seul mot, en français)", "TITRE": "Il promet parfois plus que le texte", "CONTEXTE": "Une image sortie de son ... peut tromper", "INVERSEE": "Recherche d'image ... : elle retrouve la première apparition d'une photo", "CONFIRMATION": "Biais : on croit plus vite ce qui ... nos idées", "URGENCE": "« Partagez vite ! » : elle empêche de vérifier", "DIRECTEUR": "« De la publication » : son nom figure dans les mentions légales d'un site de presse", "HAMECONNAGE": "Faux message imitant un organisme pour voler des données", "DEEPFAKE": "Image, vidéo ou voix truquée avec l'IA", "SATIRE": "Humour qui exagère l'actualité : un faux assumé", "JOURNALISTE": "Professionnel qui recueille et publie des informations", "LATERALE": "Lecture ... : on cherche ce que disent d'autres sources indépendantes sur un site", "ANONYME": "Compte ou témoin dont on ne sait pas qui parle", "EXPERT": "Cité sans nom ni lien, il donne un faux air sérieux", "MONTAGE": "Un joli ... donne un air de sérieux à un faux", "ARCHIVE": "On consulte celle d'un site pour voir s'il a changé", "CHIFFRE": "Précis mais sans source, il rend un faux plus crédible", "TEMOIN": "« Un ... anonyme » : un détail impossible à vérifier", "EDITEUR": "Personne ou société qui publie le site : ses coordonnées figurent dans les mentions légales", "HEBERGEUR": "Ses coordonnées figurent dans les mentions légales d'un site", "RUBRIQUE": "Catégorie d'un article : société, sport, culture...", "PHOTOGRAPHE": "Son nom, ou celui de son agence, figure dans le crédit", "ONGLET": "On en ouvre un nouveau pour chercher ce que disent d'autres sources", "RECOUPER": "Comparer plusieurs sources pour confirmer une information", "BIAIS": "Tendance de l'esprit qui fausse le jugement", "SIGNATURE": "Nom de l'auteur, en tête ou en bas de l'article", "INTENTION": "Ce que cherche celui qui a fait le contenu : on s'interroge sur son ...", "ARTICLE": "Texte de presse avec titre, chapô, auteur, date..."};
+const JEUX_BASE = ["CHAPO","SOURCE","LEGENDE","CREDIT","AUTEUR","DATE","RUMEUR","CANULAR","PARTAGER","EMOTION","INFOX","TITRE","ANONYME","EXPERT","MONTAGE","CHIFFRE","TEMOIN","ONGLET","RUBRIQUE","ARTICLE"];
+const JEUX_PLUS = JEUX_BASE.concat(["CONTEXTE","INVERSEE","CONFIRMATION","URGENCE","DIRECTEUR","HAMECONNAGE","DEEPFAKE","SATIRE","JOURNALISTE","LATERALE","ARCHIVE","EDITEUR","HEBERGEUR","PHOTOGRAPHE","RECOUPER","BIAIS","SIGNATURE","INTENTION"]);
+const JEUX_GRILLES = {"croisA":{"rows":["######D####I#","A##P##A####N#","U##A##T#S##F#","TITRE#EMOTION","E##T#R##U##X#","U#CANULAR####","R##G#M##CHAPO","##LEGENDE####","###R#U#######","####CREDIT###"],"ent":[{"n":1,"d":"D","r":0,"c":6,"m":"DATE"},{"n":2,"d":"D","r":0,"c":11,"m":"INFOX"},{"n":3,"d":"D","r":1,"c":0,"m":"AUTEUR"},{"n":4,"d":"D","r":1,"c":3,"m":"PARTAGER"},{"n":5,"d":"D","r":2,"c":8,"m":"SOURCE"},{"n":6,"d":"A","r":3,"c":0,"m":"TITRE"},{"n":7,"d":"A","r":3,"c":6,"m":"EMOTION"},{"n":8,"d":"D","r":4,"c":5,"m":"RUMEUR"},{"n":9,"d":"A","r":5,"c":2,"m":"CANULAR"},{"n":10,"d":"A","r":6,"c":8,"m":"CHAPO"},{"n":11,"d":"A","r":7,"c":2,"m":"LEGENDE"},{"n":12,"d":"A","r":9,"c":4,"m":"CREDIT"}]},"croisB":{"rows":["#######D######L#","#######INVERSEE#","#C#####R######G#","#H##HAMECONNAGE#","DATE###C######N#","#P#####T##P#I#D#","CONTEXTE##A#N#E#","R######U##R#F###","E#CONFIRMATION#A","D#A#######A#X##U","I#N#T#S###G##S#T","T#U#I#O#DEEPFAKE","##L#T#U###R##T#U","##A#R#R######I#R","#URGENCE#####R##","######E###RUMEUR"],"ent":[{"n":1,"d":"D","r":0,"c":7,"m":"DIRECTEUR"},{"n":2,"d":"D","r":0,"c":14,"m":"LEGENDE"},{"n":3,"d":"A","r":1,"c":7,"m":"INVERSEE"},{"n":4,"d":"D","r":2,"c":1,"m":"CHAPO"},{"n":5,"d":"A","r":3,"c":4,"m":"HAMECONNAGE"},{"n":6,"d":"A","r":4,"c":0,"m":"DATE"},{"n":7,"d":"D","r":5,"c":10,"m":"PARTAGER"},{"n":8,"d":"D","r":5,"c":12,"m":"INFOX"},{"n":9,"d":"A","r":6,"c":0,"m":"CONTEXTE"},{"n":9,"d":"D","r":6,"c":0,"m":"CREDIT"},{"n":10,"d":"A","r":8,"c":2,"m":"CONFIRMATION"},{"n":10,"d":"D","r":8,"c":2,"m":"CANULAR"},{"n":11,"d":"D","r":8,"c":15,"m":"AUTEUR"},{"n":12,"d":"D","r":10,"c":4,"m":"TITRE"},{"n":13,"d":"D","r":10,"c":6,"m":"SOURCE"},{"n":14,"d":"D","r":10,"c":13,"m":"SATIRE"},{"n":15,"d":"A","r":11,"c":8,"m":"DEEPFAKE"},{"n":16,"d":"A","r":14,"c":1,"m":"URGENCE"},{"n":17,"d":"A","r":15,"c":10,"m":"RUMEUR"}]},"fleches":[[[{"R":"Il héberge le site","D":"Nom de l'auteur"},"H","E","B","E","R","G","E","U","R",null],["S",null,{"D":"Fausse info"},null,{"D":"Il fausse le jugement"},null,{"D":"Précis mais sans source"},null,null,null,null],["I",null,"I",null,"B",null,"C",null,{"D":"Faux par IA"},null,{"D":"D'où ça vient ?"}],["G",null,"N",null,"I",null,"H",null,"D",null,"S"],["N",null,"F",null,"A",null,"I",null,"E",null,"O"],["A",null,"O",null,"I",null,"F",null,"E",null,"U"],["T",null,"X",null,"S",null,"F",null,"P",null,"R"],["U",null,null,null,null,null,"R",null,"F",null,"C"],["R",null,{"R":"Lecture hors du site"},"L","A","T","E","R","A","L","E"],["E",null,null,null,null,null,null,null,"K",null,null],[null,{"R":"De la publication"},"D","I","R","E","C","T","E","U","R"]],[[{"D":"Partagez vite !"},{"R":"Nom de l'auteur"},"S","I","G","N","A","T","U","R","E"],["U",null,null,null,null,{"D":"Il publie le site"},null,null,null,null,null],["R",null,{"R":"Faux par IA"},"D","E","E","P","F","A","K","E"],["G",null,null,null,null,"D",null,null,{"D":"Pour chercher ailleurs"},null,{"D":"Résumé sous le titre"}],["E",null,null,null,null,"I",null,null,"O",null,"C"],["N",{"R":"Elle pousse à partager"},"E","M","O","T","I","O","N",null,"H"],["C",null,null,null,null,"E",null,null,"G",null,"A"],["E",null,null,null,null,"U",null,null,"L",null,"P"],[{"R":"Recherche d'image ..."},"I","N","V","E","R","S","E","E",null,"O"],[null,null,null,null,null,null,null,null,"T",null,null],[{"R":"Il donne un air sérieux"},"M","O","N","T","A","G","E",null,null,null]],[[{"D":"Comparer les sources"},{"R":"Cité sans nom : méfiance"},"E","X","P","E","R","T",null,null,null],["R",null,null,null,{"D":"Nom de l'auteur"},null,{"D":"Sous la photo"},null,null,null,{"D":"Pourquoi on l'a créé"}],["E",null,null,null,"S",null,"L",null,null,null,"I"],["C",{"R":"Il publie le site"},"E","D","I","T","E","U","R",null,"N"],["O",null,null,null,"G",null,"G",null,{"D":"D'où ça vient ?"},null,"T"],["U",null,{"R":"Recherche d'image ..."},"I","N","V","E","R","S","E","E"],["P",null,null,null,"A",null,"N",null,"O",null,"N"],["E",null,null,null,"T",null,"D",null,"U",null,"T"],["R",null,{"R":"Il signe l'article"},"A","U","T","E","U","R",null,"I"],[null,null,null,null,"R",null,null,null,"C",null,"O"],[{"R":"Lecture hors du site"},"L","A","T","E","R","A","L","E",null,"N"]],[[{"D":"Faux par IA"},null,{"R":"Recherche d'image ...","D":"Titre, chapô, texte..."},"I","N","V","E","R","S","E","E"],["D",null,"A",null,null,null,null,null,{"D":"Il publie le site"},null,null],["E",{"R":"Comparer les sources"},"R","E","C","O","U","P","E","R",{"D":"Fausse info"}],["E",null,"T",null,null,null,null,null,"D",null,"I"],["P",{"R":"Pourquoi on l'a créé"},"I","N","T","E","N","T","I","O","N"],["F",null,"C",null,null,null,null,null,"T",null,"F"],["A",{"R":"Sous la photo"},"L","E","G","E","N","D","E",null,"O"],["K",null,"E",null,null,null,null,null,"U",null,"X"],["E",null,null,{"R":"Cité sans nom : méfiance"},"E","X","P","E","R","T",null],[null,null,null,null,null,null,null,null,null,null,null],[{"R":"Sans nom"},"A","N","O","N","Y","M","E",null,null,null]],[[null,null,{"R":"Précis mais sans source"},"C","H","I","F","F","R","E",{"D":"Image hors de son ..."}],[{"D":"Faux par IA"},null,null,null,null,null,null,null,null,null,"C"],["D",{"R":"Sans nom"},"A","N","O","N","Y","M","E",null,"O"],["E",null,{"D":"Sous la photo"},null,null,{"D":"Elle pousse à partager"},null,null,null,null,"N"],["E",null,"L",null,{"R":"Cité sans nom : méfiance"},"E","X","P","E","R","T"],["P",null,"E",null,null,"M",null,null,null,null,"E"],["F",null,"G",null,null,"O",null,null,null,null,"X"],["A",{"R":"Il publie le site"},"E","D","I","T","E","U","R",null,"T"],["K",null,"N",null,null,"I",null,null,null,null,"E"],["E",null,"D",{"R":"D'où ça vient ?"},"S","O","U","R","C","E",null],[null,null,"E",null,null,"N",null,null,null,null,null]],[[{"R":"Il donne un air sérieux"},"M","O","N","T","A","G","E",{"D":"Image hors de son ..."},null,null],[{"D":"Société, sport..."},null,{"D":"Résumé sous le titre"},null,{"D":"Fausse info"},null,{"D":"Il fausse le jugement"},null,"C",null,null],["R",null,"C",null,"I",null,"B",null,"O",null,{"D":"Il signe l'article"}],["U",null,"H",null,"N",null,"I",null,"N",null,"A"],["B",null,"A",null,"F",null,"A",null,"T",null,"U"],["R",null,"P",null,"O",null,"I",null,"E",null,"T"],["I",null,"O",null,"X",null,"S",null,"X",null,"E"],["Q",null,null,null,null,null,null,null,"T",null,"U"],["U",{"R":"De la publication"},"D","I","R","E","C","T","E","U","R"],["E",null,null,null,null,null,null,null,null,null,null],[null,null,{"R":"Titre, chapô, texte..."},"A","R","T","I","C","L","E",null]],[[null,{"R":"Partagez vite !"},"U","R","G","E","N","C","E",null,null],[null,null,null,null,null,null,null,null,{"D":"Il signe l'article"},null,null],[{"D":"« ... anonyme »","R":"Pas vérifiée"},"R","U","M","E","U","R",null,"A",null,null],["T",null,null,{"D":"Titre, chapô, texte..."},null,{"D":"Résumé sous le titre"},null,null,"U",null,null],["E",null,null,"A",null,"C",null,null,"T",null,{"D":"Pour chercher ailleurs"}],["M",{"R":"Ancien état d'un site"},"A","R","C","H","I","V","E",null,"O"],["O",null,null,"T",null,"A",null,null,"U",null,"N"],["I",null,null,"I",null,"P",null,null,"R",null,"G"],["N",null,null,"C",null,"O",null,null,null,null,"L"],[null,null,null,"L",null,null,{"R":"Quand ?"},"D","A","T","E"],[{"R":"Nom du photographe"},"C","R","E","D","I","T",null,null,null,"T"]],[[{"D":"Comparer les sources","R":"Résumé sous le titre"},"C","H","A","P","O",{"R":"Quand ?"},"D","A","T","E"],["R",null,null,{"D":"Sans nom"},null,null,{"D":"Ancien état d'un site"},null,null,null,null],["E",{"R":"Dans le doute, non"},"P","A","R","T","A","G","E","R",{"D":"Sous la photo"}],["C",null,null,"N",null,null,"R",null,null,null,"L"],["O",{"R":"D'où ça vient ?"},"S","O","U","R","C","E",null,null,"E"],["U",null,null,"N",null,null,"H",null,null,null,"G"],["P",null,null,"Y",null,null,"I",null,null,null,"E"],["E",null,null,"M",null,null,"V",null,null,null,"N"],["R",null,{"R":"Cité sans nom : méfiance"},"E","X","P","E","R","T",null,"D"],[null,null,null,null,null,null,null,null,null,null,"E"],[{"R":"Pourquoi on l'a créé"},"I","N","T","E","N","T","I","O","N",null]],[[null,null,null,null,null,{"R":"Résumé sous le titre"},"C","H","A","P","O"],[{"R":"Fausse info","D":"Faux par IA"},"I","N","F","O","X",{"D":"Partagez vite !"},null,null,null,{"D":"Elle pousse à partager"}],["D",null,null,{"D":"Il signe l'article"},null,null,"U",null,null,null,"E"],["E",{"R":"Faux assumé"},"S","A","T","I","R","E",null,null,"M"],["E",null,null,"U",null,null,"G",null,null,null,"O"],["P",null,null,"T",null,null,"E",null,null,null,"T"],["F",{"R":"Sous la photo"},"L","E","G","E","N","D","E",null,"I"],["A",null,null,"U",null,null,"C",null,null,null,"O"],["K",null,{"R":"Pas vérifiée"},"R","U","M","E","U","R",null,"N"],["E",null,null,null,null,null,null,null,null,null,null],[null,{"R":"Fausse info pour piéger"},"C","A","N","U","L","A","R",null,null]]]};
+const JEUX_TROUS = [
+  { titre: "Les 4 questions", texte: "Avant de partager, je me pose quatre questions. {Qui} parle ? Un média, une personne identifiée, un compte anonyme ? D'où vient l'{information} ? La source d'origine est-elle citée, et peut-on la {retrouver} ? {Quand} ? La date est-elle claire ? Qui d'{autre} en parle ? J'ouvre un nouvel {onglet} et je cherche ce que disent d'autres sources fiables. Un doute ? Je ne {partage} pas.", extras: ["image", "vidéo"] },
+  { titre: "Vérifier une image", texte: "Je regarde le {contexte} : qui a publié l'image et avec quelle {légende} ? Je fais une recherche d'image {inversée} pour trouver la première {apparition}. Si l'image est ancienne ou vient d'ailleurs, c'est un faux {contexte}.", extras: ["date", "source"] },
+  { titre: "Un message reçu", texte: "Un « on m'a dit » n'est pas une {source}. Je cherche les mots-clés avec « fake », « vrai ou faux » ou « {rumeur} ». Je demande à un outil ou à un média de {vérification}. Dans le {doute}, je ne partage pas.", extras: ["image", "texte"] },
+  { titre: "Les pièges de la pensée", texte: "On accepte plus vite ce qui confirme nos idées : c'est le biais de {confirmation}. Une {émotion} forte coupe la réflexion et pousse à partager. Ce qu'on voit souvent paraît plus vrai : c'est l'effet de {répétition}. L'{urgence} (« avant que ce soit supprimé ») empêche de vérifier.", extras: ["hasard", "colère"] },
+  { titre: "Un article de presse", texte: "Le {chapô} est le court résumé placé sous le titre. La {légende} dit ce que montre la photo, et le {crédit} nomme le photographe ou l'agence. Un site de presse nomme son {directeur} de la publication dans ses mentions légales.", extras: ["rubrique", "hébergeur"] }
+];
+const JEUX_AFF = { CHAPO: "chapô", LEGENDE: "légende", CREDIT: "crédit", EMOTION: "émotion", INVERSEE: "inversée", HAMECONNAGE: "hameçonnage", TEMOIN: "témoin", LATERALE: "latérale", EDITEUR: "éditeur", HEBERGEUR: "hébergeur" };
+function jeuxAff(w){ return JEUX_AFF[w] || w.toLowerCase(); }
+const JEUX_LISTE = [["croise", "Mots croisés"], ["fleche", "Mots fléchés"], ["trous", "Textes à trous"], ["relier", "Relier"], ["ordre", "Remettre en ordre"], ["meles", "Mots mêlés"]];
+const jeuxEtat = { jeu: "croise", grille: null, cache: {} };
+function jeuxBoutonNouvelle(pref){ const r = el("div", "btnrow"); const b = el("button", "btn", "🔀 Nouvelle grille (autres mots et définitions)"); b.type = "button"; b.onclick = () => jeuxRefaire(pref); r.appendChild(b); return r; }
+function jeuxRefaire(pref){ Object.keys(jeuxEtat.cache).forEach(k => { if (k.indexOf(pref + "|") === 0) delete jeuxEtat.cache[k]; }); renderJeux(); }
+function jeuxPool(){ return state.level === "Collège" ? JEUX_BASE : JEUX_PLUS; }
+function jeuxMelanger(a){ const b = a.slice(); for (let i = b.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [b[i], b[j]] = [b[j], b[i]]; } return b; }
+function jeuxLettre(k){ if (!k || k.length !== 1) return null; const u = k.normalize("NFD").replace(/[̀-ͯ]/g, "").toUpperCase(); return /^[A-Z]$/.test(u) ? u : null; }
+function jeuxImprimer(bloc, avant, apres){
+  document.querySelectorAll("#jeux [data-print]").forEach(x => x.removeAttribute("data-print"));
+  bloc.setAttribute("data-print", "1");
+  if (avant) avant();
+  document.body.classList.add("printing-jeux");
+  let fini = false;
+  const done = () => { if (fini) return; fini = true; document.body.classList.remove("printing-jeux"); bloc.removeAttribute("data-print"); window.removeEventListener("afterprint", done); if (apres) apres(); };
+  window.addEventListener("afterprint", done);
+  try { window.print(); } catch (e) { done(); }
+  setTimeout(done, 60000);
+}
+function jeuxMessage(host){ const m = el("p", "jmsg"); m.setAttribute("role", "status"); m.setAttribute("aria-live", "polite"); host.appendChild(m); return m; }
+
+/* --- grille de saisie commune (mots croisés et fléchés) --- */
+function jeuGrille(cfg){
+  const R = cfg.R, C = cfg.C, ent = cfg.ent;
+  const rep = Array.from({ length: R }, () => Array(C).fill("")), marq = Array.from({ length: R }, () => Array(C).fill(""));
+  let sel = null, mode = "";
+  const cellsOf = e => Array.from({ length: e.len }, (_, i) => e.d === "A" ? [e.r, e.c + i] : [e.r + i, e.c]);
+  const entsAt = (r, c) => ent.filter(e => cellsOf(e).some(p => p[0] === r && p[1] === c));
+  const courante = () => { if (!sel) return null; const l = entsAt(sel.r, sel.c); return l.find(e => e.d === sel.d) || l[0] || null; };
+  const wrap = el("div", "jwrap"); const info = el("p", "jinfo jstick", "Touchez une case, puis écrivez avec le clavier de l'écran ou celui de l'ordinateur."); info.setAttribute("role", "status");
+  wrap.appendChild(info);
+  const scroll = el("div", "jscroll"); const grid = el("div", "jgrid " + cfg.kind); grid.style.gridTemplateColumns = "repeat(" + C + ", var(--cs))";
+  grid.tabIndex = 0; grid.setAttribute("role", "group"); grid.setAttribute("aria-label", "Grille. Flèches pour se déplacer, lettres pour écrire, retour arrière pour effacer.");
+  const nodes = Array.from({ length: R }, () => Array(C).fill(null));
+  for (let r = 0; r < R; r++) for (let c = 0; c < C; c++) {
+    const sol = cfg.sol[r][c], cl = cfg.clueCells[r + "," + c];
+    if (sol) {
+      const b = el("button", "gc"); b.type = "button"; b.tabIndex = -1;
+      const n = cfg.num[r + "," + c]; if (n) b.appendChild(el("span", "gn", String(n)));
+      b.appendChild(el("span", "gl")); b.onclick = () => choisir(r, c); nodes[r][c] = b; grid.appendChild(b);
+    } else if (cl) {
+      const d = el("div", "gcl"); ["R", "D"].forEach(k => { if (cl[k]) { const s = el("button", "gcs " + k); s.type = "button"; s.tabIndex = -1; s.title = cl[k]; s.appendChild(el("span", "gct", cl[k])); s.appendChild(el("span", "gar", k === "R" ? "→" : "↓")); s.onclick = () => { const e = ent.find(x => x.cr === r && x.cc === c && x.d === (k === "R" ? "A" : "D")); if (e) { sel = { r: e.r, c: e.c, d: e.d }; peindre(); } }; d.appendChild(s); } });
+      grid.appendChild(d);
+    } else grid.appendChild(el("div", "gx"));
+  }
+  scroll.appendChild(grid); wrap.appendChild(scroll);
+  function choisir(r, c){ const l = entsAt(r, c); if (!l.length) return; if (sel && sel.r === r && sel.c === c && l.length > 1) sel = { r, c, d: sel.d === "A" ? "D" : "A" }; else sel = { r, c, d: (sel && l.some(e => e.d === sel.d)) ? sel.d : l[0].d }; peindre(); grid.focus({ preventScroll: true }); }
+  function peindre(){
+    const e = courante(), act = new Set(e ? cellsOf(e).map(p => p[0] + "," + p[1]) : []);
+    for (let r = 0; r < R; r++) for (let c = 0; c < C; c++) { const b = nodes[r][c]; if (!b) continue;
+      const v = mode === "sol" ? cfg.sol[r][c] : (mode === "vide" ? "" : rep[r][c]); b.querySelector(".gl").textContent = v;
+      b.className = "gc" + (!mode && act.has(r + "," + c) ? " act" : "") + (!mode && sel && sel.r === r && sel.c === c ? " cur" : "") + (marq[r][c] && !mode ? " " + marq[r][c] : "");
+      b.setAttribute("aria-label", "ligne " + (r + 1) + ", colonne " + (c + 1) + ", " + (v || "vide")); }
+    info.textContent = e ? (cfg.kind === "cross" ? e.n + (e.d === "A" ? " horizontalement" : " verticalement") : (e.d === "A" ? "→" : "↓")) + " : " + e.q + " (" + e.len + " lettres)" : "Touchez une case, puis écrivez avec le clavier de l'écran ou celui de l'ordinateur.";
+    liste.querySelectorAll("button[data-i]").forEach(b => b.classList.toggle("on", e === ent[+b.dataset.i]));
+  }
+  function suivante(e, c, dir){ const l = cellsOf(e), i = l.findIndex(p => p[0] === sel.r && p[1] === sel.c); const j = i + dir; if (j >= 0 && j < l.length) { sel = { r: l[j][0], c: l[j][1], d: sel.d }; } }
+  function saisir(ch){ if (!sel || mode) return; const e = courante(); if (!e) return; marq[sel.r][sel.c] = ""; rep[sel.r][sel.c] = ch; suivante(e, 0, 1); peindre(); fin(); }
+  function effacer(){ if (!sel || mode) return; const e = courante(); if (!e) return; if (rep[sel.r][sel.c]) { rep[sel.r][sel.c] = ""; marq[sel.r][sel.c] = ""; } else { suivante(e, 0, -1); rep[sel.r][sel.c] = ""; marq[sel.r][sel.c] = ""; } peindre(); }
+  function fleche(dr, dc){ if (!sel) { const p = ent[0]; if (p) { sel = { r: p.r, c: p.c, d: p.d }; peindre(); } return; } const r = sel.r + dr, c = sel.c + dc; if (r < 0 || c < 0 || r >= R || c >= C || !nodes[r][c]) return; const l = entsAt(r, c); const d = dr ? "D" : "A"; sel = { r, c, d: l.some(e => e.d === d) ? d : (l[0] ? l[0].d : sel.d) }; peindre(); }
+  grid.addEventListener("keydown", ev => {
+    if (ev.ctrlKey || ev.metaKey || ev.altKey) return;
+    const m = { ArrowLeft: [0, -1], ArrowRight: [0, 1], ArrowUp: [-1, 0], ArrowDown: [1, 0] }[ev.key];
+    if (m) { ev.preventDefault(); fleche(m[0], m[1]); return; }
+    if (ev.key === "Backspace" || ev.key === "Delete") { ev.preventDefault(); effacer(); return; }
+    const l = jeuxLettre(ev.key); if (l) { ev.preventDefault(); saisir(l); }
+  });
+  /* clavier à l'écran */
+  const clav = el("div", "jclav"); clav.setAttribute("aria-label", "Clavier à l'écran");
+  ["AZERTYUIOP", "QSDFGHJKLM", "WXCVBN"].forEach((ligne, k) => { const rg = el("div", "jrow"); ligne.split("").forEach(ch => { const b = el("button", "btn jk", ch); b.type = "button"; b.onclick = () => saisir(ch); rg.appendChild(b); }); if (k === 2) { const b = el("button", "btn jk jkw", "⌫"); b.type = "button"; b.setAttribute("aria-label", "Effacer"); b.onclick = effacer; rg.appendChild(b); } clav.appendChild(rg); });
+  wrap.appendChild(clav);
+  const msg = jeuxMessage(wrap);
+  function fin(){ if (cfg.sol.every((row, r) => row.every((s, c) => !s || rep[r][c] === s))) { msg.textContent = "Bravo ! La grille est complète et juste."; } }
+  const row = el("div", "btnrow");
+  const btn = (t, f) => { const b = el("button", "btn", t); b.type = "button"; b.onclick = f; row.appendChild(b); return b; };
+  btn("✔ Vérifier", () => { let ok = 0, ko = 0, vide = 0; for (let r = 0; r < R; r++) for (let c = 0; c < C; c++) { const s = cfg.sol[r][c]; if (!s) continue; if (!rep[r][c]) { vide++; marq[r][c] = ""; } else if (rep[r][c] === s) { ok++; marq[r][c] = "ok"; } else { ko++; marq[r][c] = "ko"; } } msg.textContent = ko + " lettre(s) erronée(s) en rouge, " + ok + " juste(s), " + vide + " case(s) vide(s)."; peindre(); });
+  btn("💡 Révéler ce mot", () => { const e = courante(); if (!e) { msg.textContent = "Choisissez d'abord une case."; return; } cellsOf(e).forEach(p => { rep[p[0]][p[1]] = cfg.sol[p[0]][p[1]]; marq[p[0]][p[1]] = ""; }); peindre(); fin(); });
+  btn("Tout révéler", () => { for (let r = 0; r < R; r++) for (let c = 0; c < C; c++) if (cfg.sol[r][c]) { rep[r][c] = cfg.sol[r][c]; marq[r][c] = ""; } msg.textContent = "Solution affichée."; peindre(); });
+  btn("Effacer tout", () => { for (let r = 0; r < R; r++) { rep[r].fill(""); marq[r].fill(""); } msg.textContent = ""; peindre(); });
+  btn("🖨 Imprimer la grille vide", () => jeuxImprimer(imp, () => { mode = "vide"; peindre(); }, () => { mode = ""; peindre(); }));
+  if (PROF) btn("🖨 Imprimer le corrigé", () => jeuxImprimer(imp, () => { mode = "sol"; peindre(); }, () => { mode = ""; peindre(); }));
+  wrap.appendChild(row);
+  const liste = el("div", "jliste"); const imp = el("div", "jimp");
+  if (cfg.titre) imp.appendChild(el("h3", "jtitre", cfg.titre));
+  imp.appendChild(scroll);
+  const defs = el("div", "jdefs");
+  const groupes = cfg.kind === "cross" ? [["Horizontalement", "A"], ["Verticalement", "D"]] : [["Définitions", null]];
+  groupes.forEach(([t, d]) => { const bl = el("div", "jdef"); bl.appendChild(el("h4", null, t)); const ul = el("ul"); ent.forEach((e, i) => { if (d && e.d !== d) return; const li = el("li"); const b = el("button", "jlien"); b.type = "button"; b.dataset.i = i; b.textContent = (cfg.kind === "cross" ? e.n + ". " : (e.d === "A" ? "→ " : "↓ ")) + e.q + " (" + e.len + ")"; b.onclick = () => { sel = { r: e.r, c: e.c, d: e.d }; peindre(); grid.focus({ preventScroll: true }); }; li.appendChild(b); ul.appendChild(li); }); bl.appendChild(ul); defs.appendChild(bl); });
+  liste.appendChild(defs); imp.appendChild(liste);
+  wrap.insertBefore(imp, clav); wrap.insertBefore(info, wrap.firstChild);
+  peindre(); return wrap;
+}
+function jeuxCroiseGen(mots, taille, essais){
+  let best = null;
+  for (let e = 0; e < essais; e++) {
+    const g = new Map(), pl = [];
+    const ordre = mots.map(w => [w, w.length * (0.8 + Math.random() * 0.4)]).sort((a, b) => b[1] - a[1]).map(x => x[0]);
+    const k = (r, c) => r + "," + c;
+    const cabe = (w, r, c, d) => {
+      const dr = d === "A" ? 0 : 1, dc = d === "A" ? 1 : 0;
+      if (g.has(k(r - dr, c - dc)) || g.has(k(r + dr * w.length, c + dc * w.length))) return false;
+      let croise = 0;
+      for (let i = 0; i < w.length; i++) {
+        const rr = r + dr * i, cc = c + dc * i;
+        if (rr < 0 || cc < 0 || rr >= taille || cc >= taille) return false;
+        const v = g.get(k(rr, cc));
+        if (v !== undefined) { if (v !== w[i]) return false; croise++; }
+        else if (g.has(k(rr + dc, cc + dr)) || g.has(k(rr - dc, cc - dr))) return false;
+      }
+      return croise > 0 || g.size === 0;
+    };
+    for (const w of ordre) {
+      let opts = [];
+      if (g.size === 0) opts = [[taille >> 1, (taille - w.length) >> 1, "A"]];
+      else for (const d of ["A", "D"]) for (let r = 0; r < taille; r++) for (let c = 0; c < taille; c++) if (cabe(w, r, c, d)) opts.push([r, c, d]);
+      if (!opts.length) continue;
+      const [r, c, d] = opts[Math.floor(Math.random() * opts.length)], dr = d === "A" ? 0 : 1, dc = d === "A" ? 1 : 0;
+      for (let i = 0; i < w.length; i++) g.set(k(r + dr * i, c + dc * i), w[i]);
+      pl.push([w, r, c, d]);
+    }
+    if (!pl.length) continue;
+    const rs = [], cs = []; g.forEach((v, kk) => { const [r, c] = kk.split(",").map(Number); rs.push(r); cs.push(c); });
+    const r0 = Math.min(...rs), c0 = Math.min(...cs), R = Math.max(...rs) - r0 + 1, C = Math.max(...cs) - c0 + 1;
+    const score = pl.length * 1000 - R * C;
+    if (!best || score > best.score) best = { score, R, C, pl: pl.map(x => [x[0], x[1] - r0, x[2] - c0, x[3]]) };
+  }
+  if (!best) return null;
+  const { R, C, pl } = best, cell = {};
+  pl.forEach(([w, r, c, d]) => { for (let i = 0; i < w.length; i++) cell[(d === "A" ? r : r + i) + "," + (d === "A" ? c + i : c)] = w[i]; });
+  /* contrôle : les seuls mots de 2 lettres ou plus de la grille doivent être ceux placés */
+  const trouves = [];
+  for (let r = 0; r < R; r++) { let c = 0; while (c < C) { if (cell[r + "," + c]) { const s = c; let t = ""; while (cell[r + "," + c]) { t += cell[r + "," + c]; c++; } if (t.length > 1) trouves.push(["A", r, s, t]); } else c++; } }
+  for (let c = 0; c < C; c++) { let r = 0; while (r < R) { if (cell[r + "," + c]) { const s = r; let t = ""; while (cell[r + "," + c]) { t += cell[r + "," + c]; r++; } if (t.length > 1) trouves.push(["D", s, c, t]); } else r++; } }
+  const attendus = pl.map(([w, r, c, d]) => d + r + "," + c + w).sort().join("|"), obtenus = trouves.map(([d, r, c, t]) => d + r + "," + c + t).sort().join("|");
+  if (attendus !== obtenus) return null;
+  const rows = []; for (let r = 0; r < R; r++) { let l = ""; for (let c = 0; c < C; c++) l += cell[r + "," + c] || "#"; rows.push(l); }
+  const dep = {}; pl.forEach(([w, r, c, d]) => { (dep[r + "," + c] = dep[r + "," + c] || []).push([w, d]); });
+  let n = 0; const num = {}; for (let r = 0; r < R; r++) for (let c = 0; c < C; c++) if (dep[r + "," + c]) num[r + "," + c] = ++n;
+  const ent = pl.map(([w, r, c, d]) => ({ n: num[r + "," + c], d, r, c, m: w })).sort((a, b) => a.n - b.n || (a.d < b.d ? -1 : 1));
+  return { rows, ent };
+}
+function jeuCroise(variante){
+  let g = null;
+  const facile = variante === "croisA", pool = facile ? JEUX_BASE : JEUX_PLUS;
+  for (let t = 0; t < 6 && !g; t++) {
+    const c = jeuxCroiseGen(jeuxMelanger(pool).slice(0, facile ? 12 : 17), facile ? 13 : 16, 120);
+    if (c && c.ent.length >= (facile ? 9 : 13)) g = c;
+  }
+  if (!g) g = JEUX_GRILLES[variante];
+  const R = g.rows.length, C = g.rows[0].length;
+  const sol = g.rows.map(r => r.split("").map(ch => ch === "#" ? null : ch)), num = {}, ent = g.ent.map(e => { const m = e.m; num[e.r + "," + e.c] = e.n; return { n: e.n, d: e.d, r: e.r, c: e.c, len: m.length, q: JEUX_DEF[m] }; });
+  return jeuGrille({ kind: "cross", R, C, sol, num, clueCells: {}, ent, titre: "Mots croisés : " + (facile ? "grille facile" : "grille complète") });
+}
+function jeuFleche(){
+  const gl = JEUX_GRILLES.fleches, g = gl[Math.floor(Math.random() * gl.length)], R = g.length, C = g[0].length, sol = [], clueCells = {}, ent = [];
+  for (let r = 0; r < R; r++) { sol.push([]); for (let c = 0; c < C; c++) { const v = g[r][c]; sol[r].push(typeof v === "string" ? v : null); if (v && typeof v === "object") clueCells[r + "," + c] = v; } }
+  Object.keys(clueCells).forEach(k => { const [r, c] = k.split(",").map(Number); const v = clueCells[k];
+    if (v.R) { let n = 0; while (c + 1 + n < C && sol[r][c + 1 + n]) n++; ent.push({ d: "A", r, c: c + 1, len: n, q: v.R, cr: r, cc: c }); }
+    if (v.D) { let n = 0; while (r + 1 + n < R && sol[r + 1 + n][c]) n++; ent.push({ d: "D", r: r + 1, c, len: n, q: v.D, cr: r, cc: c }); } });
+  return jeuGrille({ kind: "fl", R, C, sol, num: {}, clueCells, ent, titre: "Mots fléchés" });
+}
+
+/* --- textes à trous --- */
+function jeuTrous(idx){
+  const t = JEUX_TROUS[idx], parts = t.texte.split(/(\{[^}]+\})/).filter(Boolean);
+  const mots = [], trous = [];
+  parts.forEach(p => { if (/^\{.*\}$/.test(p)) { const m = p.slice(1, -1); trous.push({ juste: m, mis: null, etat: "" }); mots.push(m); } });
+  t.extras.forEach(m => mots.push(m));
+  const banque = jeuxMelanger(mots).map((m, i) => ({ m, i, pris: false }));
+  const wrap = el("div", "jwrap"); let actif = 0;
+  const texte = el("p", "jtexte"); const bq = el("div", "jbanque"); bq.setAttribute("aria-label", "Mots à remettre");
+  const msg = jeuxMessage(wrap);
+  function peindre(){
+    texte.innerHTML = ""; let k = 0;
+    parts.forEach(p => { if (/^\{.*\}$/.test(p)) { const i = k++, g = trous[i]; const b = el("button", "jtrou" + (g.mis ? " rempli" : "") + (actif === i ? " actif" : "") + (g.etat ? " " + g.etat : ""), g.mis ? g.mis.m : "\u00a0\u00a0\u00a0\u00a0\u00a0\u00a0"); b.type = "button"; b.setAttribute("aria-label", "trou " + (i + 1) + (g.mis ? " : " + g.mis.m : " : vide")); b.onclick = () => { if (g.mis) { g.mis.pris = false; g.mis = null; g.etat = ""; } actif = i; peindre(); }; texte.appendChild(b); } else texte.appendChild(document.createTextNode(p)); });
+    bq.innerHTML = ""; banque.forEach(w => { const b = el("button", "chip jmot", w.m); b.type = "button"; b.disabled = w.pris; b.onclick = () => { let i = trous[actif] && !trous[actif].mis ? actif : trous.findIndex(g => !g.mis); if (i < 0) return; trous[i].mis = w; trous[i].etat = ""; w.pris = true; const s = trous.findIndex(g => !g.mis); actif = s < 0 ? i : s; peindre(); }; bq.appendChild(b); });
+  }
+  wrap.appendChild(texte); wrap.appendChild(bq); 
+  const row = el("div", "btnrow"); const btn = (tx, f) => { const b = el("button", "btn", tx); b.type = "button"; b.onclick = f; row.appendChild(b); };
+  btn("✔ Vérifier", () => { let ok = 0, vide = 0; trous.forEach(g => { if (!g.mis) { vide++; g.etat = ""; } else if (g.mis.m === g.juste) { g.etat = "ok"; ok++; } else g.etat = "ko"; }); msg.textContent = ok + " juste(s) sur " + trous.length + (vide ? ", " + vide + " trou(s) vide(s)" : "") + ". Les mots en rouge sont à changer : touchez-les pour les retirer."; peindre(); });
+  btn("Voir la correction", () => { banque.forEach(w => w.pris = false); trous.forEach(g => { const w = banque.find(x => !x.pris && x.m === g.juste); g.mis = w; if (w) w.pris = true; g.etat = "ok"; }); msg.textContent = "Correction affichée."; peindre(); });
+  btn("Recommencer", () => { banque.forEach(w => w.pris = false); trous.forEach(g => { g.mis = null; g.etat = ""; }); actif = 0; msg.textContent = ""; peindre(); });
+  wrap.appendChild(row); peindre(); return wrap;
+}
+
+/* --- relier un mot et sa définition --- */
+function jeuRelier(){
+  const mots = jeuxMelanger(jeuxPool()).slice(0, 6), defs = jeuxMelanger(mots);
+  const wrap = el("div", "jwrap"); wrap.appendChild(el("p", "jinfo", "Touchez un mot, puis sa définition."));
+  const cols = el("div", "jrel"), gm = el("div"), gd = el("div"); cols.appendChild(gm); cols.appendChild(gd); wrap.appendChild(cols);
+  const msg = jeuxMessage(wrap); let pick = null, trouves = 0; const bm = {}, bd = {};
+  mots.forEach(m => { const b = el("button", "jrelb", jeuxAff(m)); b.type = "button"; b.onclick = () => { if (b.disabled) return; if (pick) pick.classList.remove("sel"); pick = b; b.classList.add("sel"); b.dataset.m = m; }; bm[m] = b; gm.appendChild(b); });
+  defs.forEach(m => { const b = el("button", "jrelb jdefb", JEUX_DEF[m]); b.type = "button"; b.onclick = () => { if (b.disabled) return; if (!pick) { msg.textContent = "Touchez d'abord un mot à gauche."; return; } const w = pick.dataset.m; if (w === m) { pick.classList.remove("sel"); pick.classList.add("ok"); pick.disabled = true; b.classList.add("ok"); b.disabled = true; pick = null; trouves++; msg.textContent = trouves === mots.length ? "Bravo ! Tout est relié." : trouves + " sur " + mots.length + "."; } else { b.classList.add("ko"); msg.textContent = "Ce n'est pas la bonne définition. Essayez encore."; setTimeout(() => b.classList.remove("ko"), 900); } }; bd[m] = b; gd.appendChild(b); });
+  const row = el("div", "btnrow"); const b = el("button", "btn", "Nouvelle série"); b.type = "button"; b.onclick = () => { jeuxRefaire("relier"); }; row.appendChild(b); wrap.appendChild(row); return wrap;
+}
+
+/* --- remettre dans l'ordre --- */
+function jeuxOrdres(){
+  const v = nom => (VERIF.find(x => x.nom === nom) || { etapes: [] }).etapes;
+  return [["Vérifier une image", v("Une image")], ["Vérifier un message reçu", v("Un message reçu ou une rumeur")], ["Vérifier un article", v("Un article ou un texte")], ["Atelier « fabriquer un faux »", ATELIER.deroule]].filter(o => o[1].length);
+}
+function jeuOrdre(idx){
+  const o = jeuxOrdres()[idx], bonnes = o[1];
+  const items = jeuxMelanger(bonnes.map((t, i) => ({ t, i }))), choisis = [];
+  const wrap = el("div", "jwrap"); wrap.appendChild(el("h3", "jtitre", o[0])); wrap.appendChild(el("p", "jinfo", "Touchez les étapes dans le bon ordre. Touchez une étape de votre réponse pour la retirer."));
+  const a = el("div", "jordre"), b = el("div", "jordre rep"); const msg = jeuxMessage(wrap);
+  wrap.appendChild(el("h4", null, "À ranger")); wrap.appendChild(a); wrap.appendChild(el("h4", null, "Votre ordre")); wrap.appendChild(b);
+  function peindre(){ a.innerHTML = ""; b.innerHTML = "";
+    items.filter(x => !choisis.includes(x)).forEach(x => { const bt = el("button", "jord", x.t); bt.type = "button"; bt.onclick = () => { choisis.push(x); msg.textContent = ""; peindre(); }; a.appendChild(bt); });
+    choisis.forEach((x, k) => { const bt = el("button", "jord pris" + (x.etat ? " " + x.etat : ""), (k + 1) + ". " + x.t); bt.type = "button"; bt.onclick = () => { choisis.splice(k, 1); items.forEach(y => y.etat = ""); peindre(); }; b.appendChild(bt); }); }
+  const row = el("div", "btnrow"); const btn = (t, f) => { const bt = el("button", "btn", t); bt.type = "button"; bt.onclick = f; row.appendChild(bt); };
+  btn("✔ Vérifier", () => { if (choisis.length < items.length) { msg.textContent = "Il reste " + (items.length - choisis.length) + " étape(s) à placer."; return; } let ok = 0; choisis.forEach((x, k) => { x.etat = x.i === k ? "ok" : "ko"; if (x.i === k) ok++; }); msg.textContent = ok === items.length ? "Bravo ! L'ordre est juste." : ok + " étape(s) bien placée(s) sur " + items.length + ". Touchez une étape en rouge pour la retirer."; peindre(); });
+  btn("Voir la correction", () => { choisis.length = 0; bonnes.forEach((t, i) => { const x = items.find(y => y.i === i); x.etat = "ok"; choisis.push(x); }); msg.textContent = "Correction affichée."; peindre(); });
+  btn("Recommencer", () => { choisis.length = 0; items.forEach(x => x.etat = ""); msg.textContent = ""; peindre(); });
+  wrap.appendChild(row); peindre(); return wrap;
+}
+
+/* --- mots mêlés --- */
+function jeuMeles(){
+  const pool = jeuxPool(), plusDur = state.level !== "Collège", N = plusDur ? 12 : 10;
+  const choix = jeuxMelanger(pool.filter(w => w.length <= N)).slice(0, plusDur ? 9 : 7);
+  const dirs = [[0, 1], [1, 0], [1, 1]].concat(plusDur ? [[0, -1], [-1, 0]] : []);
+  let g = null, places = null;
+  for (let essai = 0; essai < 200 && !places; essai++) {
+    g = Array.from({ length: N }, () => Array(N).fill("")); places = [];
+    for (const w of jeuxMelanger(choix).sort((x, y) => y.length - x.length)) {
+      let ok = false;
+      for (let k = 0; k < 400 && !ok; k++) {
+        const d = dirs[Math.floor(Math.random() * dirs.length)], r = Math.floor(Math.random() * N), c = Math.floor(Math.random() * N), r2 = r + d[0] * (w.length - 1), c2 = c + d[1] * (w.length - 1);
+        if (r2 < 0 || c2 < 0 || r2 >= N || c2 >= N) continue;
+        let bon = true; for (let i = 0; i < w.length; i++) { const v = g[r + d[0] * i][c + d[1] * i]; if (v && v !== w[i]) { bon = false; break; } }
+        if (!bon) continue; for (let i = 0; i < w.length; i++) g[r + d[0] * i][c + d[1] * i] = w[i]; places.push(w); ok = true;
+      }
+      if (!ok) { places = null; break; }
+    }
+  }
+  const lettres = choix.join("");
+  for (let r = 0; r < N; r++) for (let c = 0; c < N; c++) if (!g[r][c]) g[r][c] = lettres[Math.floor(Math.random() * lettres.length)];
+  const wrap = el("div", "jwrap"); const info = el("p", "jinfo", "Touchez la première lettre d'un mot, puis la dernière. Les mots peuvent aller vers la droite, le bas ou en diagonale" + (plusDur ? " et aussi à l'envers (gauche, haut)" : "") + ".");
+  info.setAttribute("role", "status"); wrap.appendChild(info);
+  const sc = el("div", "jscroll"), grid = el("div", "jgrid meles"); grid.style.gridTemplateColumns = "repeat(" + N + ", var(--cs))"; sc.appendChild(grid); wrap.appendChild(sc);
+  const nodes = []; let debut = null; const trouves = new Set(); const msg = jeuxMessage(wrap); let defMode = false;
+  const liste = el("ul", "jmots");
+  for (let r = 0; r < N; r++) { nodes.push([]); for (let c = 0; c < N; c++) { const b = el("button", "gc", g[r][c]); b.type = "button"; b.setAttribute("aria-label", "ligne " + (r + 1) + ", colonne " + (c + 1) + ", " + g[r][c]); b.onclick = () => clic(r, c); nodes[r].push(b); grid.appendChild(b); } }
+  function listePeindre(){ liste.innerHTML = ""; choix.forEach(w => { const li = el("li", trouves.has(w) ? "fait" : "", defMode ? JEUX_DEF[w] + " (" + w.length + " lettres)" : jeuxAff(w)); liste.appendChild(li); }); }
+  function clic(r, c){
+    if (!debut) { debut = [r, c]; nodes[r][c].classList.add("cur"); return; }
+    const [r0, c0] = debut; nodes[r0][c0].classList.remove("cur"); debut = null;
+    const dr = Math.sign(r - r0), dc = Math.sign(c - c0), n = Math.max(Math.abs(r - r0), Math.abs(c - c0)) + 1;
+    if ((r - r0 !== 0 && c - c0 !== 0 && Math.abs(r - r0) !== Math.abs(c - c0)) || n < 2) { msg.textContent = "La sélection doit être une ligne droite d'au moins 2 lettres."; return; }
+    let s = "", cs = []; for (let i = 0; i < n; i++) { s += g[r0 + dr * i][c0 + dc * i]; cs.push([r0 + dr * i, c0 + dc * i]); }
+    const rev = s.split("").reverse().join(""), w = choix.find(x => x === s || (plusDur && x === rev));
+    if (w && !trouves.has(w)) { trouves.add(w); cs.forEach(p => nodes[p[0]][p[1]].classList.add("trouve")); msg.textContent = trouves.size === choix.length ? "Bravo ! Tous les mots sont trouvés." : "Trouvé : " + jeuxAff(w) + ". " + trouves.size + " sur " + choix.length + "."; listePeindre(); }
+    else msg.textContent = w ? "Déjà trouvé." : "Ce n'est pas un mot de la liste.";
+  }
+  wrap.appendChild(el("h4", null, "Mots à trouver")); wrap.appendChild(liste); listePeindre();
+  const row = el("div", "btnrow"); const btn = (t, f) => { const b = el("button", "btn", t); b.type = "button"; b.onclick = f; row.appendChild(b); return b; };
+  const bd = btn("Mode défi : afficher les définitions", () => { defMode = !defMode; bd.textContent = defMode ? "Afficher les mots" : "Mode défi : afficher les définitions"; listePeindre(); });
+  btn("Nouvelle grille", () => { jeuxRefaire("meles"); });
+  wrap.appendChild(row); return wrap;
+}
+
+function renderJeux(){
+  const box = $("jeux"); box.innerHTML = "";
+  box.appendChild(el("h2", null, "🎲 Jeux pour s'entraîner"));
+  box.appendChild(vignetteFake());
+  box.appendChild(el("p", "intro", "Mots, définitions et étapes tirés des séances de la page. Pour jouer sans rien taper, choisissez les textes à trous, relier, remettre en ordre ou mots mêlés. Ces jeux ne comptent pas dans le score."));
+  const nav = el("div", "row"); nav.setAttribute("role", "tablist"); nav.setAttribute("aria-label", "Choix du jeu");
+  JEUX_LISTE.forEach(([k, t]) => { const b = el("button", "chip all" + (jeuxEtat.jeu === k ? " active" : ""), t); b.type = "button"; b.setAttribute("role", "tab"); b.setAttribute("aria-selected", jeuxEtat.jeu === k ? "true" : "false"); b.onclick = () => { jeuxEtat.jeu = k; renderJeux(); }; nav.appendChild(b); });
+  box.appendChild(nav);
+  const zone = el("div", "jzone"); box.appendChild(zone);
+  const g = (cle, f) => { const niv = state.level === "Collège" ? "c" : "p"; const kk = cle + "|" + niv; if (!jeuxEtat.cache[kk]) jeuxEtat.cache[kk] = f(); return jeuxEtat.cache[kk]; };
+  const sousChoix = (liste, cle, def) => { const r = el("div", "row jsous"); const cur = jeuxEtat[cle] != null ? jeuxEtat[cle] : def; liste.forEach(([v, t]) => { const b = el("button", "chip all" + (cur === v ? " active" : ""), t); b.type = "button"; b.setAttribute("aria-pressed", cur === v ? "true" : "false"); b.onclick = () => { jeuxEtat[cle] = v; renderJeux(); }; r.appendChild(b); }); zone.appendChild(r); return cur; };
+  const j = jeuxEtat.jeu;
+  if (j === "croise") { const v = sousChoix([["croisA", "Grille facile"], ["croisB", "Grille complète"]], "croisV", state.level === "Collège" ? "croisA" : "croisB"); zone.appendChild(g(v, () => jeuCroise(v))); zone.appendChild(jeuxBoutonNouvelle(v)); }
+  else if (j === "fleche") { zone.appendChild(g("fleche", jeuFleche)); zone.appendChild(jeuxBoutonNouvelle("fleche")); }
+  else if (j === "trous") { const i = sousChoix(JEUX_TROUS.map((t, k) => [k, t.titre]), "trousI", 0); zone.appendChild(g("trous" + i, () => jeuTrous(i))); }
+  else if (j === "relier") zone.appendChild(g("relier", jeuRelier));
+  else if (j === "ordre") { const o = jeuxOrdres(); const i = sousChoix(o.map((x, k) => [k, x[0]]), "ordreI", 0); zone.appendChild(g("ordre" + i, () => jeuOrdre(i))); }
+  else zone.appendChild(g("meles", jeuMeles));
+  box.appendChild(el("p", "docnote", "Définitions rédigées pour cette page à partir de son contenu. Une grille ne remplace pas une séance : elle fixe le vocabulaire."));
+}
+
 function renderVerif(){
   const box = $("verif"); box.innerHTML = "";
   box.appendChild(el("h2", null, "Qu'est-ce que vous voulez vérifier ?"));
@@ -1531,7 +2253,7 @@ $("tstop").onclick = () => { clearInterval(timer.handle); timer.running = false;
 
 /* ---------- QR code ---------- */
 function qrSvg(text){
-  const q = qrcode(0, "M"); q.addData(text); q.make();
+  const q = qrcode(0, "M"); q.addData(String(text).replace(/[^\x00-\x7F]/g, ch => encodeURIComponent(ch))); q.make();
   const n = q.getModuleCount(), m = 4, size = n + 2 * m; let d = "";
   for (let r = 0; r < n; r++) for (let c = 0; c < n; c++) if (q.isDark(r, c)) d += "M" + (c + m) + " " + (r + m) + "h1v1h-1z";
   return '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ' + size + " " + size + '" shape-rendering="crispEdges"><path d="' + d + '" fill="#000"/></svg>';
@@ -1601,6 +2323,12 @@ function ficheAnimateur(f){
     "Comparez le vote, le pourcentage et la vérité. Quand Hive se trompe, c'est le meilleur moment pour rappeler : un détecteur donne un indice, jamais une preuve.",
     "Testez l'image avant la séance : le résultat n'est pas garanti, et vous ne devez pas le laisser au hasard devant la classe."
   ]);
+  bloc("Avant la séance : à tester", [
+    "Ouvrez les outils et les articles à l'avance : certains sites de presse limitent le nombre d'articles gratuits et peuvent être bloqués pour une classe entière connectée sur la même adresse.",
+    "Les détecteurs en ligne (Hive, Pangram) peuvent limiter le nombre d'essais : prévoyez un exemple de rechange.",
+    "Ask Vera passe par WhatsApp : il faut une connexion et l'application.",
+    "Vérifiez la connexion de la salle et gardez des captures d'écran de secours (bouton « Afficher une image »)."
+  ]);
   bloc("Droits et éthique des images", [
     "N'utilisez pas de visage d'élève ni d'image d'une victime réelle ; évitez les cas qui désignent une personne privée.",
     "Ne copiez pas une photo de presse sans en connaître les droits : projetez-la depuis l'article ou une capture pour un usage pédagogique ponctuel, et indiquez la source.",
@@ -1641,8 +2369,9 @@ function viewerShow(file){
   viewerUrl = URL.createObjectURL(file);
   $("viewerImg").src = viewerUrl; $("viewerImg").classList.remove("hide"); $("viewerHelp").classList.add("hide");
 }
-function openViewer(){ $("viewer").classList.remove("hide"); $("viewerClose").focus(); }
-function closeViewer(){ $("viewer").classList.add("hide"); }
+let avantViewer = null;
+function openViewer(){ avantViewer = document.activeElement; $("viewer").classList.remove("hide"); $("viewerClose").focus(); }
+function closeViewer(){ $("viewer").classList.add("hide"); try { if (avantViewer && avantViewer.focus) avantViewer.focus(); } catch (e) {} }
 $("btnImg").onclick = openViewer;
 $("viewerClose").onclick = closeViewer;
 $("viewerPick").onclick = () => $("viewerFile").click();
@@ -1669,7 +2398,7 @@ function dessinerDiplome(){
   c.fillStyle = "#1b2030"; c.textAlign = "center";
   const t = (txt, y, size, bold) => { c.font = (bold ? "700 " : "400 ") + size + "px system-ui, Arial, sans-serif"; c.fillText(txt, W / 2, y); };
   t("Diplôme de", 300, 92, true); t("Vérificateur·rice", 410, 92, true);
-  t("IA ou pas ? : atelier d'esprit critique", 490, 38, false);
+  t("Info ou intox ? : atelier d'esprit critique", 490, 38, false);
   t("décerné à", 620, 40, false);
   const nom = nomDiplome();
   let size = 90; c.font = "700 " + size + "px system-ui, Arial, sans-serif";
@@ -1688,6 +2417,7 @@ function dessinerDiplome(){
 function ouvrirDiplome(){ const d = $("dipDlg"); dessinerDiplome(); if (d.showModal) { if (!d.open) d.showModal(); } else d.setAttribute("open", ""); $("dipInput").focus(); }
 function printDiplome(){
   const nom = nomDiplome();
+  try { const dd = $("dipDlg"); if (dd.close) dd.close(); else dd.removeAttribute("open"); } catch (e) {}
   $("dipNom").textContent = nom || "\u00a0";
   $("dipScore").textContent = "Niveau atteint : " + rank() + " (" + gagnes() + " / " + totalItems() + " épreuves réussies)";
   $("dipDate").textContent = "Fait le " + new Date().toLocaleDateString("fr-FR", { day: "numeric", month: "long", year: "numeric" });
@@ -1704,7 +2434,7 @@ $("dipDl").onclick = () => {
   $("dipCanvas").toBlob(b => {
     if (!b) return;
     const u = URL.createObjectURL(b), a = document.createElement("a");
-    a.href = u; a.download = "diplome-ia-ou-pas.png"; document.body.appendChild(a); a.click(); a.remove();
+    a.href = u; a.download = "diplome-info-ou-intox.png"; document.body.appendChild(a); a.click(); a.remove();
     setTimeout(() => URL.revokeObjectURL(u), 4000);
   }, "image/png");
 };
@@ -1746,16 +2476,20 @@ function render(){
   $("quiz").classList.toggle("hide", v !== "quiz");
   $("verdict").classList.toggle("hide", v !== "verdict");
   $("verif").classList.toggle("hide", v !== "verif");
+  $("atelier").classList.toggle("hide", v !== "atelier");
+  $("jeux").classList.toggle("hide", v !== "jeux");
   $("tools").classList.toggle("hide", v === "verif");
   ["search", "rowCats", "rowTypes", "rowFav"].forEach(id => $(id).classList.toggle("hide", v !== "sources"));
-  [["tabSources","sources"],["tabSeances","seances"],["tabCas","cas"],["tabVerdict","verdict"],["tabQuiz","quiz"],["tabVerif","verif"]].forEach(t => $(t[0]).setAttribute("aria-selected", v === t[1] ? "true" : "false"));
+  [["tabSources","sources"],["tabSeances","seances"],["tabCas","cas"],["tabVerdict","verdict"],["tabQuiz","quiz"],["tabVerif","verif"],["tabAtelier","atelier"],["tabJeux","jeux"]].forEach(t => $(t[0]).setAttribute("aria-selected", v === t[1] ? "true" : "false"));
   $("tabSources").classList.toggle("active", v === "sources");
   $("tabSeances").classList.toggle("active", v === "seances");
   $("tabCas").classList.toggle("active", v === "cas");
   $("tabQuiz").classList.toggle("active", v === "quiz");
   $("tabVerdict").classList.toggle("active", v === "verdict");
   $("tabVerif").classList.toggle("active", v === "verif");
-  if (v === "seances") renderSeances(); else if (v === "cas") renderCas(); else if (v === "quiz") renderQuiz(); else if (v === "verdict") renderVerdict(); else if (v === "verif") renderVerif(); else renderSources();
+  $("tabAtelier").classList.toggle("active", v === "atelier");
+  $("tabJeux").classList.toggle("active", v === "jeux");
+  if (v === "seances") renderSeances(); else if (v === "cas") renderCas(); else if (v === "quiz") renderQuiz(); else if (v === "verdict") renderVerdict(); else if (v === "verif") renderVerif(); else if (v === "atelier") renderAtelier(); else if (v === "jeux") renderJeux(); else renderSources();
 }
 
 /* Navigation, projection */
@@ -1765,9 +2499,12 @@ $("tabCas").onclick = () => { state.view = "cas"; render(); };
 $("tabQuiz").onclick = () => { state.view = "quiz"; render(); };
 $("tabVerdict").onclick = () => { state.view = "verdict"; render(); };
 $("tabVerif").onclick = () => { state.view = "verif"; render(); };
+$("tabAtelier").onclick = () => { state.view = "atelier"; render(); };
+$("tabJeux").onclick = () => { state.view = "jeux"; render(); };
 $("btnProj").onclick = e => {
   state.proj = !state.proj;
   document.body.classList.toggle("proj", state.proj);
+  document.documentElement.classList.toggle("proj", state.proj);
   e.currentTarget.classList.toggle("on", state.proj);
   e.currentTarget.setAttribute("aria-pressed", state.proj);
 };
