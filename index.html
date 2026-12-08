@@ -2593,7 +2593,7 @@ search.addEventListener("input", renderSources);
   const nivLigne = n => (n.length && n.length < NIVEAUX.length) ? "niveaux: " + JSON.stringify(n) : "";
   const SOURCES_NOMS = () => SOURCES.map(s => s.nom);
   const clone = o => JSON.parse(JSON.stringify(o));
-  const SNAP = { SOURCES: clone(SOURCES), CAS: clone(CAS), QUIZ: clone(QUIZ), QUIZ_VF: clone(QUIZ_VF) };   /* copie de départ : le formulaire « Modifier » lit toujours l'original, même après un aperçu */
+  const SNAP = { SOURCES: clone(SOURCES), CAS: clone(CAS), QUIZ: clone(QUIZ), QUIZ_VF: clone(QUIZ_VF), SEANCES: clone(SEANCES), ANIMATEUR: Object.entries(ANIMATEUR).map(([niveau, v]) => Object.assign({ niveau }, clone(v))) };   /* copie de départ : le formulaire « Modifier » lit toujours l'original, même après un aperçu */
   const setv = (form, nom, v) => { const e = form.elements[nom]; if (e != null && v != null) e.value = v; };
   const refsSource = nom => { const o = []; SNAP.CAS.forEach(c => c.etapes.forEach(e => { if ((e.sources || []).includes(nom)) o.push("cas « " + c.titre + " »"); })); SEANCES.forEach(s => (s.etapes || []).forEach(e => { if ((e.sources || []).includes(nom)) o.push("séance « " + s.titre + " »"); })); return [...new Set(o)]; };
   const refsCas = titre => { const o = []; SEANCES.forEach(s => (s.etapes || []).forEach(e => { if ((e.cas || []).includes(titre)) o.push("séance « " + s.titre + " »"); })); return [...new Set(o)]; };
@@ -2629,7 +2629,7 @@ search.addEventListener("input", renderSources);
       li("<b>Collez</b> le code généré <b>par-dessus</b> la sélection : il remplace l'ancien élément.");
       li("Enregistrez, ouvrez la page pour vérifier la modification, puis envoyez <code>index.html</code> sur GitHub.");
     } else {
-      li("Descendez jusqu'à la <b>fin de cette liste</b> : la ligne <code>];</code> qui la ferme. Placez le curseur à la fin de " + dernier + ".");
+      li("Descendez jusqu'à la <b>fin de cette liste</b> : la ligne <code>" + (/= \{$/.test(repere) ? "};" : "];") + "</code> qui la ferme. Placez le curseur à la fin de " + dernier + ".");
       li("Si cette dernière ligne ne se termine pas par une virgule, <b>ajoutez-en une</b>. Appuyez sur Entrée et <b>collez</b> le code.");
       li("Enregistrez, ouvrez la page pour vérifier que l'ajout s'affiche, puis envoyez <code>index.html</code> sur GitHub.");
     }
@@ -2813,6 +2813,107 @@ search.addEventListener("input", renderSources);
     return form;
   }
 
+  /* ===== Séance (déroulé) et fiche animateur ===== */
+  let nPuces = 0;
+  function puces(noms, init, vide) {
+    const id = "tbPuces" + (++nPuces); const vals = []; const box = el("div");
+    const dl = document.createElement("datalist"); dl.id = id; noms().forEach(n => { const o = document.createElement("option"); o.value = n; dl.appendChild(o); });
+    const chips = el("div", "tbchips"); const i = inp("puce_" + id, vide); i.setAttribute("list", id);
+    const note = el("span", "tbaide", ""); note.setAttribute("aria-live", "polite");
+    const redraw = () => { chips.innerHTML = ""; vals.forEach((v, k) => { const b = el("button", "chip", v + " ✕"); b.type = "button"; b.setAttribute("aria-label", "Retirer " + v); b.onclick = () => { vals.splice(k, 1); redraw(); }; chips.appendChild(b); }); };
+    const add = () => { const v = i.value.trim(); if (!v) return; if (!noms().includes(v)) { note.textContent = " Ce nom n'existe pas dans la liste : choisissez-le dans les suggestions."; return; } note.textContent = ""; if (!vals.includes(v)) vals.push(v); i.value = ""; redraw(); };
+    i.addEventListener("keydown", e => { if (e.key === "Enter") { e.preventDefault(); add(); } });
+    const ab = el("button", "btn tbmini", "Ajouter"); ab.type = "button"; ab.onclick = add;
+    const row = el("div", "tbsrow"); row.appendChild(i); row.appendChild(ab);
+    box.appendChild(dl); box.appendChild(row); box.appendChild(note); box.appendChild(chips);
+    (init || []).forEach(v => { if (noms().includes(v)) vals.push(v); }); redraw();
+    return { node: box, get: () => vals.slice() };
+  }
+  const lignes = v => String(v || "").split(/\n+/).map(x => x.trim()).filter(Boolean);
+  const listeJS = a => "[" + a.map(S).join(", ") + "]";
+
+  function formSeance(init, idx) {
+    const form = el("form", "form");
+    aide(form, "Une séance est un déroulé en étapes chronométrées. Les <b>outils</b> et les <b>cas</b> se choisissent parmi ceux qui existent déjà dans la page (créez-les d'abord si besoin). Cliquez sur <b>Générer le code</b> : l'endroit où le coller s'affiche sous le résultat.");
+    form.appendChild(lab("Titre de la séance", inp("titre", "ex. Lycée · 1 h", true), "full"));
+    form.appendChild(lab("Niveau", sel("niveau", NIVEAUX)));
+    form.appendChild(lab("Objectif (une phrase)", area("objectif", 2, "", true), "full"));
+    form.appendChild(el("h4", "full", "Étapes"));
+    const etBox = el("div", "full tbetapes"); form.appendChild(etBox);
+    const total = el("p", "full tbaide", "");
+    const maj = () => { [...etBox.children].forEach((d, i) => { d.querySelector(".tbhead strong").textContent = "Étape " + (i + 1); }); const t = [...etBox.children].reduce((a, d) => a + (parseInt(d._min.value, 10) || 0), 0); total.textContent = "Durée totale : " + t + " min."; };
+    function etape(e) {
+      e = e || {}; const d = el("fieldset", "tbet"); const head = el("div", "tbhead"); head.appendChild(el("strong", null, ""));
+      const mk = (txt, fn, ariaTxt) => { const b = el("button", "btn tbmini", txt); b.type = "button"; b.setAttribute("aria-label", ariaTxt); b.onclick = fn; head.appendChild(b); };
+      mk("↑", () => { if (d.previousElementSibling) etBox.insertBefore(d, d.previousElementSibling); maj(); }, "Monter l'étape");
+      mk("↓", () => { if (d.nextElementSibling) etBox.insertBefore(d.nextElementSibling, d); maj(); }, "Descendre l'étape");
+      mk("Supprimer", () => { d.remove(); maj(); }, "Supprimer l'étape");
+      d.appendChild(head);
+      const im = inp("et_min", "10"); im.type = "number"; im.min = 1; im.max = 180; im.step = 1; im.value = e.min || ""; im.addEventListener("input", maj);
+      const it = inp("et_titre", "ex. Enquête sur une image"); it.value = e.titre || "";
+      const ic = area("et_consigne", 2, "Ce que font les participants"); ic.value = e.consigne || "";
+      d.appendChild(lab("Durée (minutes)", im)); d.appendChild(lab("Titre de l'étape", it)); d.appendChild(lab("Consigne", ic));
+      const ps = puces(SOURCES_NOMS, e.sources, "Tapez le nom d'un outil de la liste"), pc = puces(() => SNAP.CAS.map(c => c.titre), e.cas, "Tapez le titre d'un cas de la liste");
+      const l1 = el("div"); l1.appendChild(el("span", null, "Outils proposés (boutons)")); l1.appendChild(ps.node); d.appendChild(l1);
+      const l2 = el("div"); l2.appendChild(el("span", null, "Cas pratiques liés (boutons)")); l2.appendChild(pc.node); d.appendChild(l2);
+      d._min = im; d._lire = () => ({ min: parseInt(im.value, 10), titre: it.value.trim(), consigne: ic.value.trim(), sources: ps.get(), cas: pc.get() });
+      etBox.appendChild(d); return d;
+    }
+    if (init) init.etapes.forEach(etape); else etape();
+    const plus = el("button", "btn", "+ Ajouter une étape"); plus.type = "button"; plus.onclick = () => { etape(); maj(); }; const pw = el("div", "full"); pw.appendChild(plus); form.appendChild(pw); form.appendChild(total);
+    if (init) { setv(form, "titre", init.titre); setv(form, "niveau", init.niveau); setv(form, "objectif", init.objectif); }
+    maj();
+    let apercu = null;
+    const bAp = el("button", "btn", "👁 Aperçu dans « Séances »"); bAp.type = "button";
+    const res = sortie(form, bAp, "const SEANCES = [", "la dernière séance de la liste (<code>] },</code>)", init && { repere: "titre: " + JSON.stringify(init.titre), selection: "<b>toute la séance</b> : de <code>{ titre: …</code> jusqu'à <code>] },</code> qui la termine (avant la séance suivante ou le <code>];</code>)." }, "SEANCES");
+    function lire() {
+      const f = new FormData(form); const g = k => (f.get(k) || "").toString().trim(); const erreurs = [];
+      const etapes = [...etBox.children].map(d => d._lire());
+      if (!etapes.length) erreurs.push("Ajoutez au moins une étape.");
+      etapes.forEach((e, i) => { if (!(e.min >= 1 && e.min <= 180)) erreurs.push("Étape " + (i + 1) + " : durée entre 1 et 180 minutes."); if (!e.titre || !e.consigne) erreurs.push("Étape " + (i + 1) + " : titre et consigne obligatoires."); });
+      const titre = g("titre"); if (SNAP.SEANCES.some((x, k) => x.titre === titre && k !== idx)) erreurs.push("Une séance porte déjà ce titre.");
+      if (erreurs.length) return { erreurs };
+      return { s: { titre, niveau: g("niveau"), objectif: g("objectif"), etapes }, total: etapes.reduce((a, e) => a + e.min, 0) };
+    }
+    function code(x) {
+      const L = ["  { titre: " + S(x.titre) + ", niveau: " + S(x.niveau) + ", objectif: " + S(x.objectif) + ",", "    etapes: ["];
+      x.etapes.forEach((e, i) => L.push("      { min: " + e.min + ", titre: " + S(e.titre) + ", consigne: " + S(e.consigne) + ", sources: " + listeJS(e.sources) + (e.cas.length ? ", cas: " + listeJS(e.cas) : "") + " }" + (i < x.etapes.length - 1 ? "," : "")));
+      L.push("    ] },"); return L.join("\n");
+    }
+    form.addEventListener("submit", e => { e.preventDefault(); const r = lire(); if (r.erreurs) return res.erreur(r.erreurs.join(" ")); res.ok(code(r.s), "Code prêt (durée totale : " + r.total + " min) : copiez-le puis collez-le dans le fichier."); });
+    bAp.onclick = () => {
+      const r = lire(); if (r.erreurs) return res.erreur(r.erreurs.join(" "));
+      const nv = clone(r.s); const place = apercu ? SEANCES.indexOf(apercu) : (idx != null ? idx : -1);
+      if (place >= 0) SEANCES[place] = nv; else SEANCES.push(nv); apercu = nv;
+      state.view = "seances"; if (state.level !== "Tous" && state.level !== nv.niveau) state.level = "Tous";
+      buildFilters(); render(); try { $("seances").scrollIntoView({ behavior: "smooth", block: "start" }); } catch (e2) {}
+      res.msg.textContent = "Aperçu affiché dans « Séances »" + (idx != null ? " à la place de l'ancienne version" : "") + " (rien n'est enregistré : rechargez la page pour revenir à l'état du fichier)."; res.msg.className = "tbmsg";
+    };
+    return form;
+  }
+
+  function formFiche(init, idx) {
+    const form = el("form", "form");
+    aide(form, "La fiche animateur n'apparaît qu'avec <code>?prof</code>, sous la séance du même niveau. <b>Une ligne par élément</b> dans chaque liste. Cliquez sur <b>Générer le code</b> : l'endroit où le coller s'affiche sous le résultat.");
+    const ns = sel("niveau", NIVEAUX); if (init) { ns.value = init.niveau; ns.disabled = true; }
+    form.appendChild(lab(init ? "Niveau (non modifiable : il identifie la fiche)" : "Niveau", ns));
+    const champs = [["materiel", "Matériel (une ligne par élément)", 3], ["deroule", "Déroulé conseillé (une ligne par moment)", 4], ["phrases", "Phrases utiles (une par ligne)", 3], ["debrief", "Questions de débrief (une par ligne)", 3]];
+    champs.forEach(([k, l, r]) => form.appendChild(lab(l, area(k, r, "", true), "full")));
+    form.appendChild(lab("Trace écrite (un paragraphe)", area("trace", 3, "", true), "full"));
+    form.appendChild(lab("Erreurs à éviter (une par ligne)", area("erreurs", 3, "", true), "full"));
+    if (init) { champs.concat([["erreurs"]]).forEach(([k]) => setv(form, k, (init[k] || []).join("\n"))); setv(form, "trace", init.trace); }
+    const res = sortie(form, null, "const ANIMATEUR = {", "la dernière fiche de la liste (l'accolade fermante <code>}</code>) : ajoutez-y une virgule", init && { repere: JSON.stringify(init.niveau) + ": {", selection: "<b>toute la fiche</b> : de <code>" + JSON.stringify(init.niveau).replace(/&/g, "&amp;") + ": {</code> jusqu'à l'accolade fermante <code>}</code> (ou <code>},</code>) qui la termine." }, "ANIMATEUR");
+    form.addEventListener("submit", e => {
+      e.preventDefault(); const f = new FormData(form); const niv = init ? init.niveau : ns.value;
+      if (!init && SNAP.ANIMATEUR.some(x => x.niveau === niv)) return res.erreur("Une fiche existe déjà pour ce niveau : choisissez « Modifier un élément existant ».");
+      const a = k => lignes(f.get(k)); const tr = (f.get("trace") || "").toString().trim();
+      for (const [k, l] of champs.concat([["erreurs", "Erreurs à éviter"]])) if (!a(k).length) return res.erreur("« " + l.replace(/ \(.*\)$/, "") + " » : au moins une ligne.");
+      if (!tr) return res.erreur("La trace écrite est obligatoire.");
+      res.ok("  " + JSON.stringify(niv) + ": {\n    materiel: " + listeJS(a("materiel")) + ",\n    deroule: " + listeJS(a("deroule")) + ",\n    phrases: " + listeJS(a("phrases")) + ",\n    debrief: " + listeJS(a("debrief")) + ",\n    trace: " + S(tr) + ",\n    erreurs: " + listeJS(a("erreurs")) + "\n  },", "Code prêt : copiez-le puis collez-le dans le fichier.");
+    });
+    return form;
+  }
+
   /* ===== Média facultatif (champs communs aux trois formulaires) ===== */
   function mediaChamps(form, init) {
     form.appendChild(el("h4", "full", "Photo ou vidéo (facultatif)"));
@@ -2884,12 +2985,13 @@ search.addEventListener("input", renderSources);
 
   /* ===== Lot de la séance : regroupe les codes générés pour les coller en une fois (enregistré sur cet appareil) ===== */
   const LOT_CLE = "iaoupas-lot";
-  const LISTES = [["SOURCES", "Sources"], ["CAS", "Cas pratiques"], ["QUIZ_VF", "Questions vrai ou faux"], ["QUIZ", "QCM"]];
-  const CLE_RE = /^\s*\{\s*(?:nom|titre|q|affirmation):\s*("(?:[^"\\]|\\.)*")/;
+  const LISTES = [["SOURCES", "Sources"], ["CAS", "Cas pratiques"], ["QUIZ_VF", "Questions vrai ou faux"], ["QUIZ", "QCM"], ["SEANCES", "Séances"], ["ANIMATEUR", "Fiches animateur"]];
+  const CLE_RE = /^\s*\{\s*(?:nom|titre|q|affirmation):\s*("(?:[^"\\]|\\.)*")/, CLE_FICHE = /^\s*("(?:[^"\\]|\\.)*"):\s*\{\s*$/m;
+  const ouvre = l => l === "ANIMATEUR" ? "{" : "[";
   let lot = [];
   try { const v = JSON.parse(localStorage.getItem(LOT_CLE) || "[]"); if (Array.isArray(v)) lot = v.filter(x => x && typeof x.code === "string" && LISTES.some(l => l[0] === x.liste)); } catch (e) {}
   const sauveLot = () => { try { localStorage.setItem(LOT_CLE, JSON.stringify(lot)); } catch (e) {} };
-  const cleDe = code => { const m = CLE_RE.exec(code); if (!m) return null; try { return JSON.parse(m[1]); } catch (e) { return null; } };
+  const cleDe = code => { const m = CLE_RE.exec(code) || CLE_FICHE.exec(code.split("\n")[0]); if (!m) return null; try { return JSON.parse(m[1]); } catch (e) { return null; } };
   function ajouterAuLot(liste, code, repere) {
     const cle = cleDe(code); if (!cle) return "Code non reconnu : régénérez-le.";
     const kind = repere ? "remplacer" : "ajouter";
@@ -2904,18 +3006,18 @@ search.addEventListener("input", renderSources);
     const out = ["/* === LOT du " + new Date().toLocaleDateString("fr-FR") + " : à coller dans index.html === */"];
     LISTES.forEach(([l]) => {
       const aj = lot.filter(x => x.liste === l && x.kind === "ajouter");
-      if (aj.length) { out.push("/* --- AJOUTER à la fin de const " + l + " = [ --- */"); aj.forEach(x => out.push(x.code)); }
-      lot.filter(x => x.liste === l && x.kind === "remplacer").forEach(x => { out.push("/* --- REMPLACER dans const " + l + " = [ (repère : " + x.repere + ") --- */"); out.push(x.code); });
+      if (aj.length) { out.push("/* --- AJOUTER à la fin de const " + l + " = " + ouvre(l) + " --- */"); aj.forEach(x => out.push(x.code)); }
+      lot.filter(x => x.liste === l && x.kind === "remplacer").forEach(x => { out.push("/* --- REMPLACER dans const " + l + " = " + ouvre(l) + " (repère : " + x.repere + ") --- */"); out.push(x.code); });
     });
     return out.join("\n");
   };
   function importerLot(txt) {
     const lignes = txt.replace(/\r/g, "").split("\n"); let sect = null, buf = []; const nouveaux = []; let rejet = 0;
-    const flush = () => { if (!sect) return; const corps = buf.join("\n"); corps.split(/^(?=  \{ )/m).map(x => x.replace(/\s+$/, "")).filter(Boolean).forEach(c => { const cle = cleDe(c); if (cle && /\},$/.test(c)) nouveaux.push({ liste: sect.liste, kind: sect.kind, cle, repere: sect.repere, code: c }); else rejet++; }); buf = []; };
+    const flush = () => { if (!sect) return; const corps = buf.join("\n"); corps.split(/^(?=  (?:\{ |"[^"\n]+": \{\s*$))/m).map(x => x.replace(/\s+$/, "")).filter(Boolean).forEach(c => { const cle = cleDe(c); if (cle && /\},$/.test(c)) nouveaux.push({ liste: sect.liste, kind: sect.kind, cle, repere: sect.repere, code: c }); else rejet++; }); buf = []; };
     lignes.forEach(l => {
       let m;
-      if ((m = /^\/\* --- AJOUTER à la fin de const (\w+) = \[ --- \*\/$/.exec(l.trim()))) { flush(); sect = LISTES.some(x => x[0] === m[1]) ? { liste: m[1], kind: "ajouter", repere: null } : null; }
-      else if ((m = /^\/\* --- REMPLACER dans const (\w+) = \[ \(repère : (.+)\) --- \*\/$/.exec(l.trim()))) { flush(); sect = LISTES.some(x => x[0] === m[1]) ? { liste: m[1], kind: "remplacer", repere: m[2] } : null; }
+      if ((m = /^\/\* --- AJOUTER à la fin de const (\w+) = [\[{] --- \*\/$/.exec(l.trim()))) { flush(); sect = LISTES.some(x => x[0] === m[1]) ? { liste: m[1], kind: "ajouter", repere: null } : null; }
+      else if ((m = /^\/\* --- REMPLACER dans const (\w+) = [\[{] \(repère : (.+)\) --- \*\/$/.exec(l.trim()))) { flush(); sect = LISTES.some(x => x[0] === m[1]) ? { liste: m[1], kind: "remplacer", repere: m[2] } : null; }
       else if (/^\/\* ===/.test(l.trim())) { flush(); sect = null; }
       else if (sect) buf.push(l);
     });
@@ -2944,7 +3046,7 @@ search.addEventListener("input", renderSources);
       });
       lotBox.appendChild(ul);
       const aj = des.filter(x => x.kind === "ajouter");
-      if (aj.length) { const row = el("p", "tbaide"); const b = el("button", "btn", "Copier les " + aj.length + " ajout" + (aj.length > 1 ? "s" : "")); b.type = "button"; b.onclick = () => copier(aj.map(x => x.code).join("\n"), b, b.textContent); row.appendChild(b); row.appendChild(document.createTextNode(" puis collez à la fin de ")); const cd = document.createElement("code"); cd.textContent = "const " + l + " = ["; row.appendChild(cd); row.appendChild(document.createTextNode(" (juste avant le ];, après une virgule).")); lotBox.appendChild(row); }
+      if (aj.length) { const row = el("p", "tbaide"); const b = el("button", "btn", "Copier les " + aj.length + " ajout" + (aj.length > 1 ? "s" : "")); b.type = "button"; b.onclick = () => copier(aj.map(x => x.code).join("\n"), b, b.textContent); row.appendChild(b); row.appendChild(document.createTextNode(" puis collez à la fin de ")); const cd = document.createElement("code"); cd.textContent = "const " + l + " = " + ouvre(l); row.appendChild(cd); row.appendChild(document.createTextNode(" (juste avant le " + (l === "ANIMATEUR" ? "};" : "];") + ", après une virgule).")); lotBox.appendChild(row); }
       if (des.some(x => x.kind === "remplacer")) lotBox.appendChild(el("p", "tbaide", "Pour chaque « remplace » : cherchez le repère (Ctrl+F), sélectionnez l'ancien élément en entier et collez le code par-dessus."));
     });
     const bar = el("div", "tbrow");
@@ -2959,7 +3061,28 @@ search.addEventListener("input", renderSources);
   }
   rendreLot();
 
-  const types = [["source", "Une source (un lien)", formSource, "SOURCES", x => x.nom + " (" + (x.categorie || "") + ")"], ["cas", "Un cas pratique", formCas, "CAS", x => x.titre], ["vf", "Une question vrai ou faux", formVF, "QUIZ_VF", x => x.affirmation], ["qcm", "Une question à choix multiples (QCM)", formQCM, "QUIZ", x => x.q]];
+  /* ===== Contrôle des médias avant la séance (image ou vidéo introuvable : fichier non déposé, lien mort) ===== */
+  const medBox = el("details", "tblot"); body.appendChild(medBox);
+  medBox.appendChild(el("summary", null, "🔎 Vérifier les médias avant la séance"));
+  medBox.appendChild(el("p", "tbaide", "Teste chaque photo ou vidéo ajoutée aux questions et aux cas : fichier absent, lien mort ou bloqué. Un lien YouTube ne peut pas être testé d'ici : ouvrez-le une fois à la main."));
+  const medGo = el("button", "btn", "Tester les médias maintenant"); medGo.type = "button"; const medOut = el("ul", "tblotul"); medOut.setAttribute("aria-live", "polite");
+  const medTest = m => new Promise(res => {
+    const info = mediaInfo(m.url); if (!info.type) return res("ko"); if (info.type === "yt") return res("yt");
+    const fin = (r, t) => { clearTimeout(t); res(r); };
+    if (info.type === "img") { const i = new Image(); const t = setTimeout(() => res("ko"), 10000); i.onload = () => fin("ok", t); i.onerror = () => fin("ko", t); i.referrerPolicy = "no-referrer"; i.src = info.src; }
+    else { const v = document.createElement("video"); v.preload = "metadata"; const t = setTimeout(() => res("ko"), 12000); v.onloadedmetadata = () => fin("ok", t); v.onerror = () => fin("ko", t); v.src = info.src; }
+  });
+  medGo.onclick = async () => {
+    const tous = []; QUIZ_VF.forEach(x => x.media && tous.push(["Vrai ou faux : " + x.affirmation, x.media])); QUIZ.forEach(x => x.media && tous.push(["QCM : " + x.q, x.media])); CAS.forEach(x => x.media && tous.push(["Cas : " + x.titre, x.media]));
+    medOut.innerHTML = ""; if (!tous.length) { medOut.appendChild(el("li", null, "Aucun média dans la page.")); return; }
+    medGo.disabled = true;
+    const lis = tous.map(([nom, m]) => { const li = el("li", null, nom + " (" + m.url + ") : test en cours…"); medOut.appendChild(li); return li; });
+    await Promise.all(tous.map(async ([nom, m], k) => { const r = await medTest(m); lis[k].textContent = (r === "ok" ? "✔ " : r === "yt" ? "ℹ " : "✘ ") + nom + " (" + m.url + ") : " + (r === "ok" ? "s'affiche" : r === "yt" ? "vidéo YouTube, à ouvrir à la main" : "INTROUVABLE : fichier non déposé à côté de index.html, lien mort ou bloqué"); }));
+    medGo.disabled = false;
+  };
+  medBox.appendChild(medGo); medBox.appendChild(medOut);
+
+  const types = [["source", "Une source (un lien)", formSource, "SOURCES", x => x.nom + " (" + (x.categorie || "") + ")"], ["cas", "Un cas pratique", formCas, "CAS", x => x.titre], ["vf", "Une question vrai ou faux", formVF, "QUIZ_VF", x => x.affirmation], ["qcm", "Une question à choix multiples (QCM)", formQCM, "QUIZ", x => x.q], ["seance", "Une séance (déroulé en étapes)", formSeance, "SEANCES", x => x.titre], ["fiche", "Une fiche animateur (par niveau)", formFiche, "ANIMATEUR", x => x.niveau]];
   const coupe = (s, n) => s.length > n ? s.slice(0, n - 1) + "…" : s;
   const mode = sel("mode", [["ajouter", "Ajouter un nouvel élément"], ["modifier", "Modifier un élément existant"]]);
   const chooser = sel("gabarit", types.map(t => [t[0], t[1]]));
