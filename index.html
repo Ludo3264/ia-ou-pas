@@ -64,6 +64,8 @@
   .form input, .form select, .form textarea { padding:7px 10px; border:1px solid var(--border); border-radius:8px; background:var(--bg); color:var(--text); font:inherit; font-size:.95rem; }
   .form .full { grid-column:1/-1; }
   .tbou { margin-top:10px; padding:10px 14px; border:1px solid var(--accent); border-radius:10px; background:color-mix(in srgb, var(--accent) 8%, var(--card)); font-size:.92rem; } .tbou ol { margin:6px 0 0; padding-left:20px; } .tbou li { margin:4px 0; } .tbou code { background:var(--bg); padding:1px 6px; border-radius:5px; }
+  .tblot { margin-top:16px; padding:10px 14px; border:1px dashed var(--accent); border-radius:10px; } .tblot > summary { font-weight:600; cursor:pointer; } .tblotul { list-style:none; padding:0; margin:4px 0 8px; } .tblotul li { padding:4px 0; border-bottom:1px solid var(--border); display:flex; flex-wrap:wrap; gap:4px 6px; align-items:center; }
+  .tbbadge { font-size:.72rem; padding:1px 8px; border-radius:6px; background:hsl(140 45% 90%); color:#14361f; } .tbbadge.rem { background:hsl(35 80% 88%); color:#5a3a00; } .tbrow { margin-top:10px; } .tbimp { margin-top:12px; } .tbimp textarea { width:100%; margin:6px 0; }
   #toolbox .checks { display:flex; flex-wrap:wrap; gap:4px 16px; align-items:center; }
   #toolbox h4 { margin:12px 0 0; font-size:1rem; } .tbaide { margin:0; color:var(--muted); font-size:.9rem; } .tbtop { margin-top:12px; max-width:420px; }
   .tbtop label { display:flex; flex-direction:column; gap:4px; font-size:.85rem; color:var(--muted); } .tbtop select { padding:7px 10px; border:1px solid var(--border); border-radius:8px; background:var(--bg); color:var(--text); font:inherit; }
@@ -2556,7 +2558,7 @@ search.addEventListener("input", renderSources);
   const attention = (msg, refs, quoi) => refs.length ? "ATTENTION : « " + quoi + " » est utilisé(e) dans " + refs.join(", ") + " : corrigez aussi le nom à ces endroits, sinon le lien sera ignoré. " + msg : msg;
 
   /* zone commune : message, résultat, copier */
-  function sortie(form, lien, repere, dernier, edit) {
+  function sortie(form, lien, repere, dernier, edit, liste) {
     const msg = el("p", "tbmsg"); msg.setAttribute("role", "alert");
     const out = document.createElement("textarea"); out.readOnly = true; out.rows = 10; out.className = "tbout"; out.setAttribute("aria-label", "Code à coller dans le fichier");
     const bar = el("div", "full");
@@ -2564,7 +2566,9 @@ search.addEventListener("input", renderSources);
     const cp = el("button", "btn", "Copier"); cp.type = "button";
     const info = el("span", null, ""); info.setAttribute("aria-live", "polite");
     cp.onclick = () => { if (!out.value) return; out.select(); const done = ok => { info.textContent = ok ? " Copié." : " Sélectionné : copiez avec Ctrl+C."; }; try { navigator.clipboard.writeText(out.value).then(() => done(true), () => done(false)); } catch (e) { done(false); } };
-    bar.appendChild(go); bar.appendChild(document.createTextNode(" ")); bar.appendChild(cp);
+    const bl = el("button", "btn", "➕ Ajouter au lot"); bl.type = "button";
+    bl.onclick = () => { if (!out.value) { info.textContent = " Générez d'abord le code."; return; } info.textContent = " " + ajouterAuLot(liste, out.value, edit ? edit.repere : null); };
+    bar.appendChild(go); bar.appendChild(document.createTextNode(" ")); bar.appendChild(cp); bar.appendChild(document.createTextNode(" ")); bar.appendChild(bl);
     if (lien) { bar.appendChild(document.createTextNode(" ")); bar.appendChild(lien); }
     bar.appendChild(info);
     const w = el("div", "full"); w.appendChild(msg); w.appendChild(out);
@@ -2611,7 +2615,7 @@ search.addEventListener("input", renderSources);
     form.appendChild(lab("« Comment l'utiliser ? » (facultatif : une étape par ligne ; crée le bouton « ? » à côté de l'outil)", area("aide", 4, ""), "full"));
     const tl = el("label", "full"); const tc = document.createElement("input"); tc.type = "checkbox"; tc.name = "aTester"; tl.appendChild(tc); tl.appendChild(document.createTextNode(" Afficher le badge « à tester » (lien ou langue non contrôlés)")); tl.style.flexDirection = "row"; tl.style.alignItems = "center"; tl.style.gap = "6px"; form.appendChild(tl);
     if (init) { ["nom", "url", "description", "categorie", "type", "duree", "zone"].forEach(k => setv(form, k, init[k])); setv(form, "langue", init.langue || ""); setv(form, "aide", (init.aide || []).join("\n")); tc.checked = !!init.aTester; }
-    const res = sortie(form, null, "const SOURCES = [", "la dernière source de la liste", init && { repere: "nom: " + JSON.stringify(init.nom), selection: "<b>toute la ligne</b> de cette source, de l'accolade <code>{</code> du début jusqu'à <code>},</code> à la fin." });
+    const res = sortie(form, null, "const SOURCES = [", "la dernière source de la liste", init && { repere: "nom: " + JSON.stringify(init.nom), selection: "<b>toute la ligne</b> de cette source, de l'accolade <code>{</code> du début jusqu'à <code>},</code> à la fin." }, "SOURCES");
     form.addEventListener("submit", e => {
       e.preventDefault(); const f = new FormData(form); const g = k => (f.get(k) || "").toString().trim();
       const niv = nivDe(form); if (!niv.length) return res.erreur("Cochez au moins un niveau.");
@@ -2696,7 +2700,7 @@ search.addEventListener("input", renderSources);
     if (init) { setv(form, "titre", init.titre); setv(form, "r", init.verdict.r); setv(form, "t", init.verdict.t); setv(form, "type", init.type); setv(form, "duree", init.duree); setv(form, "contexte", init.contexte); setv(form, "points", init.corrige.points.join("\n")); sc.checked = !!init.sansDoc; }
     let apercu = null;
     const bAp = el("button", "btn", "👁 Aperçu dans « Cas pratiques »"); bAp.type = "button";
-    const res = sortie(form, bAp, "const CAS = [", "le dernier cas de la liste (l'accolade fermante <code>}</code>)", init && { repere: "titre: " + JSON.stringify(init.titre), selection: "<b>tout le cas</b> : de <code>{ titre: …</code> jusqu'à l'accolade fermante <code>} },</code> qui précède le cas suivant (ou le <code>];</code> si c'est le dernier cas)." });
+    const res = sortie(form, bAp, "const CAS = [", "le dernier cas de la liste (l'accolade fermante <code>}</code>)", init && { repere: "titre: " + JSON.stringify(init.titre), selection: "<b>tout le cas</b> : de <code>{ titre: …</code> jusqu'à l'accolade fermante <code>} },</code> qui précède le cas suivant (ou le <code>];</code> si c'est le dernier cas)." }, "CAS");
 
     function lire() {
       const f = new FormData(form); const erreurs = [];
@@ -2772,7 +2776,7 @@ search.addEventListener("input", renderSources);
     form.appendChild(lab("Explication donnée après la réponse", area("explication", 3, "", true), "full"));
     form.appendChild(nivBlock(init && init.niveaux));
     if (init) { setv(form, "affirmation", init.affirmation); setv(form, "vrai", String(init.vrai)); setv(form, "explication", init.explication); }
-    const res = sortie(form, null, "const QUIZ_VF = [", "la dernière question de la liste", init && { repere: "affirmation: " + JSON.stringify(init.affirmation), selection: "<b>toute la question</b> : de <code>{ affirmation:</code> jusqu'à <code>},</code>." });
+    const res = sortie(form, null, "const QUIZ_VF = [", "la dernière question de la liste", init && { repere: "affirmation: " + JSON.stringify(init.affirmation), selection: "<b>toute la question</b> : de <code>{ affirmation:</code> jusqu'à <code>},</code>." }, "QUIZ_VF");
     form.addEventListener("submit", e => {
       e.preventDefault(); const f = new FormData(form); const niv = nivDe(form);
       if (!niv.length) return res.erreur("Cochez au moins un niveau.");
@@ -2794,7 +2798,7 @@ search.addEventListener("input", renderSources);
     form.appendChild(lab("Explication donnée après la réponse", area("explication", 3, "", true), "full"));
     form.appendChild(nivBlock(init && init.niveaux));
     if (init) { setv(form, "q", init.q); init.options.slice(0, 4).forEach((o, k) => setv(form, "o" + k, o)); setv(form, "explication", init.explication); }
-    const res = sortie(form, null, "const QUIZ = [", "la dernière question de la liste", init && { repere: "q: " + JSON.stringify(init.q), selection: "<b>toute la question</b> : de <code>{ q:</code> jusqu'à <code>},</code>." });
+    const res = sortie(form, null, "const QUIZ = [", "la dernière question de la liste", init && { repere: "q: " + JSON.stringify(init.q), selection: "<b>toute la question</b> : de <code>{ q:</code> jusqu'à <code>},</code>." }, "QUIZ");
     form.addEventListener("submit", e => {
       e.preventDefault(); const f = new FormData(form); const niv = nivDe(form);
       if (!niv.length) return res.erreur("Cochez au moins un niveau.");
@@ -2806,6 +2810,83 @@ search.addEventListener("input", renderSources);
     });
     return form;
   }
+
+  /* ===== Lot de la séance : regroupe les codes générés pour les coller en une fois (enregistré sur cet appareil) ===== */
+  const LOT_CLE = "iaoupas-lot";
+  const LISTES = [["SOURCES", "Sources"], ["CAS", "Cas pratiques"], ["QUIZ_VF", "Questions vrai ou faux"], ["QUIZ", "QCM"]];
+  const CLE_RE = /^\s*\{\s*(?:nom|titre|q|affirmation):\s*("(?:[^"\\]|\\.)*")/;
+  let lot = [];
+  try { const v = JSON.parse(localStorage.getItem(LOT_CLE) || "[]"); if (Array.isArray(v)) lot = v.filter(x => x && typeof x.code === "string" && LISTES.some(l => l[0] === x.liste)); } catch (e) {}
+  const sauveLot = () => { try { localStorage.setItem(LOT_CLE, JSON.stringify(lot)); } catch (e) {} };
+  const cleDe = code => { const m = CLE_RE.exec(code); if (!m) return null; try { return JSON.parse(m[1]); } catch (e) { return null; } };
+  function ajouterAuLot(liste, code, repere) {
+    const cle = cleDe(code); if (!cle) return "Code non reconnu : régénérez-le.";
+    const kind = repere ? "remplacer" : "ajouter";
+    const k = lot.findIndex(x => x.liste === liste && x.kind === kind && x.cle === cle);
+    const item = { liste, kind, cle, repere: repere || null, code: code.replace(/\s+$/, "") };
+    if (k >= 0) lot[k] = item; else lot.push(item);
+    sauveLot(); rendreLot();
+    return (k >= 0 ? "Mis à jour dans le lot" : "Ajouté au lot") + " (" + lot.length + " élément" + (lot.length > 1 ? "s" : "") + ").";
+  }
+  const copier = (txt, bouton, avant) => { const ok = () => { bouton.textContent = "Copié ✔"; setTimeout(() => { bouton.textContent = avant; }, 1800); }; try { navigator.clipboard.writeText(txt).then(ok, () => { bouton.textContent = "Copie impossible : sélectionnez le texte à la main"; }); } catch (e) { bouton.textContent = "Copie impossible : sélectionnez le texte à la main"; } };
+  const texteLot = () => {
+    const out = ["/* === LOT du " + new Date().toLocaleDateString("fr-FR") + " : à coller dans index.html === */"];
+    LISTES.forEach(([l]) => {
+      const aj = lot.filter(x => x.liste === l && x.kind === "ajouter");
+      if (aj.length) { out.push("/* --- AJOUTER à la fin de const " + l + " = [ --- */"); aj.forEach(x => out.push(x.code)); }
+      lot.filter(x => x.liste === l && x.kind === "remplacer").forEach(x => { out.push("/* --- REMPLACER dans const " + l + " = [ (repère : " + x.repere + ") --- */"); out.push(x.code); });
+    });
+    return out.join("\n");
+  };
+  function importerLot(txt) {
+    const lignes = txt.replace(/\r/g, "").split("\n"); let sect = null, buf = []; const nouveaux = []; let rejet = 0;
+    const flush = () => { if (!sect) return; const corps = buf.join("\n"); corps.split(/^(?=  \{ )/m).map(x => x.replace(/\s+$/, "")).filter(Boolean).forEach(c => { const cle = cleDe(c); if (cle && /\},$/.test(c)) nouveaux.push({ liste: sect.liste, kind: sect.kind, cle, repere: sect.repere, code: c }); else rejet++; }); buf = []; };
+    lignes.forEach(l => {
+      let m;
+      if ((m = /^\/\* --- AJOUTER à la fin de const (\w+) = \[ --- \*\/$/.exec(l.trim()))) { flush(); sect = LISTES.some(x => x[0] === m[1]) ? { liste: m[1], kind: "ajouter", repere: null } : null; }
+      else if ((m = /^\/\* --- REMPLACER dans const (\w+) = \[ \(repère : (.+)\) --- \*\/$/.exec(l.trim()))) { flush(); sect = LISTES.some(x => x[0] === m[1]) ? { liste: m[1], kind: "remplacer", repere: m[2] } : null; }
+      else if (/^\/\* ===/.test(l.trim())) { flush(); sect = null; }
+      else if (sect) buf.push(l);
+    });
+    flush();
+    nouveaux.forEach(n => { const k = lot.findIndex(x => x.liste === n.liste && x.kind === n.kind && x.cle === n.cle); if (k >= 0) lot[k] = n; else lot.push(n); });
+    sauveLot(); rendreLot();
+    return nouveaux.length + " élément(s) importé(s)" + (rejet ? ", " + rejet + " bloc(s) ignoré(s) car illisibles" : "") + ".";
+  }
+  const lotBox = el("details", "tblot");
+  body.appendChild(lotBox);
+  function rendreLot() {
+    const ouvert = lotBox.open; lotBox.innerHTML = "";
+    lotBox.appendChild(el("summary", null, "📦 Lot de la séance : " + lot.length + " élément" + (lot.length > 1 ? "s" : "")));
+    lotBox.open = ouvert;
+    lotBox.appendChild(el("p", "tbaide", "Le lot regroupe les codes que vous avez générés (bouton « ➕ Ajouter au lot ») pour les coller en une seule fois. Il est enregistré sur cet appareil et reste là si vous rechargez la page."));
+    if (!lot.length) lotBox.appendChild(el("p", "tbaide", "Le lot est vide."));
+    LISTES.forEach(([l, nom]) => {
+      const des = lot.filter(x => x.liste === l); if (!des.length) return;
+      lotBox.appendChild(el("h4", null, nom + " (const " + l + ")"));
+      const ul = el("ul", "tblotul");
+      des.forEach(x => {
+        const li = el("li"); li.appendChild(el("span", "tbbadge" + (x.kind === "remplacer" ? " rem" : ""), x.kind === "remplacer" ? "remplace" : "nouveau")); li.appendChild(document.createTextNode(" " + x.cle + " "));
+        if (x.kind === "remplacer") { const c = el("button", "btn tbmini", "Copier le code"); c.type = "button"; c.onclick = () => copier(x.code, c, "Copier le code"); li.appendChild(c); li.appendChild(document.createTextNode(" ")); const r = el("button", "btn tbmini", "Copier le repère"); r.type = "button"; r.onclick = () => copier(x.repere, r, "Copier le repère"); li.appendChild(r); li.appendChild(document.createTextNode(" ")); }
+        const d = el("button", "btn tbmini", "Retirer"); d.type = "button"; d.setAttribute("aria-label", "Retirer « " + x.cle + " » du lot"); d.onclick = () => { lot.splice(lot.indexOf(x), 1); sauveLot(); rendreLot(); }; li.appendChild(d);
+        ul.appendChild(li);
+      });
+      lotBox.appendChild(ul);
+      const aj = des.filter(x => x.kind === "ajouter");
+      if (aj.length) { const row = el("p", "tbaide"); const b = el("button", "btn", "Copier les " + aj.length + " ajout" + (aj.length > 1 ? "s" : "")); b.type = "button"; b.onclick = () => copier(aj.map(x => x.code).join("\n"), b, b.textContent); row.appendChild(b); row.appendChild(document.createTextNode(" puis collez à la fin de ")); const cd = document.createElement("code"); cd.textContent = "const " + l + " = ["; row.appendChild(cd); row.appendChild(document.createTextNode(" (juste avant le ];, après une virgule).")); lotBox.appendChild(row); }
+      if (des.some(x => x.kind === "remplacer")) lotBox.appendChild(el("p", "tbaide", "Pour chaque « remplace » : cherchez le repère (Ctrl+F), sélectionnez l'ancien élément en entier et collez le code par-dessus."));
+    });
+    const bar = el("div", "tbrow");
+    const tout = el("button", "btn", "Copier tout le lot (pour l'envoyer ou le garder)"); tout.type = "button"; tout.disabled = !lot.length; tout.onclick = () => copier(texteLot(), tout, "Copier tout le lot (pour l'envoyer ou le garder)");
+    const vide = el("button", "btn", "Vider le lot"); vide.type = "button"; vide.disabled = !lot.length; vide.onclick = () => { if (confirm("Vider le lot ? Les " + lot.length + " élément(s) seront retirés de la liste (le fichier index.html n'est pas modifié).")) { lot = []; sauveLot(); rendreLot(); } };
+    bar.appendChild(tout); bar.appendChild(document.createTextNode(" ")); bar.appendChild(vide); lotBox.appendChild(bar);
+    const imp = el("details", "tbimp"); imp.appendChild(el("summary", null, "Importer un lot reçu d'un autre appareil"));
+    const ta = document.createElement("textarea"); ta.rows = 5; ta.className = "tbout"; ta.setAttribute("aria-label", "Texte du lot à importer"); ta.placeholder = "Collez ici le texte d'un lot copié avec « Copier tout le lot »";
+    const bi = el("button", "btn", "Importer"); bi.type = "button"; const mi = el("span", null, ""); mi.setAttribute("aria-live", "polite");
+    bi.onclick = () => { if (!ta.value.trim()) { mi.textContent = " Collez d'abord un lot."; return; } const r = importerLot(ta.value); const nb = lotBox.querySelector(".tbimp"); if (nb) { nb.open = true; const m2 = nb.querySelector("span[aria-live]"); if (m2) m2.textContent = " " + r; } };
+    imp.appendChild(ta); imp.appendChild(bi); imp.appendChild(mi); lotBox.appendChild(imp);
+  }
+  rendreLot();
 
   const types = [["source", "Une source (un lien)", formSource, "SOURCES", x => x.nom + " (" + (x.categorie || "") + ")"], ["cas", "Un cas pratique", formCas, "CAS", x => x.titre], ["vf", "Une question vrai ou faux", formVF, "QUIZ_VF", x => x.affirmation], ["qcm", "Une question à choix multiples (QCM)", formQCM, "QUIZ", x => x.q]];
   const coupe = (s, n) => s.length > n ? s.slice(0, n - 1) + "…" : s;
