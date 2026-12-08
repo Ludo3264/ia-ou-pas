@@ -2994,11 +2994,12 @@ search.addEventListener("input", renderSources);
   const CLE_RE = /^\s*\{\s*(?:nom|titre|q|affirmation):\s*("(?:[^"\\]|\\.)*")/, CLE_FICHE = /^\s*("(?:[^"\\]|\\.)*"):\s*\{\s*$/m;
   const ouvre = l => l === "ANIMATEUR" ? "{" : "[";
   let lot = [];
-  try { const v = JSON.parse(localStorage.getItem(LOT_CLE) || "[]"); if (Array.isArray(v)) lot = v.filter(x => x && typeof x.code === "string" && LISTES.some(l => l[0] === x.liste)); } catch (e) {}
+  const relireLot = () => { try { const v = JSON.parse(localStorage.getItem(LOT_CLE) || "[]"); if (Array.isArray(v)) lot = v.filter(x => x && typeof x.code === "string" && LISTES.some(l => l[0] === x.liste)); } catch (e) {} };   /* relu avant chaque modification : deux onglets ouverts sur la même page partagent le même lot */
+  relireLot();
   const sauveLot = () => { try { localStorage.setItem(LOT_CLE, JSON.stringify(lot)); } catch (e) {} };
   const cleDe = code => { const m = CLE_RE.exec(code) || CLE_FICHE.exec(code.split("\n")[0]); if (!m) return null; try { return JSON.parse(m[1]); } catch (e) { return null; } };
   function ajouterAuLot(liste, code, repere) {
-    const cle = cleDe(code); if (!cle) return "Code non reconnu : régénérez-le.";
+    relireLot(); const cle = cleDe(code); if (!cle) return "Code non reconnu : régénérez-le.";
     const kind = repere ? "remplacer" : "ajouter";
     const k = lot.findIndex(x => x.liste === liste && x.kind === kind && x.cle === cle);
     const item = { liste, kind, cle, repere: repere || null, code: code.replace(/\s+$/, "") };
@@ -3017,7 +3018,7 @@ search.addEventListener("input", renderSources);
     return out.join("\n");
   };
   function importerLot(txt) {
-    const lignes = txt.replace(/\r/g, "").split("\n"); let sect = null, buf = []; const nouveaux = []; let rejet = 0;
+    relireLot(); const lignes = txt.replace(/\r/g, "").split("\n"); let sect = null, buf = []; const nouveaux = []; let rejet = 0;
     const flush = () => { if (!sect) return; const corps = buf.join("\n"); corps.split(/^(?=  (?:\{ |"[^"\n]+": \{\s*$))/m).map(x => x.replace(/\s+$/, "")).filter(Boolean).forEach(c => { const cle = cleDe(c); if (cle && /\},$/.test(c)) nouveaux.push({ liste: sect.liste, kind: sect.kind, cle, repere: sect.repere, code: c }); else rejet++; }); buf = []; };
     lignes.forEach(l => {
       let m;
@@ -3046,7 +3047,7 @@ search.addEventListener("input", renderSources);
       des.forEach(x => {
         const li = el("li"); li.appendChild(el("span", "tbbadge" + (x.kind === "remplacer" ? " rem" : ""), x.kind === "remplacer" ? "remplace" : "nouveau")); li.appendChild(document.createTextNode(" " + x.cle + " "));
         if (x.kind === "remplacer") { const c = el("button", "btn tbmini", "Copier le code"); c.type = "button"; c.onclick = () => copier(x.code, c, "Copier le code"); li.appendChild(c); li.appendChild(document.createTextNode(" ")); const r = el("button", "btn tbmini", "Copier le repère"); r.type = "button"; r.onclick = () => copier(x.repere, r, "Copier le repère"); li.appendChild(r); li.appendChild(document.createTextNode(" ")); }
-        const d = el("button", "btn tbmini", "Retirer"); d.type = "button"; d.setAttribute("aria-label", "Retirer « " + x.cle + " » du lot"); d.onclick = () => { lot.splice(lot.indexOf(x), 1); sauveLot(); rendreLot(); }; li.appendChild(d);
+        const d = el("button", "btn tbmini", "Retirer"); d.type = "button"; d.setAttribute("aria-label", "Retirer « " + x.cle + " » du lot"); d.onclick = () => { relireLot(); const k = lot.findIndex(y => y.liste === x.liste && y.kind === x.kind && y.cle === x.cle); if (k >= 0) lot.splice(k, 1); sauveLot(); rendreLot(); }; li.appendChild(d);
         ul.appendChild(li);
       });
       lotBox.appendChild(ul);
@@ -3065,6 +3066,7 @@ search.addEventListener("input", renderSources);
     imp.appendChild(ta); imp.appendChild(bi); imp.appendChild(mi); lotBox.appendChild(imp);
   }
   rendreLot();
+  window.addEventListener("storage", e => { if (e.key === LOT_CLE) { relireLot(); rendreLot(); } });   /* l'autre onglet a modifié le lot : on l'affiche aussitôt */
 
   /* ===== Contrôle des médias avant la séance (image ou vidéo introuvable : fichier non déposé, lien mort) ===== */
   const medBox = el("details", "tblot"); body.appendChild(medBox);
