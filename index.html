@@ -147,6 +147,7 @@
   .qexp.good { border-left-color:hsl(140 50% 38%); }
   .qexp.bad { border-left-color:hsl(8 60% 48%); }
   .vfstate { font-size:1.35rem; }
+  .media { margin:0 0 14px; } .media img, .media video { display:block; max-width:100%; max-height:60vh; margin:0 auto; border-radius:10px; background:var(--card); } .media .ytframe { display:block; width:100%; aspect-ratio:16/9; border:0; border-radius:10px; } .media figcaption { font-size:.82rem; color:var(--muted); margin-top:4px; text-align:center; }
   body.proj .vf { padding:34px 10px; font-size:1.6rem; }
 
   .cas { display:grid; gap:18px; margin:20px 0 24px; }
@@ -885,6 +886,43 @@ const quizState = { lvl: "Tous", mode: "vf", i: 0, score: 0, order: null, done: 
 function shuffle(a){ for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; }
 
 function poolQ(arr){ return arr.filter(x => state.level === "Tous" || !x.niveaux || x.niveaux.includes(state.level)); }
+/* ---------- Média facultatif (photo ou vidéo) d'une question ou d'un cas : media: { url, alt, credit } ---------- */
+function mediaInfo(url){
+  const u = String(url || "").trim();
+  if (!u) return { type: null, raison: "" };
+  const ext = p => (/\.([a-z0-9]+)$/i.exec(p.split(/[?#]/)[0]) || [])[1];
+  const IMG = /^(jpe?g|png|gif|webp|avif)$/i, VID = /^(mp4|webm|ogv)$/i;
+  let m = /^https?:\/\/(?:www\.|m\.)?(?:youtube\.com\/(?:watch\?(?:[^#\s]*&)?v=|shorts\/|embed\/)|youtu\.be\/)([\w-]{11})(?![\w-])/i.exec(u);
+  if (m) return { type: "yt", src: "https://www.youtube-nocookie.com/embed/" + m[1] };
+  if (/^https?:\/\/\S+$/i.test(u)) {
+    const e = ext(u);
+    if (IMG.test(e || "")) return { type: "img", src: u };
+    if (VID.test(e || "")) return { type: "video", src: u };
+    const hote = /^https?:\/\/([^\/?#]+)/i.exec(u)[1].toLowerCase();
+    if (/(^|\.)(drive\.google\.com|docs\.google\.com|facebook\.com|fb\.com|fb\.watch|instagram\.com|tiktok\.com|twitter\.com|x\.com|t\.co)$/.test(hote))
+      return { type: null, raison: "Les liens de partage de ce site ne s'intègrent pas dans la page. Utilisez un lien direct vers un fichier image ou vidéo, ou une vidéo YouTube." };
+    return { type: null, raison: "Lien non reconnu : il doit se terminer par .jpg, .png, .webp, .mp4 ou .webm, ou être une vidéo YouTube." };
+  }
+  if (/^(?![a-z][a-z0-9+.-]*:|\/\/|\/)[^\s]+$/i.test(u) && !/(^|\/)\.\.(\/|$)/.test(u)) {
+    const e = ext(u);
+    if (IMG.test(e || "")) return { type: "img", src: u };
+    if (VID.test(e || "")) return { type: "video", src: u };
+    return { type: null, raison: "Le fichier doit être une image (.jpg, .png, .webp…) ou une vidéo (.mp4, .webm)." };
+  }
+  return { type: null, raison: "Adresse non valide : utilisez https://… ou un chemin comme images/photo1.jpg (sans « .. » ni adresse commençant par /)." };
+}
+function mediaBox(m){
+  if (!m || !m.url) return null;
+  const info = mediaInfo(m.url); if (!info.type) return null;
+  const fig = el("figure", "media"); const alt = m.alt || "Média lié à la question";
+  const indispo = () => { fig.innerHTML = ""; fig.appendChild(el("p", "docnote", "Média indisponible (lien mort ou bloqué).")); if (/^https?:/i.test(info.src)) { const a = el("a", null, "Essayer d'ouvrir le lien"); a.href = info.src; a.target = "_blank"; a.rel = "noopener noreferrer"; fig.appendChild(a); } };
+  if (info.type === "img") { const i = document.createElement("img"); i.alt = alt; i.loading = "lazy"; i.decoding = "async"; i.referrerPolicy = "no-referrer"; i.onerror = indispo; i.src = info.src; fig.appendChild(i); }
+  else if (info.type === "video") { const v = document.createElement("video"); v.controls = true; v.preload = "metadata"; v.playsInline = true; v.setAttribute("aria-label", alt); v.referrerPolicy = "no-referrer"; v.onerror = indispo; v.src = info.src; fig.appendChild(v); }
+  else { const f = document.createElement("iframe"); f.className = "ytframe"; f.title = alt; f.loading = "lazy"; f.allowFullscreen = true; f.setAttribute("allow", "fullscreen; picture-in-picture"); f.setAttribute("referrerpolicy", "strict-origin-when-cross-origin"); f.setAttribute("sandbox", "allow-scripts allow-same-origin allow-presentation"); f.src = info.src; fig.appendChild(f); }
+  if (m.credit) fig.appendChild(el("figcaption", null, "Source : " + m.credit));
+  return fig;
+}
+
 function renderQuiz(){
   const box = $("quiz"); box.innerHTML = "";
   if (quizState.lvl !== state.level) { oublierReponses(); quizState.lvl = state.level; quizState.i = 0; quizState.score = 0; quizState.order = null; quizState.vi = 0; quizState.vscore = 0; }
@@ -939,6 +977,7 @@ function renderAP(wrap){
   const item = QS[apState.i];
   let done = false;
   wrap.appendChild(el("p", "qcount", "Affirmation " + (apState.i + 1) + " / " + QS.length));
+  { const mb = mediaBox(item.media); if (mb) wrap.appendChild(mb); }
   wrap.appendChild(el("h2", "vfstate", item.affirmation));
   const row = el("div", "vfrow"); wrap.appendChild(row);
   const holder = el("div"); wrap.appendChild(holder);
@@ -974,6 +1013,7 @@ function renderVF(wrap){
   const item = VF[quizState.vi];
   quizState.vdone = false;
   wrap.appendChild(el("p", "qcount", "Affirmation " + (quizState.vi + 1) + " / " + VF.length));
+  { const mb = mediaBox(item.media); if (mb) wrap.appendChild(mb); }
   wrap.appendChild(el("h2", "vfstate", item.affirmation));
   const row = el("div", "vfrow"); wrap.appendChild(row);
   const holder = el("div"); wrap.appendChild(holder);
@@ -1014,6 +1054,7 @@ function renderQCM(wrap){
   const item = QZ[quizState.i];
   if (!quizState.order) { quizState.order = shuffle(item.options.map((_, k) => k)); quizState.done = false; }
   wrap.appendChild(el("p", "qcount", "Question " + (quizState.i + 1) + " / " + QZ.length));
+  { const mb = mediaBox(item.media); if (mb) wrap.appendChild(mb); }
   wrap.appendChild(el("h2", null, item.q));
   const list = el("div", "qopts"); wrap.appendChild(list);
   const holder = el("div"); wrap.appendChild(holder);
@@ -1421,8 +1462,9 @@ function renderCas(){
     const card = el("article", "cascard"); card.dataset.titre = c.titre;
     card.appendChild(el("h2", null, c.titre));
     card.appendChild(el("p", "casmeta", (c.type ? c.type + " · " : "") + (c.niveaux ? c.niveaux.join(" · ") : "Tous niveaux") + (c.duree ? " · " + c.duree : "")));
+    { const mb = mediaBox(c.media); if (mb) card.appendChild(mb); }
     card.appendChild(el("p", "cascontexte", c.contexte));
-    if (!c.sansDoc) card.appendChild(el("p", "docnote", "Le contenu d'origine (image ou vidéo) n'est pas reproduit ici" + (c.verdict && c.verdict.r === "Vrai" ? " : votre enseignant le projette ou le fournit, et les articles ci-dessous le montrent." : ", car il diffuse de la fausse information : votre enseignant le projette ou le fournit, et les articles de vérification le montrent en général.")));
+    if (!c.sansDoc && !(c.media && mediaInfo(c.media.url).type)) card.appendChild(el("p", "docnote", "Le contenu d'origine (image ou vidéo) n'est pas reproduit ici" + (c.verdict && c.verdict.r === "Vrai" ? " : votre enseignant le projette ou le fournit, et les articles ci-dessous le montrent." : ", car il diffuse de la fausse information : votre enseignant le projette ou le fournit, et les articles de vérification le montrent en général.")));
     card.appendChild(el("h3", null, "Votre mission"));
     const ol = el("ol");
     c.etapes.forEach(et => {
@@ -2697,6 +2739,7 @@ search.addEventListener("input", renderSources);
     const pl = el("button", "btn", "+ Ajouter un lien"); pl.type = "button"; pl.onclick = () => lien(); const plw = el("div", "full"); plw.appendChild(pl); form.appendChild(plw);
 
     const sl = el("label", "full"); const sc = document.createElement("input"); sc.type = "checkbox"; sc.name = "sansDoc"; sl.appendChild(sc); sl.appendChild(document.createTextNode(" Ce cas n'a pas de contenu d'origine à projeter (masque la note « contenu d'origine non reproduit »)")); sl.style.flexDirection = "row"; sl.style.alignItems = "center"; sl.style.gap = "6px"; form.appendChild(sl);
+    mediaChamps(form, init);
     if (init) { setv(form, "titre", init.titre); setv(form, "r", init.verdict.r); setv(form, "t", init.verdict.t); setv(form, "type", init.type); setv(form, "duree", init.duree); setv(form, "contexte", init.contexte); setv(form, "points", init.corrige.points.join("\n")); sc.checked = !!init.sansDoc; }
     let apercu = null;
     const bAp = el("button", "btn", "👁 Aperçu dans « Cas pratiques »"); bAp.type = "button";
@@ -2719,6 +2762,8 @@ search.addEventListener("input", renderSources);
       if (niv.length < NIVEAUX.length) cas.niveaux = niv;
       if (g("duree")) cas.duree = g("duree");
       if (f.get("sansDoc")) cas.sansDoc = true;
+      const md = lireMedia(form); if (md.erreur) return { erreurs: [md.erreur] };
+      if (md.media) cas.media = md.media;
       cas.contexte = g("contexte");
       cas.etapes = etapes.map(e => { const o = { titre: e.titre, consigne: e.consigne }; if (e.cherche) o.cherche = e.cherche; o.sources = e.sources; return o; });
       cas.corrige = { points, liens };
@@ -2731,6 +2776,7 @@ search.addEventListener("input", renderSources);
       L.push("  { titre: " + q(c.titre) + ", verdict: { r: " + q(c.verdict.r) + ", t: " + q(c.verdict.t) + " }, type: " + q(c.type) + ",");
       const l2 = [c.niveaux ? nivLigne(c.niveaux) : "", c.duree ? "duree: " + q(c.duree) : "", c.sansDoc ? "sansDoc: true" : ""].filter(Boolean).join(", ");
       if (l2) L.push("    " + l2 + ",");
+      if (c.media) L.push("    " + mediaCode(c.media) + ",");
       L.push("    contexte: " + q(c.contexte) + ",");
       L.push("    etapes: [");
       c.etapes.forEach((e, i) => L.push("      { titre: " + q(e.titre) + ", consigne: " + q(e.consigne) + (e.cherche ? ", cherche: " + q(e.cherche) : "") + ", sources: " + JSON.stringify(e.sources) + " }" + (i < c.etapes.length - 1 ? "," : "")));
@@ -2767,6 +2813,29 @@ search.addEventListener("input", renderSources);
     return form;
   }
 
+  /* ===== Média facultatif (champs communs aux trois formulaires) ===== */
+  function mediaChamps(form, init) {
+    form.appendChild(el("h4", "full", "Photo ou vidéo (facultatif)"));
+    aide(form, "Collez un <b>lien direct</b> vers une image (.jpg, .png, .webp), une vidéo (.mp4, .webm) ou une vidéo <b>YouTube</b>, ou le chemin d'un fichier déposé à côté de <code>index.html</code> (ex. <code>images/photo1.jpg</code>). Laissez vide s'il n'y a pas de média.");
+    form.appendChild(lab("Lien ou chemin du média", inp("media_url", "https://… ou images/photo1.jpg"), "full"));
+    form.appendChild(lab("Description du média (pour les personnes qui ne le voient pas ; non affichée, ne donnez pas la réponse)", inp("media_alt", "ex. Photographie d'une rue inondée"), "full"));
+    form.appendChild(lab("Source ou crédit affiché sous le média (facultatif)", inp("media_credit", "ex. Photo : Agence X, 2024"), "full"));
+    const prev = el("div", "full tbmediaprev"); form.appendChild(prev);
+    let sig = "", tempo = null;
+    const maj = () => { const f0 = new FormData(form); const sg = ["media_url", "media_alt", "media_credit"].map(k => (f0.get(k) || "").toString().trim()).join("\u0001"); if (sg === sig) return; sig = sg; prev.innerHTML = ""; const f = new FormData(form); const m = { url: (f.get("media_url") || "").toString().trim(), alt: (f.get("media_alt") || "").toString().trim(), credit: (f.get("media_credit") || "").toString().trim() }; if (!m.url) return; const i = mediaInfo(m.url); if (!i.type) { prev.appendChild(el("p", "tbmsg err", i.raison)); return; } prev.appendChild(el("p", "tbaide", "Aperçu :")); const b = mediaBox(m); if (b) prev.appendChild(b); };
+    form.querySelectorAll("[name^=media_]").forEach(x => { x.addEventListener("change", maj); x.addEventListener("input", () => { clearTimeout(tempo); tempo = setTimeout(maj, 300); }); });   /* l'aperçu se met à jour pendant la saisie : il ne bouge plus au moment où l'on clique sur « Générer » */
+    if (init && init.media) { setv(form, "media_url", init.media.url); setv(form, "media_alt", init.media.alt || ""); setv(form, "media_credit", init.media.credit || ""); maj(); }
+  }
+  function lireMedia(form) {
+    const f = new FormData(form); const g = k => (f.get(k) || "").toString().trim();
+    const url = g("media_url"), alt = g("media_alt"), credit = g("media_credit");
+    if (!url) return (alt || credit) ? { erreur: "Une description ou une source est remplie : indiquez aussi le lien du média, ou videz ces champs." } : { media: null };
+    const i = mediaInfo(url); if (!i.type) return { erreur: "Média : " + i.raison };
+    if (!alt) return { erreur: "Média : décrivez-le en une phrase (accessibilité)." };
+    const media = { url, alt }; if (credit) media.credit = credit; return { media };
+  }
+  const mediaCode = m => "media: { url: " + S(m.url) + ", alt: " + S(m.alt) + (m.credit ? ", credit: " + S(m.credit) : "") + " }";
+
   /* ===== Question vrai ou faux ===== */
   function formVF(init, idx) {
     const form = el("form", "form");
@@ -2775,6 +2844,7 @@ search.addEventListener("input", renderSources);
     form.appendChild(lab("Cette affirmation est…", sel("vrai", [["false", "Fausse"], ["true", "Vraie"]])));
     form.appendChild(lab("Explication donnée après la réponse", area("explication", 3, "", true), "full"));
     form.appendChild(nivBlock(init && init.niveaux));
+    mediaChamps(form, init);
     if (init) { setv(form, "affirmation", init.affirmation); setv(form, "vrai", String(init.vrai)); setv(form, "explication", init.explication); }
     const res = sortie(form, null, "const QUIZ_VF = [", "la dernière question de la liste", init && { repere: "affirmation: " + JSON.stringify(init.affirmation), selection: "<b>toute la question</b> : de <code>{ affirmation:</code> jusqu'à <code>},</code>." }, "QUIZ_VF");
     form.addEventListener("submit", e => {
@@ -2782,8 +2852,8 @@ search.addEventListener("input", renderSources);
       if (!niv.length) return res.erreur("Cochez au moins un niveau.");
       const a = f.get("affirmation").toString().trim();
       if (SNAP.QUIZ_VF.some((x, k) => x.affirmation === a && k !== idx)) return res.erreur("Cette affirmation existe déjà.");
-      const n = nivLigne(niv);
-      res.ok("  { affirmation: " + S(a) + ", vrai: " + f.get("vrai") + (n ? ", " + n : "") + ",\n    explication: " + S(f.get("explication")) + " },", "Code prêt : copiez-le puis collez-le dans le fichier.");
+      const n = nivLigne(niv); const md = lireMedia(form); if (md.erreur) return res.erreur(md.erreur);
+      res.ok("  { affirmation: " + S(a) + ", vrai: " + f.get("vrai") + (n ? ", " + n : "") + ",\n" + (md.media ? "    " + mediaCode(md.media) + ",\n" : "") + "    explication: " + S(f.get("explication")) + " },", "Code prêt : copiez-le puis collez-le dans le fichier.");
     });
     return form;
   }
@@ -2797,6 +2867,7 @@ search.addEventListener("input", renderSources);
     for (let k = 1; k <= 3; k++) form.appendChild(lab("Mauvaise réponse " + k + (k === 1 ? "" : " (facultative)"), inp("o" + k, "", k === 1), "full"));
     form.appendChild(lab("Explication donnée après la réponse", area("explication", 3, "", true), "full"));
     form.appendChild(nivBlock(init && init.niveaux));
+    mediaChamps(form, init);
     if (init) { setv(form, "q", init.q); init.options.slice(0, 4).forEach((o, k) => setv(form, "o" + k, o)); setv(form, "explication", init.explication); }
     const res = sortie(form, null, "const QUIZ = [", "la dernière question de la liste", init && { repere: "q: " + JSON.stringify(init.q), selection: "<b>toute la question</b> : de <code>{ q:</code> jusqu'à <code>},</code>." }, "QUIZ");
     form.addEventListener("submit", e => {
@@ -2805,8 +2876,8 @@ search.addEventListener("input", renderSources);
       const opts = [0, 1, 2, 3].map(k => f.get("o" + k).toString().trim()).filter(Boolean);
       if (new Set(opts).size !== opts.length) return res.erreur("Deux réponses sont identiques.");
       const q = f.get("q").toString().trim(); if (SNAP.QUIZ.some((x, k) => x.q === q && k !== idx)) return res.erreur("Cette question existe déjà.");
-      const n = nivLigne(niv);
-      res.ok("  { q: " + S(q) + (n ? ", " + n : "") + ",\n    options: [" + opts.map(S).join(", ") + "],\n    explication: " + S(f.get("explication")) + " },", "Code prêt : copiez-le puis collez-le dans le fichier.");
+      const n = nivLigne(niv); const md = lireMedia(form); if (md.erreur) return res.erreur(md.erreur);
+      res.ok("  { q: " + S(q) + (n ? ", " + n : "") + ",\n" + (md.media ? "    " + mediaCode(md.media) + ",\n" : "") + "    options: [" + opts.map(S).join(", ") + "],\n    explication: " + S(f.get("explication")) + " },", "Code prêt : copiez-le puis collez-le dans le fichier.");
     });
     return form;
   }
