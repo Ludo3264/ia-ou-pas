@@ -63,9 +63,20 @@
   .form label { display:flex; flex-direction:column; gap:4px; font-size:.85rem; color:var(--muted); }
   .form input, .form select, .form textarea { padding:7px 10px; border:1px solid var(--border); border-radius:8px; background:var(--bg); color:var(--text); font:inherit; font-size:.95rem; }
   .form .full { grid-column:1/-1; }
+  .tbou { margin-top:10px; padding:10px 14px; border:1px solid var(--accent); border-radius:10px; background:color-mix(in srgb, var(--accent) 8%, var(--card)); font-size:.92rem; } .tbou ol { margin:6px 0 0; padding-left:20px; } .tbou li { margin:4px 0; } .tbou code { background:var(--bg); padding:1px 6px; border-radius:5px; }
+  #toolbox .checks { display:flex; flex-wrap:wrap; gap:4px 16px; align-items:center; }
+  #toolbox h4 { margin:12px 0 0; font-size:1rem; } .tbaide { margin:0; color:var(--muted); font-size:.9rem; } .tbtop { margin-top:12px; max-width:420px; }
+  .tbtop label { display:flex; flex-direction:column; gap:4px; font-size:.85rem; color:var(--muted); } .tbtop select { padding:7px 10px; border:1px solid var(--border); border-radius:8px; background:var(--bg); color:var(--text); font:inherit; }
+  .tbet { border:1px solid var(--border); border-radius:10px; padding:10px 12px; margin:0 0 10px; display:grid; gap:8px; min-width:0; }
+  .tbet label, .tbliens, .tbetapes { display:flex; flex-direction:column; gap:4px; } .tbet label { font-size:.85rem; color:var(--muted); }
+  .tbet input, .tbet textarea, .tbl input { padding:7px 10px; border:1px solid var(--border); border-radius:8px; background:var(--bg); color:var(--text); font:inherit; font-size:.95rem; min-width:0; }
+  .tbhead { display:flex; gap:6px; align-items:center; } .tbhead strong { flex:1; } .tbmini { padding:4px 10px; font-size:.85rem; }
+  .tbsrow { display:flex; gap:6px; } .tbsrow input { flex:1; } .tbchips { display:flex; flex-wrap:wrap; gap:6px; }
+  .tbl { display:grid; grid-template-columns:1fr 1fr auto; gap:6px; margin-bottom:6px; } @media (max-width:640px) { .tbl { grid-template-columns:1fr; } }
+  .tbout { width:100%; font-family:ui-monospace,Menlo,Consolas,monospace; font-size:.82rem; padding:8px 10px; border:1px solid var(--border); border-radius:8px; background:var(--bg); color:var(--text); }
+  .tbmsg { margin:8px 0; font-size:.9rem; color:var(--muted); } .tbmsg.err { color:#b42318; font-weight:600; } @media (prefers-color-scheme: dark) { .tbmsg.err { color:#ff9b9b; } }
   .form .checks { flex-direction:row; flex-wrap:wrap; gap:14px; align-items:center; }
   .form .checks label { flex-direction:row; align-items:center; gap:5px; color:var(--text); }
-  #out { font-family:ui-monospace,Menlo,Consolas,monospace; font-size:.82rem; min-height:90px; }
 
   main { margin:20px 0 24px; display:grid; grid-template-columns:repeat(auto-fill,minmax(270px,1fr)); gap:16px; }
   body.proj main { grid-template-columns:repeat(auto-fill,minmax(360px,1fr)); gap:22px; }
@@ -206,7 +217,7 @@
   body.proj .timerbar .t { font-size:2.4rem; }
   @page { size:A4; margin:14mm; }
   @media print {
-    body > *:not(.wrap), .viewer, header, footer, .tools, .topbar, #methode, #addBox, .timerbar, .casbar, .printbtn, .corrige, dialog { display:none !important; }
+    body > *:not(.wrap), .viewer, header, footer, .tools, .topbar, #methode, #toolbox, .timerbar, .casbar, .printbtn, .corrige, dialog { display:none !important; }
     body { background:#fff; color:#000; font-size:12pt; }
     .wrap > *:not(#cas):not(#atelier):not(#jeux):not(.affiche):not(.diplome) { display:none !important; }
     body:not(.printing-jeux) #jeux { display:none !important; }
@@ -412,29 +423,9 @@
   <section class="atelier hide" id="atelier" aria-label="Atelier : fabriquer un faux"></section>
   <section class="jeux hide" id="jeux" aria-label="Jeux"></section>
 
-  <details class="box" id="addBox">
-    <summary>Ajouter une source (génère la ligne à copier dans le fichier)</summary>
-    <form class="form" id="addForm">
-      <label>Nom<input name="nom" required></label>
-      <label>Adresse (URL)<input name="url" type="url" placeholder="https://…" required></label>
-      <label class="full">Description<input name="description"></label>
-      <label>Catégorie<input name="categorie" list="catlist" placeholder="ex. Outils de vérification"></label>
-      <datalist id="catlist"></datalist>
-      <label>Type
-        <select name="type"><option>Jeu</option><option>Outil</option><option>Média</option><option>Formation</option><option>Exemple</option><option>Méthode</option><option>Liste</option></select>
-      </label>
-      <label>Langue
-        <select name="langue"><option>FR</option><option>EN</option><option>FR/EN</option></select>
-      </label>
-      <label>Zone (seulement pour « Médias de fact-checking »)
-        <select name="zone"><option value="">—</option><option value="FR">France (par défaut)</option><option value="INT">International</option></select>
-      </label>
-      <label>Durée estimée<input name="duree" placeholder="ex. 10 min"></label>
-      <div class="full checks" id="nivChecks"></div>
-      <div class="full"><button class="btn" type="submit">Générer la ligne</button></div>
-      <label class="full">Ligne à coller dans la liste SOURCES<textarea id="out" readonly></textarea></label>
-      <div class="full"><button class="btn" type="button" id="copyBtn">Copier</button> <span id="copyMsg" aria-live="polite"></span></div>
-    </form>
+  <details class="box hide" id="toolbox">
+    <summary>🧰 Boîte à outils enseignant : ajouter une source, un cas, une question de quiz (génère le code à coller)</summary>
+    <div id="toolboxBody"></div>
   </details>
 
   <section class="diplome" id="diplome" aria-label="Diplôme de vérificateur">
@@ -672,8 +663,6 @@ function buildFilters(){
   fv.appendChild(makeChip("Toutes les sources", !state.onlyFav, () => { state.onlyFav = false; buildFilters(); render(); }, 0, true));
   fv.appendChild(makeChip("★ Ma sélection (" + favs.size + ")", state.onlyFav, () => { state.onlyFav = true; buildFilters(); render(); }, 0, true));
 
-  $("catlist").innerHTML = "";
-  cats.slice(1).forEach(c => { const o = document.createElement("option"); o.value = c; $("catlist").appendChild(o); });
 }
 
 /* Boutons d'outils avec « ? » (mode d'emploi de l'outil, champ aide dans SOURCES) */
@@ -2541,32 +2530,252 @@ $("btnProj").onclick = e => {
 };
 search.addEventListener("input", renderSources);
 
-/* Formulaire d'ajout */
-const nivChecks = $("nivChecks");
-nivChecks.appendChild(el("span", null, "Niveaux :"));
-NIVEAUX.forEach(n => {
-  const lab = el("label"); const cb = document.createElement("input");
-  cb.type = "checkbox"; cb.value = n; cb.checked = true; lab.appendChild(cb); lab.appendChild(document.createTextNode(" " + n));
-  nivChecks.appendChild(lab);
-});
-$("addForm").addEventListener("submit", e => {
-  e.preventDefault();
-  const f = new FormData($("addForm"));
-  const parts = ["nom", "url", "description", "categorie", "type", "langue"].map(k => k + ": " + JSON.stringify((f.get(k) || "").toString().trim()));
-  const duree = (f.get("duree") || "").toString().trim();
-  if (duree) parts.push("duree: " + JSON.stringify(duree));
-  const zone = (f.get("zone") || "").toString();
-  if (zone === "INT") parts.push("zone: \"INT\"");
-  const checked = [...nivChecks.querySelectorAll("input:checked")].map(c => c.value);
-  if (checked.length && checked.length < NIVEAUX.length) parts.push("niveaux: " + JSON.stringify(checked));
-  $("out").value = "  { " + parts.join(", ") + " },";
-});
-$("copyBtn").onclick = () => {
-  const out = $("out"); if (!out.value) return;
-  out.select();
-  const done = ok => { $("copyMsg").textContent = ok ? "Copié." : "Sélectionné : copiez avec Ctrl+C."; };
-  try { navigator.clipboard.writeText(out.value).then(() => done(true), () => done(false)); } catch (e) { done(false); }
-};
+/* ---------- Boîte à outils enseignant (?prof) : formulaires qui génèrent le code à coller ---------- */
+(function boiteAOutils(){
+  if (!PROF) return;
+  const tb = $("toolbox"); tb.classList.remove("hide");
+  const body = $("toolboxBody");
+  const S = v => JSON.stringify(String(v).trim().replace(/\s+/g, " "));          /* texte JS valide, sur une ligne */
+  const lab = (txt, input, cls) => { const l = el("label", cls); l.appendChild(document.createTextNode(txt)); l.appendChild(input); return l; };
+  const inp = (name, ph, req) => { const i = document.createElement("input"); i.name = name; if (ph) i.placeholder = ph; if (req) i.required = true; return i; };
+  const area = (name, rows, ph, req) => { const t = document.createElement("textarea"); t.name = name; t.rows = rows; if (ph) t.placeholder = ph; if (req) t.required = true; return t; };
+  const sel = (name, opts) => { const s = document.createElement("select"); s.name = name; opts.forEach(o => { const op = document.createElement("option"); op.value = Array.isArray(o) ? o[0] : o; op.textContent = Array.isArray(o) ? o[1] : o; s.appendChild(op); }); return s; };
+  const nivBlock = () => { const d = el("div", "full checks"); d.appendChild(el("span", null, "Niveaux concernés : ")); NIVEAUX.forEach(n => { const l = el("label"); const c = document.createElement("input"); c.type = "checkbox"; c.value = n; c.checked = true; l.appendChild(c); l.appendChild(document.createTextNode(" " + n)); d.appendChild(l); }); return d; };
+  const nivDe = form => [...form.querySelectorAll(".checks input:checked")].map(c => c.value);
+  const nivLigne = n => (n.length && n.length < NIVEAUX.length) ? "niveaux: " + JSON.stringify(n) : "";
+  const SOURCES_NOMS = () => SOURCES.map(s => s.nom);
+
+  /* zone commune : message, résultat, copier */
+  function sortie(form, lien, repere, dernier) {
+    const msg = el("p", "tbmsg"); msg.setAttribute("role", "alert");
+    const out = document.createElement("textarea"); out.readOnly = true; out.rows = 10; out.className = "tbout"; out.setAttribute("aria-label", "Code à coller dans le fichier");
+    const bar = el("div", "full");
+    const go = el("button", "btn", "Générer le code"); go.type = "submit";
+    const cp = el("button", "btn", "Copier"); cp.type = "button";
+    const info = el("span", null, ""); info.setAttribute("aria-live", "polite");
+    cp.onclick = () => { if (!out.value) return; out.select(); const done = ok => { info.textContent = ok ? " Copié." : " Sélectionné : copiez avec Ctrl+C."; }; try { navigator.clipboard.writeText(out.value).then(() => done(true), () => done(false)); } catch (e) { done(false); } };
+    bar.appendChild(go); bar.appendChild(document.createTextNode(" ")); bar.appendChild(cp);
+    if (lien) { bar.appendChild(document.createTextNode(" ")); bar.appendChild(lien); }
+    bar.appendChild(info);
+    const w = el("div", "full"); w.appendChild(msg); w.appendChild(out);
+    /* Où coller : repère à chercher dans le fichier + étapes, affichées une fois le code généré */
+    const ou = el("div", "tbou hide"); ou.setAttribute("aria-label", "Où coller le code");
+    ou.appendChild(el("strong", null, "📍 Où coller ce code ?"));
+    const ol = document.createElement("ol");
+    const li = (html) => { const l = document.createElement("li"); l.innerHTML = html; ol.appendChild(l); return l; };
+    li("Ouvrez <code>index.html</code> dans un éditeur de texte (Bloc-notes, Notepad++, VS Code…), <b>pas Word</b>. Gardez une copie de sauvegarde.");
+    const l2 = li("Faites <b>Ctrl+F</b> et cherchez : <code>" + repere + "</code> ");
+    const cr = el("button", "btn tbmini", "Copier ce repère"); cr.type = "button"; cr.onclick = () => { try { navigator.clipboard.writeText(repere).then(() => { cr.textContent = "Repère copié"; }, () => { cr.textContent = "Copiez-le à la main"; }); } catch (e) { cr.textContent = "Copiez-le à la main"; } }; l2.appendChild(cr);
+    li("Descendez jusqu'à la <b>fin de cette liste</b> : la ligne <code>];</code> qui la ferme. Placez le curseur à la fin de " + dernier + ".");
+    li("Si cette dernière ligne ne se termine pas par une virgule, <b>ajoutez-en une</b>. Appuyez sur Entrée et <b>collez</b> le code.");
+    li("Enregistrez, ouvrez la page pour vérifier que l'ajout s'affiche, puis envoyez <code>index.html</code> sur GitHub.");
+    ou.appendChild(ol); w.appendChild(ou);
+    form.appendChild(bar); form.appendChild(w);
+    return { msg, out, erreur: t => { msg.textContent = t; msg.className = "tbmsg err"; out.value = ""; ou.classList.add("hide"); }, ok: (code, t) => { msg.textContent = t || ""; msg.className = "tbmsg"; out.value = code; ou.classList.remove("hide"); } };
+  }
+  const aide = (form, html) => { const p = el("p", "full tbaide"); p.innerHTML = html; form.appendChild(p); };
+
+  /* ===== Source (lien) ===== */
+  function formSource() {
+    const form = el("form", "form");
+    aide(form, "Remplissez les champs puis cliquez sur <b>Générer le code</b> : l'endroit où le coller s'affiche sous le résultat.");
+    form.appendChild(lab("Nom", inp("nom", "", true)));
+    const u = inp("url", "https://…", true); u.type = "url"; form.appendChild(lab("Adresse (URL)", u));
+    form.appendChild(lab("Description", inp("description", "Une phrase : ce que fait la source, à quoi elle sert", true), "full"));
+    const cat = inp("categorie", "ex. Outils de vérification", true); cat.setAttribute("list", "tbCats");
+    const dlc = document.createElement("datalist"); dlc.id = "tbCats"; [...new Set(SOURCES.map(x => x.categorie).filter(Boolean))].forEach(c => { const o = document.createElement("option"); o.value = c; dlc.appendChild(o); }); form.appendChild(dlc);
+    form.appendChild(lab("Catégorie", cat));
+    form.appendChild(lab("Type", sel("type", ["Jeu", "Outil", "Média", "Formation", "Exemple", "Méthode", "Liste"])));
+    form.appendChild(lab("Langue", sel("langue", ["FR", "EN", "FR/EN"])));
+    form.appendChild(lab("Zone (seulement pour « Médias de fact-checking »)", sel("zone", [["", "—"], ["FR", "France (par défaut)"], ["INT", "International"]])));
+    form.appendChild(lab("Durée estimée", inp("duree", "ex. 10 min")));
+    form.appendChild(nivBlock());
+    const res = sortie(form, null, "const SOURCES = [", "la dernière source de la liste");
+    form.addEventListener("submit", e => {
+      e.preventDefault(); const f = new FormData(form); const g = k => (f.get(k) || "").toString().trim();
+      const niv = nivDe(form); if (!niv.length) return res.erreur("Cochez au moins un niveau.");
+      if (!/^https?:\/\/\S+$/.test(g("url"))) return res.erreur("L'adresse doit commencer par https:// et être complète.");
+      const norm = x => x.toLowerCase().replace(/^https?:\/\/(www\.)?/, "").replace(/\/+$/, "");
+      if (SOURCES.some(x => norm(x.url) === norm(g("url")))) return res.erreur("Cette adresse existe déjà dans la liste des sources.");
+      if (SOURCES.some(x => x.nom === g("nom"))) return res.erreur("Une source porte déjà ce nom (les noms doivent être uniques, les cas pratiques s'y réfèrent).");
+      const parts = ["nom", "url", "description", "categorie", "type", "langue"].map(k => k + ": " + S(g(k)));
+      if (g("duree")) parts.push("duree: " + S(g("duree")));
+      if (g("zone") === "INT") parts.push('zone: "INT"');
+      const n = nivLigne(niv); if (n) parts.push(n);
+      res.ok("  { " + parts.join(", ") + " },", "Code prêt : copiez-le puis collez-le dans le fichier.");
+    });
+    return form;
+  }
+
+  /* ===== Cas pratique ===== */
+  function formCas() {
+    const form = el("form", "form"); form.noValidate = false;
+    aide(form, "Remplissez les champs puis cliquez sur <b>Générer le code</b> : l'endroit où le coller s'affiche sous le résultat. Le bouton <b>Aperçu</b> montre le cas dans la page sans rien enregistrer.");
+    form.appendChild(lab("Titre du cas", inp("titre", "ex. La vidéo du pont", true), "full"));
+    form.appendChild(lab("Verdict", sel("r", ["Faux", "Trompeur", "Vrai"])));
+    form.appendChild(lab("Type de contenu", (() => { const i = inp("type", "ex. Image générée par IA", true); i.setAttribute("list", "tbTypes"); return i; })()));
+    const dl = document.createElement("datalist"); dl.id = "tbTypes"; [...new Set(CAS.map(c => c.type).filter(Boolean))].forEach(t => { const o = document.createElement("option"); o.value = t; dl.appendChild(o); }); form.appendChild(dl);
+    form.appendChild(lab("Durée", inp("duree", "ex. 15-20 min")));
+    form.appendChild(lab("Phrase du verdict (révélée après le vote)", inp("t", "ex. Image générée par IA : …", true), "full"));
+    form.appendChild(nivBlock());
+    form.appendChild(lab("Contexte : ce qui circule, où, quand, combien de vues (sans donner la réponse)", area("contexte", 4, "", true), "full"));
+
+    const etTitre = el("h4", "full", "Étapes de l'enquête"); form.appendChild(etTitre);
+    const etBox = el("div", "full tbetapes"); form.appendChild(etBox);
+    const dlS = document.createElement("datalist"); dlS.id = "tbSources"; SOURCES_NOMS().forEach(n => { const o = document.createElement("option"); o.value = n; dlS.appendChild(o); }); form.appendChild(dlS);
+    function etape(t, c, ch, so) {
+      const d = el("fieldset", "tbet"); const sources = [];
+      const head = el("div", "tbhead");
+      const num = el("strong", null, ""); head.appendChild(num);
+      const mk = (txt, fn, ariaTxt) => { const b = el("button", "btn tbmini", txt); b.type = "button"; b.setAttribute("aria-label", ariaTxt); b.onclick = fn; head.appendChild(b); };
+      mk("↑", () => { if (d.previousElementSibling) etBox.insertBefore(d, d.previousElementSibling); num_(); }, "Monter l'étape");
+      mk("↓", () => { if (d.nextElementSibling) etBox.insertBefore(d.nextElementSibling, d); num_(); }, "Descendre l'étape");
+      mk("Supprimer", () => { d.remove(); num_(); }, "Supprimer l'étape");
+      d.appendChild(head);
+      const it = inp("et_titre", "ex. D'où vient l'image ?"); it.value = t || "";
+      const ic = area("et_consigne", 2, "Ce que doivent faire les élèves"); ic.value = c || "";
+      const ik = inp("et_cherche", "facultatif : 3 à 5 mots à chercher"); ik.value = ch || "";
+      d.appendChild(lab("Titre de l'étape", it)); d.appendChild(lab("Consigne", ic)); d.appendChild(lab("Mots à chercher (facultatif)", ik));
+      const chips = el("div", "tbchips"); const is = inp("et_src", "Tapez le nom d'un outil de la liste"); is.setAttribute("list", "tbSources");
+      const redraw = () => { chips.innerHTML = ""; sources.forEach((s, k) => { const b = el("button", "chip", s + " ✕"); b.type = "button"; b.setAttribute("aria-label", "Retirer " + s); b.onclick = () => { sources.splice(k, 1); redraw(); }; chips.appendChild(b); }); };
+      const add = () => { const v = is.value.trim(); if (!v) return; const nom = SOURCES_NOMS().find(n => n === v); if (!nom) { is.setCustomValidity("Ce nom n'existe pas dans la liste SOURCES : choisissez-le dans les suggestions."); is.reportValidity(); is.setCustomValidity(""); return; } if (!sources.includes(nom)) sources.push(nom); is.value = ""; redraw(); };
+      is.addEventListener("keydown", e => { if (e.key === "Enter") { e.preventDefault(); add(); } });
+      const ab = el("button", "btn tbmini", "Ajouter l'outil"); ab.type = "button"; ab.onclick = add;
+      const srow = el("div", "tbsrow"); srow.appendChild(is); srow.appendChild(ab);
+      const sl = el("label"); sl.appendChild(document.createTextNode("Outils proposés (boutons)")); sl.appendChild(srow);
+      d.appendChild(sl); d.appendChild(chips);
+      (so || []).forEach(s => { if (SOURCES_NOMS().includes(s)) sources.push(s); }); redraw();
+      d._lire = () => ({ titre: it.value.trim(), consigne: ic.value.trim(), cherche: ik.value.trim(), sources: sources.slice() });
+      etBox.appendChild(d); return d;
+    }
+    function num_() { [...etBox.children].forEach((d, i) => { d.querySelector(".tbhead strong").textContent = "Étape " + (i + 1); }); }
+    etape("Observer", "Que montre exactement le contenu ?", "", []);
+    etape("D'où vient le contenu ?", "Faites une recherche d'image inversée : où et quand est-il apparu pour la première fois ?", "", ["Google Lens", "TinEye"]);
+    etape("Conclure", "Vrai, faux ou trompeur ? Pourquoi ?", "", []);
+    num_();
+    const plus = el("button", "btn", "+ Ajouter une étape"); plus.type = "button"; plus.onclick = () => { etape("", "", "", []); num_(); }; const pw = el("div", "full"); pw.appendChild(plus); form.appendChild(pw);
+
+    form.appendChild(el("h4", "full", "Corrigé (visible seulement avec ?prof)"));
+    form.appendChild(lab("Points du corrigé : un point par ligne. 1re ligne = matériel à préparer (capture à projeter…), puis verdict, ce qui était vrai/faux, question pour discuter", area("points", 7, "Matériel : …\nVerdict : …\nCe qui était vrai et ce qui était faux : …\nPour discuter : …", true), "full"));
+    form.appendChild(el("h4", "full", "Sources de vérification (articles de médias fiables, 2 minimum conseillées)"));
+    const lkBox = el("div", "full tbliens"); form.appendChild(lkBox);
+    function lien(n, u) { const r = el("div", "tbl"); const a = inp("l_nom", "Média : titre de l'article"); a.value = n || ""; const b = inp("l_url", "https://…"); b.type = "url"; b.value = u || ""; const x = el("button", "btn tbmini", "Supprimer"); x.type = "button"; x.setAttribute("aria-label", "Supprimer ce lien"); x.onclick = () => r.remove(); r.appendChild(a); r.appendChild(b); r.appendChild(x); lkBox.appendChild(r); }
+    lien(); lien();
+    const pl = el("button", "btn", "+ Ajouter un lien"); pl.type = "button"; pl.onclick = () => lien(); const plw = el("div", "full"); plw.appendChild(pl); form.appendChild(plw);
+
+    let apercu = null;
+    const bAp = el("button", "btn", "👁 Aperçu dans « Cas pratiques »"); bAp.type = "button";
+    const res = sortie(form, bAp, "const CAS = [", "le dernier cas de la liste (l'accolade fermante <code>}</code>)");
+
+    function lire() {
+      const f = new FormData(form); const erreurs = [];
+      const g = k => (f.get(k) || "").toString().trim();
+      const etapes = [...etBox.children].map(d => d._lire());
+      etapes.forEach((e, i) => { if (!e.titre || !e.consigne) erreurs.push("Étape " + (i + 1) + " : titre et consigne obligatoires."); });
+      if (!etapes.length) erreurs.push("Ajoutez au moins une étape.");
+      const points = g("points").split(/\n+/).map(x => x.trim()).filter(Boolean);
+      const liens = [...lkBox.children].map(r => { const i = r.querySelectorAll("input"); return { nom: i[0].value.trim(), url: i[1].value.trim() }; }).filter(l => l.nom || l.url);
+      liens.forEach((l, i) => { if (!l.nom || !/^https?:\/\/\S+$/.test(l.url)) erreurs.push("Lien " + (i + 1) + " : nom et adresse complète (https://…) obligatoires."); });
+      if (!liens.length) erreurs.push("Ajoutez au moins une source de vérification avec son adresse.");
+      const niv = nivDe(form); if (!niv.length) erreurs.push("Cochez au moins un niveau.");
+      const titre = g("titre"); if (CAS.some(c => c.titre === titre && !c.__apercu)) erreurs.push("Un cas porte déjà ce titre.");
+      if (erreurs.length) return { erreurs };
+      const cas = { titre, verdict: { r: g("r"), t: g("t") }, type: g("type") };
+      if (niv.length < NIVEAUX.length) cas.niveaux = niv;
+      if (g("duree")) cas.duree = g("duree");
+      cas.contexte = g("contexte");
+      cas.etapes = etapes.map(e => { const o = { titre: e.titre, consigne: e.consigne }; if (e.cherche) o.cherche = e.cherche; o.sources = e.sources; return o; });
+      cas.corrige = { points, liens };
+      const avert = []; if (liens.length < 2) avert.push("une seule source de vérification : deux sont conseillées");
+      const ctx = cas.contexte.toLowerCase(); if (/\b(faux|fake|truqu|deepfake|généré par ia|générée par ia)\b/.test(ctx)) avert.push("le contexte semble donner la réponse : relisez-le");
+      return { cas, avert };
+    }
+    function code(c) {
+      const L = []; const q = S;
+      L.push("  { titre: " + q(c.titre) + ", verdict: { r: " + q(c.verdict.r) + ", t: " + q(c.verdict.t) + " }, type: " + q(c.type) + ",");
+      const l2 = [c.niveaux ? nivLigne(c.niveaux) : "", c.duree ? "duree: " + q(c.duree) : ""].filter(Boolean).join(", ");
+      if (l2) L.push("    " + l2 + ",");
+      L.push("    contexte: " + q(c.contexte) + ",");
+      L.push("    etapes: [");
+      c.etapes.forEach((e, i) => L.push("      { titre: " + q(e.titre) + ", consigne: " + q(e.consigne) + (e.cherche ? ", cherche: " + q(e.cherche) : "") + ", sources: " + JSON.stringify(e.sources) + " }" + (i < c.etapes.length - 1 ? "," : "")));
+      L.push("    ],");
+      L.push("    corrige: {");
+      L.push("      points: [");
+      c.corrige.points.forEach((p, i) => L.push("        " + q(p) + (i < c.corrige.points.length - 1 ? "," : "")));
+      L.push("      ],");
+      L.push("      liens: [");
+      c.corrige.liens.forEach((l, i) => L.push("        { nom: " + q(l.nom) + ", url: " + q(l.url) + " }" + (i < c.corrige.liens.length - 1 ? "," : "")));
+      L.push("      ]");
+      L.push("    } },");
+      return L.join("\n");
+    }
+    form.addEventListener("submit", e => {
+      e.preventDefault(); const r = lire();
+      if (r.erreurs) return res.erreur(r.erreurs.join(" "));
+      res.ok(code(r.cas), r.avert.length ? "À vérifier : " + r.avert.join(" ; ") + "." : "Code prêt : copiez-le puis collez-le dans le fichier.");
+    });
+    bAp.onclick = () => {
+      const r = lire(); if (r.erreurs) return res.erreur(r.erreurs.join(" "));
+      if (apercu) { const k = CAS.indexOf(apercu); if (k >= 0) CAS.splice(k, 1); }
+      apercu = JSON.parse(JSON.stringify(r.cas)); apercu.__apercu = true; apercu.titre = r.cas.titre; CAS.push(apercu);
+      state.view = "cas"; if (state.level !== "Tous" && apercu.niveaux && !apercu.niveaux.includes(state.level)) state.level = "Tous";
+      buildFilters(); render();
+      const c = [...document.querySelectorAll(".cascard")].find(x => x.dataset.titre === apercu.titre);
+      if (c) { c.classList.add("flash"); try { c.scrollIntoView({ behavior: "smooth", block: "center" }); } catch (e2) {} }
+      res.msg.textContent = "Aperçu affiché dans « Cas pratiques » (rien n'est enregistré : rechargez la page pour l'effacer)."; res.msg.className = "tbmsg";
+    };
+    return form;
+  }
+
+  /* ===== Question vrai ou faux ===== */
+  function formVF() {
+    const form = el("form", "form");
+    aide(form, "Remplissez les champs puis cliquez sur <b>Générer le code</b> : l'endroit où le coller s'affiche sous le résultat.");
+    form.appendChild(lab("Affirmation", area("affirmation", 2, "ex. Une image très partagée est forcément vraie.", true), "full"));
+    form.appendChild(lab("Cette affirmation est…", sel("vrai", [["false", "Fausse"], ["true", "Vraie"]])));
+    form.appendChild(lab("Explication donnée après la réponse", area("explication", 3, "", true), "full"));
+    form.appendChild(nivBlock());
+    const res = sortie(form, null, "const QUIZ_VF = [", "la dernière question de la liste");
+    form.addEventListener("submit", e => {
+      e.preventDefault(); const f = new FormData(form); const niv = nivDe(form);
+      if (!niv.length) return res.erreur("Cochez au moins un niveau.");
+      const a = f.get("affirmation").toString().trim();
+      if (QUIZ_VF.some(x => x.affirmation === a)) return res.erreur("Cette affirmation existe déjà.");
+      const n = nivLigne(niv);
+      res.ok("  { affirmation: " + S(a) + ", vrai: " + f.get("vrai") + (n ? ", " + n : "") + ",\n    explication: " + S(f.get("explication")) + " },", "Code prêt : copiez-le puis collez-le dans le fichier.");
+    });
+    return form;
+  }
+
+  /* ===== Question à choix multiples ===== */
+  function formQCM() {
+    const form = el("form", "form");
+    aide(form, "Saisissez la <b>bonne réponse en premier</b> : la page mélange l'ordre des réponses à chaque affichage. Cliquez ensuite sur <b>Générer le code</b> : l'endroit où le coller s'affiche sous le résultat.");
+    form.appendChild(lab("Question", area("q", 2, "", true), "full"));
+    form.appendChild(lab("✔ Bonne réponse", inp("o0", "", true), "full"));
+    for (let k = 1; k <= 3; k++) form.appendChild(lab("Mauvaise réponse " + k + (k === 1 ? "" : " (facultative)"), inp("o" + k, "", k === 1), "full"));
+    form.appendChild(lab("Explication donnée après la réponse", area("explication", 3, "", true), "full"));
+    form.appendChild(nivBlock());
+    const res = sortie(form, null, "const QUIZ = [", "la dernière question de la liste");
+    form.addEventListener("submit", e => {
+      e.preventDefault(); const f = new FormData(form); const niv = nivDe(form);
+      if (!niv.length) return res.erreur("Cochez au moins un niveau.");
+      const opts = [0, 1, 2, 3].map(k => f.get("o" + k).toString().trim()).filter(Boolean);
+      if (new Set(opts).size !== opts.length) return res.erreur("Deux réponses sont identiques.");
+      const q = f.get("q").toString().trim(); if (QUIZ.some(x => x.q === q)) return res.erreur("Cette question existe déjà.");
+      const n = nivLigne(niv);
+      res.ok("  { q: " + S(q) + (n ? ", " + n : "") + ",\n    options: [" + opts.map(S).join(", ") + "],\n    explication: " + S(f.get("explication")) + " },", "Code prêt : copiez-le puis collez-le dans le fichier.");
+    });
+    return form;
+  }
+
+  const types = [["source", "Une source (un lien)", formSource], ["cas", "Un cas pratique", formCas], ["vf", "Une question vrai ou faux", formVF], ["qcm", "Une question à choix multiples (QCM)", formQCM]];
+  const chooser = sel("gabarit", types.map(t => [t[0], t[1]]));
+  const top = el("div", "tbtop"); top.appendChild(lab("Que voulez-vous créer ?", chooser)); body.appendChild(top);
+  const zone = el("div"); body.appendChild(zone);
+  const montre = () => { zone.innerHTML = ""; zone.appendChild(types.find(t => t[0] === chooser.value)[2]()); };
+  chooser.onchange = montre; montre();
+})();
 
 $("foot").textContent = "Liens testés le " + DERNIERE_VERIFICATION + " (certains sites bloquent les tests automatiques et se vérifient à la main). Les durées sont des estimations.";
 
