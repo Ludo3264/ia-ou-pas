@@ -2367,6 +2367,10 @@ function goToCase(titre){
 }
 
 /* ---------- Démarrer en 5 minutes (enseignant) ---------- */
+function lienModeEmploi(){
+  const p = el("p", "tbaide"); const a = el("a", null, "📖 Ouvrir le mode d'emploi complet"); a.href = "MODE-D-EMPLOI.html"; a.target = "_blank"; a.rel = "noopener";
+  p.appendChild(a); p.appendChild(document.createTextNode(" (nouvel onglet ; le fichier doit être déposé à côté de index.html)")); return p;
+}
 function demarrerBox(){
   const d = el("details", "box"); d.id = "demarrer";
   d.appendChild(el("summary", null, "Démarrer en 5 minutes (enseignant)"));
@@ -2378,7 +2382,7 @@ function demarrerBox(){
     "Le jour même : mode projection, QR code pour que les élèves ouvrent la page sur téléphone, puis le chronomètre.",
     "Ne projetez jamais l'adresse qui se termine par ?prof : elle montre les corrigés."
   ].forEach(t => ol.appendChild(el("li", null, t)));
-  d.appendChild(ol); return d;
+  d.appendChild(ol); d.appendChild(lienModeEmploi()); return d;
 }
 
 /* ---------- Visionneuse d'image (fichier local, rien n'est envoyé en ligne) ---------- */
@@ -2808,6 +2812,7 @@ search.addEventListener("input", renderSources);
   const mode = sel("mode", [["ajouter", "Ajouter un nouvel élément"], ["modifier", "Modifier un élément existant"]]);
   const chooser = sel("gabarit", types.map(t => [t[0], t[1]]));
   const choixEl = sel("element", []);
+  body.appendChild(lienModeEmploi());
   const top = el("div", "tbtop"); top.appendChild(lab("Que voulez-vous faire ?", mode)); top.appendChild(lab("Sur quoi ?", chooser));
   const lEl = lab("Quel élément modifier ?", choixEl); lEl.classList.add("hide"); top.appendChild(lEl); body.appendChild(top);
   const zone = el("div"); body.appendChild(zone);

@@ -1,0 +1,229 @@
+<!DOCTYPE html>
+<html lang="fr"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Mode d'emploi : Info ou intox ?</title>
+<style>
+ body{font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;max-width:820px;margin:0 auto;padding:24px 18px 60px;line-height:1.55;color:#1d2433;background:#fff}
+ h1{margin:0 0 4px} h2{margin:34px 0 8px;padding-top:10px;border-top:2px solid #e3e7ef} h3{margin:20px 0 4px}
+ .sous{color:#566074;margin:0 0 20px}
+ code,pre{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:.88rem}
+ code{background:#eef1f8;padding:1px 6px;border-radius:5px}
+ pre{background:#f4f6fb;border:1px solid #e3e7ef;border-radius:8px;padding:12px 14px;overflow-x:auto;white-space:pre-wrap;word-break:break-word}
+ .att{border-left:4px solid #e0a100;background:#fff7e0;padding:8px 14px;border-radius:6px;margin:12px 0}
+ .ok{border-left:4px solid #3b9b5b;background:#eaf7ee;padding:8px 14px;border-radius:6px;margin:12px 0}
+ table{border-collapse:collapse;width:100%;margin:10px 0} td,th{border:1px solid #e3e7ef;padding:6px 10px;text-align:left;vertical-align:top} th{background:#f4f6fb}
+ nav{background:#f4f6fb;border-radius:10px;padding:10px 20px;margin-bottom:10px} nav li{margin:2px 0}
+ @media print{h2{page-break-after:avoid} pre,.att,.ok{page-break-inside:avoid}}
+</style></head><body>
+
+<h1>Info ou intox ? : mode d'emploi</h1>
+<p class="sous">Utiliser la page en atelier, y ajouter des sources et des cas, la mettre en ligne et la tenir à jour.</p>
+
+<nav><ol>
+<li><a href="#a">Les fichiers</a></li>
+<li><a href="#b">Utiliser la page en atelier</a></li>
+<li><a href="#c">Ajouter une source (lien)</a></li>
+<li><a href="#d">Ajouter un cas pratique (une infox)</a></li>
+<li><a href="#e">Ajouter une question au quiz</a></li>
+<li><a href="#f">Mettre en ligne sur GitHub et mettre à jour</a></li>
+<li><a href="#g">Vérifier que les liens fonctionnent</a></li>
+<li><a href="#h">En cas de problème</a></li>
+</ol></nav>
+
+<h2 id="a">1. Les fichiers</h2>
+<table>
+<tr><th>Fichier</th><th>À quoi il sert</th></tr>
+<tr><td><code>index.html</code></td><td>La page complète, <b>la seule à modifier</b> et à mettre sur GitHub.</td></tr>
+<tr><td><code>verifier-liens.py</code></td><td>Teste tous les liens de la page (voir partie 7).</td></tr>
+<tr><td><code>MODE-D-EMPLOI.html</code></td><td>Ce document.</td></tr>
+</table>
+<p>Tout est dans un seul fichier : pas de serveur, pas d'installation. Il s'ouvre en double-cliquant dessus, même sans internet (sauf pour ouvrir les liens eux-mêmes).</p>
+
+<h2 id="b">2. Utiliser la page en atelier</h2>
+<ul>
+<li><b>Niveau</b> : choisissez Collège, Lycée, BTS ou <b>Adultes</b> en haut. Les sources, séances, cas et verdicts se filtrent. Le niveau « Adultes » propose une séance d'1 h sans outil à installer, 6 cas (dont le cas « Vrai » des aurores boréales et un cas d'hameçonnage : un faux mail des impôts), et les sources les plus simples à utiliser. Pour y ajouter une source, un cas ou une question, ajoutez <code>"Adultes"</code> dans son champ <code>niveaux</code> (une source ou une question sans ce champ est déjà proposée à tous).</li>
+<li><b>Séances d'1 h</b> : un déroulé par niveau. Le bouton <i>Chrono</i> à côté d'une étape lance un compte à rebours avec un bip ; <i>Lancer toute la séance</i> enchaîne les étapes. Les boutons <i>📋 Cas : …</i> ouvrent directement le cas pratique correspondant. Avec <code>?prof</code>, chaque séance a aussi une <b>fiche animateur</b> (matériel, déroulé conseillé, phrases utiles, questions de débrief, trace écrite, erreurs à éviter) : ce sont des suggestions à adapter à votre classe.</li>
+<li><b>Cas pratiques</b> : les infox à enquêter, étape par étape. Chaque étape propose les <b>mots à chercher</b> avec trois boutons : <i>🔎 Google</i> (recherche libre), <i>🔎 Vérificateurs français</i> (une seule recherche dans 10 sites : AFP Factuel, Les Décodeurs, franceinfo, 20 Minutes, TF1 info, Le Figaro, Libération, Défacto, Les Surligneurs, Les Observateurs) et <i>🔎 Vérificateurs internationaux</i> (11 sites : Reuters, BBC Verify, AFP Fact Check, Full Fact, Snopes, PolitiFact, Lead Stories, Africa Check, Science Feedback, RTBF, Radio-Canada). À côté de chaque outil, le bouton <b>« ? »</b> explique comment s'en servir. Le bouton <i>Fiche à imprimer</i> donne une fiche à remplir. <i>Cas surprise</i> en choisit un au hasard. L'encadré <i>Astuces pour bien chercher</i> explique les bons gestes de recherche (niveau de base, puis « Aller plus loin » pour le lycée et le BTS).</li>
+<li><b>Le contenu d'origine d'une infox</b> (image ou vidéo) n'est volontairement pas dans la page, car il diffuse la fausse information. Vous le projetez ou le fournissez : sous <code>?prof</code>, la première ligne du corrigé de chaque cas indique le matériel à préparer.</li>
+<li><b>Verdict</b> : un cas s'affiche, la classe vote à main levée vrai, faux ou trompeur, puis vous cliquez sur le choix de la majorité.</li>
+<li><b>Quiz</b> : vrai ou faux, et QCM, <b>filtrés par niveau</b> (Collège, Lycée, BTS, Adultes). Les bonnes réponses font monter le badge de chaque élève (enregistré sur son appareil). Seule la <b>première réponse</b> à chaque question compte pour le score : se tromper puis recommencer ne rapporte rien. « Remettre à zéro » efface le score, les réponses mémorisées et aussi les scores « avant » du test avant / après.</li>
+<li><b>Afficher une image</b> (boutons « Outils de l'animateur » en haut et dans chaque cas) : ouvre une image de <b>votre ordinateur</b> en plein écran (choisir un fichier, glisser-déposer ou Ctrl+V). Rien n'est envoyé en ligne. Échap pour fermer. C'est ainsi que vous projetez la capture d'écran d'une infox.</li>
+<li><b>Affiche « Avant de partager : 4 réflexes »</b> : dans l'encadré « La méthode en 4 questions », le bouton <i>Imprimer l'affiche (A4)</i> prépare une affiche pour la classe.</li>
+<li><b>Verdict et confettis</b> : après le vote, un compte à rebours « 3, 2, 1 » précède la réponse ; une bonne réponse (et un score d'au moins 80 % en fin de quiz) déclenche des confettis. Les confettis et le compte à rebours sont désactivés pour les personnes qui ont réduit les animations dans leur système.</li>
+<li><b>Mode projection</b> (bouton en haut de la page) : agrandit l'ensemble du texte de 25 % pour la classe ; un second clic revient à la taille normale.</li>
+<li><b>Jeux</b> (onglet « Jeux ») : six jeux sur le thème de la page, jouables sur téléphone, ordinateur ou projetés. Ils <b>ne comptent pas</b> dans le score ni dans le diplôme, et rien n'est enregistré. Tout est dans <code>index.html</code>, sans connexion.
+<ul>
+<li><b>Mots croisés</b> : la grille est <b>générée à chaque fois</b> (bouton « Nouvelle grille ») à partir d'une banque de 20 mots de base et de 38 mots au total, avec une disposition et des mots différents. Deux niveaux : grille facile (par défaut au niveau Collège) et grille complète (autres niveaux). On touche une case et on écrit avec le clavier de l'ordinateur ou le <b>clavier à l'écran</b> (indice et clavier restent affichés sur téléphone). Boutons : <i>Vérifier</i> (lettres fausses en rouge), <i>Révéler ce mot</i>, <i>Tout révéler</i>, <i>Effacer tout</i>, <i>Imprimer la grille vide</i>. Avec <code>?prof</code> s'ajoute <i>Imprimer le corrigé</i>.</li>
+<li><b>Mots fléchés</b> : une grille avec les définitions dans les cases, tirée au hasard parmi 9 grilles préparées (bouton « Nouvelle grille »). Même fonctionnement. Sur téléphone, la grille se fait défiler latéralement ; la liste des définitions est aussi sous la grille.</li>
+<li><b>Textes à trous</b> : cinq textes (les 4 questions, vérifier une image, un message reçu, les pièges de la pensée, un article de presse). On touche un mot de la banque pour le placer dans le trou actif, et on touche un trou rempli pour le vider. <i>Vérifier</i> colore juste et faux ; <i>Voir la correction</i> remplit tout.</li>
+<li><b>Relier</b> : six mots tirés au hasard (au niveau Collège, parmi les 20 mots de base), à relier à leur définition. « Nouvelle série » en tire d'autres.</li>
+<li><b>Remettre en ordre</b> : quatre séries d'étapes, reprises du texte de l'onglet « Je vérifie… » (image, message, article) et du déroulé de l'atelier « fabriquer un faux ». On touche les étapes dans l'ordre. Si vous modifiez ces textes, le jeu suit automatiquement.</li>
+<li><b>Mots mêlés</b> : une grille nouvelle à chaque fois (10 × 10 au niveau Collège, 12 × 12 sinon, avec des mots à l'envers). On touche la première puis la dernière lettre d'un mot. <i>Mode défi</i> remplace la liste des mots par leurs définitions.</li>
+</ul>
+Les définitions sont rédigées pour cette page à partir de son contenu : relisez-les une fois. Pour modifier les mots, les définitions ou les textes : constantes <code>JEUX_DEF</code>, <code>JEUX_BASE</code>, <code>JEUX_PLUS</code> et <code>JEUX_TROUS</code> dans <code>index.html</code>. Pour ajouter un mot aux mots croisés, aux mots mêlés ou au jeu « relier » : écrivez-le en majuscules sans accent dans <code>JEUX_BASE</code> ou <code>JEUX_PLUS</code>, ajoutez sa définition dans <code>JEUX_DEF</code> et, si besoin, son affichage accentué dans <code>JEUX_AFF</code>. Les 9 grilles de fléchés (<code>JEUX_GRILLES</code>) sont fixes et contrôlées par programme : <b>ne les modifiez pas à la main</b> (une lettre déplacée casserait les croisements).</li>
+<li><b>Comment c'est fake ?</b> (<code>commentcestfake.org</code>) : jeu en ligne imaginé et créé par Lacq-Odyssée (CCSTI Pyrénées-Atlantiques et Landes), le Réseau Cyber-base de la communauté de communes de Lacq-Orthez et la médiatrice numérique du Pays basque (crédits du site), financé par La Fibre64, ajouté dans les sources (catégorie « S'entraîner ») et mis en avant par une vignette en haut des onglets « Fabriquer un faux » et « Jeux ». Ont été vérifiés : la description du site (repérer et démonter des fausses infos, puis créer sa propre fausse vidéo) et ses crédits : jouez-y une fois avant la séance pour savoir combien de temps il prend et à quel niveau il convient.</li>
+<li><b>Fabriquer un faux</b> (onglet « Fabriquer un faux ») : un atelier d'environ 55 min où les élèves fabriquent un faux <b>inoffensif et fictif</b>, l'échangent, enquêtent sur celui qu'ils reçoivent, puis révèlent les ficelles utilisées. La page donne les règles à lire à voix haute, le déroulé, des formats adaptés au niveau choisi (Collège, Lycée, BTS, Adultes ; sans niveau choisi, ceux du Lycée), la liste des ficelles, les 4 questions de l'enquêteur, et deux fiches à imprimer (<i>fabricant</i> et <i>enquêteur</i>, bouton « Imprimer cette fiche »). Avec <code>?prof</code>, une fiche animateur s'ajoute. Règles à faire respecter : sujet inventé (jamais une personne, une marque, un média ou un événement réels), rien n'est publié ni partagé, mention « FAUX : exercice » au dos, pas de visage d'élève. Relisez chaque production avant l'échange. <b>Simulateur d'article</b> (encadré « 🛠 Simulateur : fabriquer un faux article réaliste ») : on choisit un style (site d'actualité ou journal papier à deux colonnes) et on remplit nom du média inventé, rubrique, titre, chapô, auteur, lieu, date de publication, date de mise à jour, texte, photo (prise sur l'appareil), légende, crédit photo, sources et mentions légales. <b>Un champ laissé vide n'apparaît pas</b> : c'est voulu, l'absence d'une mention est un indice à discuter. Le résultat se télécharge en image (PNG) ou s'imprime, et porte toujours un bandeau « FAUX : exercice pédagogique » et un filigrane « FAUX » que l'on ne peut pas retirer. Les boutons restent grisés tant que la case « tout est inventé » n'est pas cochée, et la page refuse une liste de noms de médias réels connus (cette liste est limitée : relisez toujours). La photo et le texte ne quittent pas l'appareil. « Charger un exemple fictif » remplit tout pour une démonstration. Un encadré « Les mentions à vérifier sur un article » résume les indices (média, mentions légales, auteur, dates, chapô, photo, sources, lieu) ; ce sont des indices à croiser, pas des preuves. Pour modifier les listes ou le rendu : constantes <code>ATELIER_MENTIONS</code>, <code>FAUX_PARTOUT</code>, <code>FAUX_MEDIA</code> et fonction <code>fauxMise</code> dans <code>index.html</code>. Les formats et le déroulé sont des suggestions pédagogiques, pas des contenus vérifiés : adaptez-les à votre groupe. Pour modifier le texte : constante <code>ATELIER</code> dans <code>index.html</code>.</li>
+<li><b>Test avant / après</b> (onglet Quiz, bouton « Test avant / après ») : cinq affirmations, les mêmes (ce sont les 5 premières du « Vrai ou faux »), à faire <b>au début</b> puis <b>à la fin</b> d'un atelier ou d'un parcours de séances, pas à la suite du quiz. Le premier passage enregistre le score « avant » sur l'appareil (corrections non affichées) ; le second affiche « avant → après » avec les explications. « Nouveau test avant / après » efface le score enregistré. Les bonnes réponses comptent aussi dans le score général. Sur un seul appareil projeté, la classe répond à main levée.</li>
+<li><b>Diplôme</b> : le bouton <i>🎓 Diplôme</i> (en haut de la page) ouvre une fenêtre : on tape un prénom, l'aperçu se met à jour. On peut <b>télécharger l'image</b> (PNG), qui se garde sur un téléphone, l'<b>afficher en grand</b> pour la projeter en classe, ou l'<b>imprimer / enregistrer en PDF</b> avec la fonction d'impression du navigateur. Le niveau affiché est celui de l'appareil utilisé et le prénom reste sur cet appareil : pour que chaque élève ait son propre diplôme, il l'ouvre sur son téléphone.</li>
+<li><b>Duel Hive (avec <code>?prof</code>)</b> : le bouton « ⚔ Duel : la classe contre Hive », en haut de la page, rappelle les 4 étapes (vote de la classe, score de Hive, comparaison). Testez l'image avant la séance : le résultat d'un détecteur n'est jamais garanti.</li>
+<li><b>Fiche animateur (avec <code>?prof</code>)</b> : l'encadré « Droits et éthique des images » rappelle de ne pas utiliser de visage d'élève ni d'image d'une victime réelle, et de ne pas copier une photo de presse sans en connaître les droits. Chaque corrigé indique que le cas a été rédigé en décembre 2026 : relisez liens, faits et dates avant l'atelier.</li>
+<li><b>Démarrer en 5 minutes</b> : avec <code>?prof</code>, un encadré en haut de la page résume la préparation d'un atelier.</li>
+<li><b>Je vérifie…</b> : la marche à suivre selon ce qu'on veut vérifier (image, vidéo, article, message, site, chiffre), avec les outils et leur « ? », puis les astuces de recherche et six pièges de la pensée à discuter en fin de séance.</li>
+<li><b>Sources</b> : les sites de vérification (Les Décodeurs, franceinfo, AFP Factuel…) sont des <b>sources à connaître</b> : leur lien ouvre la page d'accueil du média, pas la vérification d'un cas. Pour vérifier un contenu, on utilise les boutons de recherche des cas. Les cartes qui ont un mode d'emploi ont un repli « Comment l'utiliser ? ».</li>
+<li><b>Détecteurs d'IA</b> (catégorie « Détecteurs ») : <b>Hive AI Detector</b> existe en version en ligne (déposer une image, sans installation) et en extension Chrome (clic droit sur une image, un texte ou une vidéo). Dans tous les cas, le pourcentage est <b>un indice, jamais une preuve</b> : Hive s'est trompé dans les deux sens sur des vidéos réelles (cas « Dogs Choose Humans » et question du quiz). Les sources marquées <i>à tester</i> n'ont pas été ouvertes une à une : testez-les avant l'atelier. <b>Vérificateur de contenus IA de TikTok</b> (novembre 2026) : il ne reconnaît que les contenus créés avec les outils de TikTok ou de ByteDance (ou portant des « Content Credentials »), donc un résultat négatif ne prouve rien ; c'est un bon exemple des limites d'un détecteur. L'adresse vient de l'article d'Euronews : testez-la avant la séance.</li>
+<li><b>Listes d'Ask Vera</b> (catégorie « Outils de vérification ») : deux listes Notion, les sites de fact-checking et les médias de référence utilisés par Ask Vera. Ce sont les choix de leurs auteurs : un point de départ, pas une preuve. Elles ne servent pas aux boutons de recherche.</li>
+<li><b>Repère le Faux</b> (catégorie « S'entraîner ») : jeu en ligne conçu pour le collège, utile pour s'entraîner après un cas.</li>
+<li><b>Mode projection</b> : agrandit tout pour le vidéoprojecteur. <b>QR code</b> : affiche un QR à scanner pour ouvrir la page sur téléphone.</li>
+</ul>
+<div class="ok"><b>Corrigés (enseignant)</b> : ajoutez <code>?prof</code> à la fin de l'adresse, par exemple <code>https://ludo3264.github.io/ia-ou-pas/?prof</code>. Les corrigés apparaissent sous chaque cas. Ne projetez jamais cette adresse devant les élèves.</div>
+
+<h2 id="c">3. Ajouter une source (un lien)</h2>
+<div class="ok"><b>Une seule méthode pour tout ajouter</b> (source, cas pratique, question de quiz) : la <b>boîte à outils</b>. Ouvrez la page avec <code>?prof</code> à la fin de l'adresse, descendez tout en bas de n'importe quel onglet et ouvrez « 🧰 Boîte à outils enseignant ». Elle ne modifie pas le fichier toute seule (une page web ne peut pas s'enregistrer) : elle <b>génère le code</b>, qu'il suffit de coller dans <code>index.html</code> puis de mettre en ligne sur GitHub. Elle contrôle les champs obligatoires, les guillemets, les doublons et les noms d'outils. <b>Pour modifier un élément existant</b> (ajouter un lien à un cas, corriger une phrase, renommer une source…), choisissez « Modifier un élément existant » en haut de la boîte, puis le type et l'élément dans la liste : le formulaire s'ouvre prérempli, vous changez ce qui est utile et vous générez le code. L'encadré indique alors le repère à chercher, ce qu'il faut sélectionner et que le nouveau code se colle <b>par-dessus</b> l'ancien. Si vous renommez une source ou un cas, la boîte signale les cas et séances qui l'utilisent : corrigez aussi leur nom à ces endroits. Pour un cas, « Aperçu » remplace l'ancienne version à l'écran jusqu'au rechargement de la page. Une fois le code généré, un encadré « 📍 Où coller ce code ? » indique le repère à chercher dans le fichier (avec un bouton pour le copier) et les étapes à suivre : le mode d'emploi n'est pas nécessaire pour ça.</div>
+<h3>Étape 1 : générer la ligne avec la boîte à outils</h3>
+<ol>
+<li>Ouvrez la page avec <code>?prof</code>, descendez tout en bas, ouvrez la <b>boîte à outils</b> et choisissez <b>« Une source (un lien) »</b>.</li>
+<li>Remplissez : nom, adresse (URL, qui commence par <code>https://</code>), description, catégorie, type, langue, durée, niveaux.</li>
+<li>Cliquez sur <b>Générer le code</b>, puis <b>Copier</b>.</li>
+</ol>
+<h3>Étape 2 : coller la ligne dans le fichier</h3>
+<ol>
+<li>Faites d'abord une <b>copie de sauvegarde</b> de <code>index.html</code>.</li>
+<li>Ouvrez <code>index.html</code> avec un <b>éditeur de texte</b> : Bloc-notes, Notepad++, TextEdit en mode texte brut, ou VS Code. <b>Pas Word.</b></li>
+<li>Cherchez (Ctrl+F) <code>const SOURCES = [</code>. Descendez jusqu'à la <b>dernière ligne de la liste</b>, juste avant le <code>];</code> qui la ferme.</li>
+<li>Placez le curseur à la fin de cette dernière ligne, appuyez sur Entrée et collez votre ligne.</li>
+<li>Enregistrez, puis ouvrez <code>index.html</code> dans le navigateur pour vérifier que la source s'affiche.</li>
+</ol>
+<p>Une ligne ressemble à ceci :</p>
+<pre>{ nom: "Mon outil", url: "https://exemple.fr", description: "À quoi il sert.", categorie: "Outils de vérification", type: "Outil", langue: "FR", duree: "10 min", niveaux: ["Lycée", "BTS", "Adultes"] },</pre>
+<table>
+<tr><th>Champ</th><th>Explication</th></tr>
+<tr><td><code>categorie</code></td><td>Reprenez une catégorie existante (par exemple <i>Outils de vérification</i>, <i>S'entraîner</i>, <i>Médias de fact-checking</i>). Une nouvelle catégorie crée un nouveau filtre et une nouvelle couleur automatiquement.</td></tr>
+<tr><td><code>type</code></td><td>Jeu, Outil, Média, Formation, Exemple ou Méthode.</td></tr>
+<tr><td><code>niveaux</code></td><td>Facultatif. S'il est absent, la source apparaît pour tous les niveaux.</td></tr>
+<tr><td><code>zone</code></td><td>Seulement pour la catégorie <b>Médias de fact-checking</b>. Ces sources alimentent automatiquement les boutons de recherche « Vérificateurs français » (par défaut) et « Vérificateurs internationaux » (ajoutez <code>zone: "INT"</code>). Ne mettez dans cette catégorie que des sites qui publient des vérifications ; pour une simple liste ou un outil, choisissez « Outils de vérification ». <b>Limite :</b> chaque bouton cherche dans 10 ou 11 sites au maximum (la page raccourcit la liste si les mots à chercher sont longs). Au-delà, les derniers sites de la liste sont ignorés.</td></tr>
+<tr><td><code>aide</code></td><td>Facultatif. Liste de phrases (une par étape) qui crée le bouton « ? » à côté de l'outil. Utile pour tout outil qui demande une manipulation (extension, clic droit, dépôt d'image).</td></tr>
+<tr><td><code>aTester: true</code></td><td>Facultatif. Ajoutez-le à la fin de la ligne (avant l'accolade fermante) pour afficher un badge « à tester ». Retirez-le une fois le lien contrôlé.</td></tr>
+</table>
+<div class="att"><b>Les trois erreurs classiques</b> : (1) oublier la virgule en fin de ligne ; (2) utiliser des guillemets courbes « " " » au lieu de guillemets droits <code>"</code> ; (3) mettre un guillemet <code>"</code> dans le texte : écrivez plutôt <code>«</code> et <code>»</code> ou une apostrophe.</div>
+<p>Pour <b>retirer</b> une source, supprimez simplement sa ligne entière. Pour la <b>modifier</b>, changez le texte entre guillemets.</p>
+
+<h2 id="d">4. Ajouter un cas pratique (une infox)</h2>
+<div class="ok"><b>Avec la boîte à outils</b> (voir la partie 3) : choisissez <i>Un cas pratique</i>, remplissez les champs, <b>Générer le code</b>, <b>Copier</b>, puis collez à la fin de <code>const CAS = [</code>, après la virgule du dernier cas. Le bouton <b>Aperçu</b> affiche le cas dans « Cas pratiques » sans rien enregistrer (rechargez la page pour l'effacer). Ce qui suit explique ce que contient un cas et sert à relire ou corriger un cas déjà collé.</div>
+<p><b>Avant d'écrire</b> : vérifiez dans au moins deux sources fiables (un média de vérification comme AFP Factuel, Les Décodeurs, Vrai ou faux de franceinfo, Euronews Vérifie, ou le ministère concerné). Notez la date et l'adresse de chaque article. Choisissez des sujets adaptés au niveau (pour le collège : pas de sujets violents, sexuels ou clivants).</p>
+<ol>
+<li>Dans <code>index.html</code>, cherchez <code>const CAS = [</code>, puis le <b>dernier cas</b> de la liste.</li>
+<li>Après l'accolade <code>}</code> qui ferme le dernier cas, ajoutez une virgule, puis collez le modèle ci-dessous, avant le <code>];</code> final.</li>
+</ol>
+<p><b>Comment lire le modèle.</b> Un cas est un bloc entre accolades <code>{ … }</code>. Chaque ligne a un nom (<code>titre</code>, <code>verdict</code>…), deux-points, puis votre texte <b>entre guillemets</b>. Vous ne changez que le texte entre guillemets : les noms, les virgules et les crochets restent tels quels. Tout ce qui est après <code>//</code> est un commentaire : il explique la ligne et peut rester ou être supprimé.</p>
+<pre>{ titre: "Le titre du cas",            // ce que voient les élèves dans la liste des cas
+  verdict: {
+    r: "Faux",                          // exactement : "Vrai", "Faux" ou "Trompeur"
+    t: "Une phrase qui donne la réponse."   // révélée après le vote des élèves
+  },
+  type: "Image générée par IA",         // l'étiquette du cas : image générée par IA, vidéo truquée, rumeur…
+  niveaux: ["Collège", "Lycée"],        // niveaux concernés : "Collège", "Lycée", "BTS", "Adultes"
+  duree: "15-20 min",                   // durée indicative
+  contexte: "Ce qui circule, où, quand, combien de vues. Sans donner la réponse.",
+                                        // le récit lu aux élèves : surtout ne pas révéler le verdict
+  etapes: [                             // les étapes de l'enquête, dans l'ordre (2 à 4 suffisent)
+    { titre: "Observer", consigne: "Que montre exactement le contenu ?", sources: [] },
+    { titre: "D'où vient l'image ?", consigne: "Faites une recherche d'image inversée.", sources: ["Google Lens", "TinEye"] },
+    { titre: "Conclure", consigne: "Vrai, faux ou trompeur ? Pourquoi ?", sources: [] }
+                                        // sources : les outils proposés (boutons), ou [] s'il n'y en a pas besoin
+  ],
+  corrige: {                            // visible seulement avec ?prof
+    points: [
+      "Matériel : la capture ou l'image à projeter.",   // 1re ligne : ce qu'il faut préparer
+      "Verdict : …",                                    // la réponse et son explication
+      "Ce qui était vrai et ce qui était faux : …",
+      "Pour discuter : …"                               // question à poser à la classe
+    ],
+    liens: [                            // vos sources de vérification (articles de médias fiables)
+      { nom: "Nom du média : titre de l'article", url: "https://adresse-de-l-article" }
+    ]
+  } }</pre>
+<p><b>Cinq erreurs à éviter</b> (la page ne se charge plus ou le cas disparaît) :</p>
+<ul>
+<li><b>Oublier la virgule entre deux cas</b> : après l'accolade <code>}</code> du cas précédent, il faut une virgule.</li>
+<li><b>Des guillemets doubles <code>"</code> à l'intérieur d'un texte</b> : utilisez des guillemets français <code>« … »</code> ou une apostrophe.</li>
+<li><b>Oublier la virgule en fin de ligne</b> : chaque ligne du modèle se termine par une virgule, sauf la dernière d'un bloc. Une virgule en trop à cet endroit est sans danger ; une virgule manquante, si.</li>
+<li>Ne <b>jamais</b> mettre la réponse dans le <code>contexte</code>.</li>
+<li>Après ajout, <b>ouvrez la page</b> : si elle reste blanche, c'est presque toujours une virgule ou un guillemet manquant (voir la partie 8).</li>
+</ul>
+<h3>Les règles des champs</h3>
+<ul>
+<li><code>verdict.r</code> doit être exactement <code>"Vrai"</code>, <code>"Faux"</code> ou <code>"Trompeur"</code> (« Trompeur » : un contenu vrai dans un faux contexte, ou mélangeant vrai et faux).</li>
+<li>Dans <code>etapes[].sources</code>, les noms doivent être <b>exactement</b> ceux de la liste SOURCES (majuscules, accents, parenthèses compris). Un nom inconnu est ignoré sans message d'erreur : le bouton n'apparaît pas.</li>
+<li>Gardez <code>sources: []</code> quand une étape n'a pas besoin d'outil.</li>
+<li>Le <code>corrige</code> ne s'affiche qu'avec <code>?prof</code>. Le <code>verdict</code>, lui, sert au jeu et se révèle après le vote.</li>
+</ul>
+<h3>Aider les élèves à utiliser les outils (facultatif)</h3>
+<ul>
+<li><code>cherche: "mots à chercher"</code> : dans une étape, affiche « Mots à chercher » suivi de trois boutons : <i>🔎 Google</i>, <i>🔎 Vérificateurs français</i> et <i>🔎 Vérificateurs internationaux</i>. Exemple : <code>{ titre: "Déjà vérifié ?", consigne: "…", cherche: "neveu Macron arrêté", sources: ["AFP Factuel"] }</code>. Prenez <b>3 à 5 mots</b>, ceux des journalistes (« octogénaires » plutôt que « personnes âgées »), et <b>testez-les</b> : cliquez sur les trois boutons et vérifiez que de vrais articles de vérification apparaissent.</li>
+<li><code>aide: ["étape 1", "étape 2"]</code> : dans une ligne de SOURCES, ajoute un bouton « ? » (« comment faire ? ») à côté de l'outil dans les cas, les séances et « Je vérifie… », et un repli « Comment l'utiliser ? » dans la carte de la source. Exemple : <code>{ nom: "Mon outil", aide: ["Ouvrez la page.", "Collez le lien."], url: "…" }</code>. Rédigez-les d'après l'aide officielle de l'outil.</li>
+<li>Dans le <code>corrige</code>, la première ligne de <code>points</code> décrit le <b>matériel à préparer</b> (capture à projeter, image à fournir).</li>
+<li>Pour relier une étape de séance à un cas, ajoutez <code>cas: ["Titre exact du cas"]</code> dans cette étape de <code>SEANCES</code> : un bouton « 📋 Cas : … » apparaît.</li>
+</ul>
+<div class="ok">Je peux préparer les cas suivants pour vous si vous me donnez l'actualité du moment : je les écris et les vérifie dans ce format.</div>
+
+<h2 id="e">5. Ajouter une question au quiz</h2>
+<div class="ok"><b>Avec la boîte à outils</b> : choisissez <i>Une question vrai ou faux</i> ou <i>Une question à choix multiples (QCM)</i>, remplissez les champs, <b>Générer le code</b>, <b>Copier</b>, puis collez à la fin de <code>const QUIZ_VF = [</code> ou de <code>const QUIZ = [</code>. Pour un QCM, saisissez la bonne réponse en premier. Ce qui suit montre la forme du code généré.</div>
+<p><b>Vrai ou faux</b> : cherchez <code>const QUIZ_VF = [</code> et ajoutez une ligne avant le <code>];</code> :</p>
+<pre>{ affirmation: "Votre phrase.", vrai: false,
+  explication: "Pourquoi c'est faux (ou vrai)." },</pre>
+<p>Pour réserver une question à certains niveaux, ajoutez <code>niveaux: ["Lycée", "BTS"]</code> dans la ligne (sans ce champ, elle est proposée à tous).</p>
+<p><b>QCM</b> : cherchez <code>const QUIZ = [</code> et ajoutez :</p>
+<pre>{ q: "Votre question ?",
+  options: ["LA BONNE RÉPONSE EN PREMIER", "Mauvaise réponse 1", "Mauvaise réponse 2", "Mauvaise réponse 3"],
+  explication: "Pourquoi." },</pre>
+<div class="att">Dans un QCM, <b>la bonne réponse est toujours la première de la liste</b> : la page mélange l'ordre à l'affichage. Les élèves ne le voient pas.</div>
+
+<h2 id="f">6. Mettre en ligne sur GitHub et mettre à jour</h2>
+<h3>Première mise en ligne</h3>
+<ol>
+<li>Sur github.com, cliquez sur <b>+</b> en haut à droite, puis <b>New repository</b>.</li>
+<li>Nom : <code>ia-ou-pas</code> (la page s'appelle désormais « Info ou intox ? », mais le nom du dépôt ne change pas : l'adresse et les QR codes restent valables). Cochez <b>Public</b>. Ne cochez pas « Add a README ». Cliquez sur <b>Create repository</b>.</li>
+<li>Cliquez sur <b>uploading an existing file</b>, glissez-y <code>index.html</code>, puis <b>Commit changes</b>.</li>
+<li><b>Settings</b>, puis <b>Pages</b>. Choisissez <b>Deploy from a branch</b>, branche <b>main</b>, dossier <b>/ (root)</b>, puis <b>Save</b>.</li>
+<li>Après 1 à 2 minutes, la page est en ligne à <code>https://ludo3264.github.io/ia-ou-pas/</code> (l'adresse exacte est affichée en haut de la page Pages).</li>
+<li>Testez <code>…/?prof</code> pour voir les corrigés, puis le bouton <b>QR code</b> de la page avec votre téléphone.</li>
+</ol>
+<div class="ok"><b>Le mode d'emploi en ligne (facultatif).</b> Déposez aussi <code>MODE-D-EMPLOI.html</code> sur GitHub, <b>au même endroit que <code>index.html</code></b> (même méthode : « Add file », « Upload files », « Commit changes »). Avec <code>?prof</code> à la fin de l'adresse, des liens « 📖 Ouvrir le mode d'emploi complet » apparaissent alors dans l'encadré « Démarrer en 5 minutes » et dans la boîte à outils. Les élèves, sans <code>?prof</code>, ne voient pas ces liens, mais le fichier reste lisible par quiconque en connaît l'adresse : il ne contient rien de confidentiel. Pour le mettre à jour, renvoyez simplement le fichier.</div>
+<h3>Mise à jour après une modification</h3>
+<ol>
+<li>Sur la page du dépôt, cliquez sur <b>Add file</b>, puis <b>Upload files</b>.</li>
+<li>Glissez le nouvel <code>index.html</code> (même nom), puis <b>Commit changes</b>.</li>
+<li>Attendez 1 à 2 minutes et actualisez la page avec Ctrl+F5.</li>
+</ol>
+<div class="att"><b>Ouvrir la page</b> : tapez l'adresse <code>https://ludo3264.github.io/ia-ou-pas/</code> dans le navigateur. Si vous cliquez sur le fichier <code>index.html</code> dans le dépôt GitHub, vous voyez le code, pas la page. Pour retrouver l'adresse : Settings, puis Pages.</div>
+<div class="att"><b>Important</b> : le dépôt est public et le fichier contient les corrigés. Ne communiquez pas le lien <code>?prof</code> aux élèves, et ne le projetez pas.</div>
+
+<h2 id="g">7. Vérifier que les liens fonctionnent</h2>
+<p>À faire une fois, environ une semaine avant l'atelier, car des liens disparaissent ou changent.</p>
+<ol>
+<li>Installez Python s'il n'est pas déjà sur votre ordinateur (python.org, gratuit). Sous Windows, cochez « Add Python to PATH » à l'installation.</li>
+<li>Mettez <code>verifier-liens.py</code> dans le <b>même dossier</b> que <code>index.html</code>.</li>
+<li><b>Double-cliquez</b> sur <code>verifier-liens.py</code>. Une fenêtre noire s'ouvre, le test dure une à deux minutes, puis elle reste ouverte jusqu'à ce que vous appuyiez sur Entrée.</li>
+<li>Le résultat s'affiche dans la fenêtre et est enregistré dans <code>resultat-liens.txt</code>, dans le même dossier.</li>
+</ol>
+<table>
+<tr><th>Message</th><th>Que faire</th></tr>
+<tr><td>À REVOIR</td><td>Le lien ne répond pas ou n'existe plus (erreur 404, par exemple). Ouvrez-le dans votre navigateur. S'il est cassé, trouvez le nouveau lien ou retirez la source.</td></tr>
+<tr><td>À OUVRIR À LA MAIN</td><td>Le site refuse les robots (codes 401, 403, 429) ou a mis trop de temps à répondre, mais fonctionne souvent pour vous. Ouvrez-le dans votre navigateur.</td></tr>
+</table>
+<p>Quand tout est contrôlé, mettez à jour la date en haut du fichier : cherchez <code>DERNIERE_VERIFICATION</code> et remplacez la date entre guillemets. Elle s'affiche en bas de la page. Retirez aussi <code>aTester: true</code> des sources que vous avez testées.</p>
+
+<h2 id="h">8. En cas de problème</h2>
+<table>
+<tr><th>Symptôme</th><th>Cause probable et solution</th></tr>
+<tr><td>La page est blanche ou rien ne s'affiche</td><td>Une erreur de syntaxe dans votre dernier ajout, presque toujours une virgule ou un guillemet manquant. Annulez votre dernière modification (ou reprenez la copie de sauvegarde) et recommencez plus lentement.</td></tr>
+<tr><td>Ma source n'apparaît pas</td><td>Vérifiez qu'elle est bien dans la liste <code>SOURCES</code>, avant le <code>];</code>, et que la ligne précédente finit par une virgule. Vérifiez aussi les filtres (niveau, catégorie).</td></tr>
+<tr><td>Un bouton d'outil manque dans un cas</td><td>Le nom écrit dans <code>sources</code> n'est pas identique au <code>nom</code> dans SOURCES.</td></tr>
+<tr><td>Les corrigés ne s'affichent pas</td><td>Ajoutez <code>?prof</code> à la fin de l'adresse (après le dernier <code>/</code>) et actualisez.</td></tr>
+<tr><td>Le site en ligne montre l'ancienne version</td><td>Attendez 2 minutes, puis Ctrl+F5. Vérifiez que le fichier envoyé s'appelle bien <code>index.html</code>.</td></tr>
+<tr><td>Le QR code reste vide</td><td>Collez une adresse qui commence par <code>https://</code>. Le QR a besoin de la page en ligne.</td></tr>
+<tr><td>Un bouton de recherche ne donne rien</td><td>Un site qui n'a pas traité le sujet ne renvoie rien, c'est normal. Essayez les trois boutons (« 🔎 Google », « 🔎 Vérificateurs français », « 🔎 Vérificateurs internationaux »), et retirez un mot ou prenez les mots des journalistes. Si le cas ne marche jamais, changez le champ <code>cherche</code> dans <code>index.html</code>.</td></tr>
+<tr><td>Un bouton « Vérificateurs » affiche « Aucun document » ou une page vide</td><td>Les boutons ouvrent l'onglet « Web » de Google (paramètre <code>udm=14</code>) et la recherche s'écrit <b>sans parenthèses</b> : <code>mots site:a.fr OR site:b.com</code>. Ces deux réglages ont été trouvés en testant : avec une parenthèse devant <code>site:</code>, ou sans l'onglet Web, Google renvoyait « Aucun document » au premier clic. Ne les modifiez pas dans <code>index.html</code> (fonction <code>chercheLine</code>) sans retester.</td></tr>
+<tr><td>La fenêtre de <code>verifier-liens.py</code> se ferme tout de suite et rien ne s'affiche</td><td>Python n'est probablement pas installé (ou pas ajouté au PATH). Installez-le depuis python.org en cochant « Add Python to PATH ».</td></tr>
+</table>
+
+</body></html>
