@@ -427,7 +427,7 @@
   <section class="jeux hide" id="jeux" aria-label="Jeux"></section>
 
   <details class="box hide" id="toolbox">
-    <summary>🧰 Boîte à outils enseignant : ajouter ou modifier une source, un cas, une question de quiz (génère le code à coller)</summary>
+    <summary>🧰 Boîte à outils enseignant : ajouter ou modifier une source, un cas, une question, une séance (génère le code à coller)</summary>
     <div id="toolboxBody"></div>
   </details>
 
@@ -810,7 +810,7 @@ function renderSeances(){
     });
     sec.appendChild(ol);
     sec.appendChild(el("p", null, "Total : " + total + " min"));
-    if (PROF && ANIMATEUR[se.niveau]) sec.appendChild(ficheAnimateur(ANIMATEUR[se.niveau]));
+    if (PROF && (ANIMATEUR[se.titre] || ANIMATEUR[se.niveau])) sec.appendChild(ficheAnimateur(ANIMATEUR[se.titre] || ANIMATEUR[se.niveau]));
     const all = el("button", "btn", "▶ Lancer toute la séance"); all.type = "button";
     all.onclick = () => startTimer(se.etapes.slice());
     sec.appendChild(all);
@@ -1540,6 +1540,7 @@ function badgeBar(){
     const noms = new Set(SOURCES.map(x => x.nom)), titres = new Set(CAS.map(x => x.titre)), pb = [];
     SEANCES.forEach(se => se.etapes.forEach(e => { (e.sources || []).forEach(n => { if (!noms.has(n)) pb.push("source introuvable : " + n); }); (e.cas || []).forEach(t => { if (!titres.has(t)) pb.push("cas introuvable : " + t); }); }));
     CAS.forEach(c => c.etapes.forEach(e => (e.sources || []).forEach(n => { if (!noms.has(n)) pb.push("source introuvable : " + n + " (cas : " + c.titre + ")"); })));
+    Object.keys(ANIMATEUR).forEach(k => { if (!NIVEAUX.includes(k) && !SEANCES.some(x => x.titre === k)) pb.push("fiche animateur sans séance ni niveau correspondant : " + k); });
     if (pb.length) console.warn("Info ou intox : " + pb.length + " référence(s) à corriger\n" + pb.join("\n"));
   } catch (e) {}
 })();
@@ -2339,7 +2340,7 @@ $("qrurl").addEventListener("input", drawQR);
 $("qrclose").onclick = () => { if ($("qrdlg").close) $("qrdlg").close(); else $("qrdlg").removeAttribute("open"); };
 
 
-/* ---------- Fiches animateur (visibles avec ?prof) ---------- */
+/* ---------- Fiches animateur (visibles avec ?prof) : la clé est le TITRE EXACT d'une séance (fiche propre à cette séance) ou un NIVEAU (fiche par défaut de toutes les séances de ce niveau qui n'ont pas la leur) ---------- */
 const ANIMATEUR = {
   "Collège": {
     materiel: ["Vidéoprojecteur et page ouverte en mode projection.", "Un appareil pour deux élèves (téléphone ou ordinateur).", "Un cas choisi à l'avance (bouton « Afficher une image » pour projeter la capture) et ses fiches d'enquête imprimées.", "L'affiche des 4 réflexes (bouton dans l'encadré « La méthode en 4 questions »)."],
@@ -2880,7 +2881,7 @@ search.addEventListener("input", renderSources);
       x.etapes.forEach((e, i) => L.push("      { min: " + e.min + ", titre: " + S(e.titre) + ", consigne: " + S(e.consigne) + ", sources: " + listeJS(e.sources) + (e.cas.length ? ", cas: " + listeJS(e.cas) : "") + " }" + (i < x.etapes.length - 1 ? "," : "")));
       L.push("    ] },"); return L.join("\n");
     }
-    form.addEventListener("submit", e => { e.preventDefault(); const r = lire(); if (r.erreurs) return res.erreur(r.erreurs.join(" ")); res.ok(code(r.s), "Code prêt (durée totale : " + r.total + " min) : copiez-le puis collez-le dans le fichier."); });
+    form.addEventListener("submit", e => { e.preventDefault(); const r = lire(); if (r.erreurs) return res.erreur(r.erreurs.join(" ")); let m = "Code prêt (durée totale : " + r.total + " min) : copiez-le puis collez-le dans le fichier."; if (init && init.titre !== r.s.titre && SNAP.ANIMATEUR.some(x => x.niveau === init.titre)) m = attention(m, ["la fiche animateur « " + init.titre + " »"], init.titre); res.ok(code(r.s), m); });
     bAp.onclick = () => {
       const r = lire(); if (r.erreurs) return res.erreur(r.erreurs.join(" "));
       const nv = clone(r.s); const place = apercu ? SEANCES.indexOf(apercu) : (idx != null ? idx : -1);
@@ -2894,9 +2895,11 @@ search.addEventListener("input", renderSources);
 
   function formFiche(init, idx) {
     const form = el("form", "form");
-    aide(form, "La fiche animateur n'apparaît qu'avec <code>?prof</code>, sous la séance du même niveau. <b>Une ligne par élément</b> dans chaque liste. Cliquez sur <b>Générer le code</b> : l'endroit où le coller s'affiche sous le résultat.");
-    const ns = sel("niveau", NIVEAUX); if (init) { ns.value = init.niveau; ns.disabled = true; }
-    form.appendChild(lab(init ? "Niveau (non modifiable : il identifie la fiche)" : "Niveau", ns));
+    aide(form, "La fiche animateur n'apparaît qu'avec <code>?prof</code>, sous la séance concernée. Indiquez le <b>titre exact de la séance</b> (fiche propre à cette séance) ou un <b>niveau</b> (fiche par défaut de toutes les séances de ce niveau qui n'ont pas la leur). <b>Une ligne par élément</b> dans chaque liste. Cliquez sur <b>Générer le code</b> : l'endroit où le coller s'affiche sous le résultat.");
+    const ns = inp("cle", "ex. Lycée · 1 h  (ou un niveau : Lycée)", true); ns.setAttribute("list", "tbFicheCles");
+    const dlf = document.createElement("datalist"); dlf.id = "tbFicheCles"; [...SNAP.SEANCES.map(x => x.titre), ...NIVEAUX].forEach(v => { const o = document.createElement("option"); o.value = v; dlf.appendChild(o); }); form.appendChild(dlf);
+    if (init) { ns.value = init.niveau; ns.readOnly = true; }
+    form.appendChild(lab(init ? "Séance ou niveau (non modifiable : il identifie la fiche)" : "Séance (titre exact) ou niveau", ns, "full"));
     const champs = [["materiel", "Matériel (une ligne par élément)", 3], ["deroule", "Déroulé conseillé (une ligne par moment)", 4], ["phrases", "Phrases utiles (une par ligne)", 3], ["debrief", "Questions de débrief (une par ligne)", 3]];
     champs.forEach(([k, l, r]) => form.appendChild(lab(l, area(k, r, "", true), "full")));
     form.appendChild(lab("Trace écrite (un paragraphe)", area("trace", 3, "", true), "full"));
@@ -2904,12 +2907,14 @@ search.addEventListener("input", renderSources);
     if (init) { champs.concat([["erreurs"]]).forEach(([k]) => setv(form, k, (init[k] || []).join("\n"))); setv(form, "trace", init.trace); }
     const res = sortie(form, null, "const ANIMATEUR = {", "la dernière fiche de la liste (l'accolade fermante <code>}</code>) : ajoutez-y une virgule", init && { repere: JSON.stringify(init.niveau) + ": {", selection: "<b>toute la fiche</b> : de <code>" + JSON.stringify(init.niveau).replace(/&/g, "&amp;") + ": {</code> jusqu'à l'accolade fermante <code>}</code> (ou <code>},</code>) qui la termine." }, "ANIMATEUR");
     form.addEventListener("submit", e => {
-      e.preventDefault(); const f = new FormData(form); const niv = init ? init.niveau : ns.value;
-      if (!init && SNAP.ANIMATEUR.some(x => x.niveau === niv)) return res.erreur("Une fiche existe déjà pour ce niveau : choisissez « Modifier un élément existant ».");
+      e.preventDefault(); const f = new FormData(form); const niv = init ? init.niveau : (f.get("cle") || "").toString().trim().replace(/\s+/g, " ");
+      if (!niv) return res.erreur("Indiquez la séance (titre exact) ou le niveau concerné.");
+      if (!init && SNAP.ANIMATEUR.some(x => x.niveau === niv)) return res.erreur("Une fiche existe déjà pour « " + niv + " » : choisissez « Modifier un élément existant ».");
+      const connu = NIVEAUX.includes(niv) || SNAP.SEANCES.some(x => x.titre === niv);
       const a = k => lignes(f.get(k)); const tr = (f.get("trace") || "").toString().trim();
       for (const [k, l] of champs.concat([["erreurs", "Erreurs à éviter"]])) if (!a(k).length) return res.erreur("« " + l.replace(/ \(.*\)$/, "") + " » : au moins une ligne.");
       if (!tr) return res.erreur("La trace écrite est obligatoire.");
-      res.ok("  " + JSON.stringify(niv) + ": {\n    materiel: " + listeJS(a("materiel")) + ",\n    deroule: " + listeJS(a("deroule")) + ",\n    phrases: " + listeJS(a("phrases")) + ",\n    debrief: " + listeJS(a("debrief")) + ",\n    trace: " + S(tr) + ",\n    erreurs: " + listeJS(a("erreurs")) + "\n  },", "Code prêt : copiez-le puis collez-le dans le fichier.");
+      res.ok("  " + JSON.stringify(niv) + ": {\n    materiel: " + listeJS(a("materiel")) + ",\n    deroule: " + listeJS(a("deroule")) + ",\n    phrases: " + listeJS(a("phrases")) + ",\n    debrief: " + listeJS(a("debrief")) + ",\n    trace: " + S(tr) + ",\n    erreurs: " + listeJS(a("erreurs")) + "\n  },", connu ? "Code prêt : copiez-le puis collez-le dans le fichier." : "À vérifier : aucune séance de la page ne porte ce titre et ce n'est pas un niveau. La fiche ne s'affichera que lorsque la séance « " + niv + " » existera (collez d'abord la séance, avec exactement ce titre).");
     });
     return form;
   }
@@ -3082,7 +3087,7 @@ search.addEventListener("input", renderSources);
   };
   medBox.appendChild(medGo); medBox.appendChild(medOut);
 
-  const types = [["source", "Une source (un lien)", formSource, "SOURCES", x => x.nom + " (" + (x.categorie || "") + ")"], ["cas", "Un cas pratique", formCas, "CAS", x => x.titre], ["vf", "Une question vrai ou faux", formVF, "QUIZ_VF", x => x.affirmation], ["qcm", "Une question à choix multiples (QCM)", formQCM, "QUIZ", x => x.q], ["seance", "Une séance (déroulé en étapes)", formSeance, "SEANCES", x => x.titre], ["fiche", "Une fiche animateur (par niveau)", formFiche, "ANIMATEUR", x => x.niveau]];
+  const types = [["source", "Une source (un lien)", formSource, "SOURCES", x => x.nom + " (" + (x.categorie || "") + ")"], ["cas", "Un cas pratique", formCas, "CAS", x => x.titre], ["vf", "Une question vrai ou faux", formVF, "QUIZ_VF", x => x.affirmation], ["qcm", "Une question à choix multiples (QCM)", formQCM, "QUIZ", x => x.q], ["seance", "Une séance (déroulé en étapes)", formSeance, "SEANCES", x => x.titre], ["fiche", "Une fiche animateur (par séance)", formFiche, "ANIMATEUR", x => NIVEAUX.includes(x.niveau) ? "Niveau : " + x.niveau + " (toutes les séances du niveau)" : "Séance : " + x.niveau]];
   const coupe = (s, n) => s.length > n ? s.slice(0, n - 1) + "…" : s;
   const mode = sel("mode", [["ajouter", "Ajouter un nouvel élément"], ["modifier", "Modifier un élément existant"]]);
   const chooser = sel("gabarit", types.map(t => [t[0], t[1]]));
